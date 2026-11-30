@@ -27,4 +27,4 @@ if __name__ == "__main__":
     print(f"[server] Starting on http://{host}:{port}")
     print(f"[server] Admin PIN: {'*' * len(admin_pin)} [{pin_status}]  |  Upload: http://localhost:{port}/upload")
     threading.Thread(target=_prewarm_dashboard_cache, daemon=True).start()
-    serve(app, host=host, port=port, threads=4)
+    serve(app, host=host, port=port, threads=8)

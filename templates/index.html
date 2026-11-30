@@ -14529,7 +14529,9 @@
     if (submitTxt) submitTxt.textContent = 'Memverifikasi & Mengunduh...';
     if (mainBtnText && mainBtnEl) {
       mainBtnText.textContent = 'Menyiapkan...';
-      mainBtnEl.style.opacity = '0.82';
+      mainBtnEl.disabled = true;
+      mainBtnEl.style.opacity = '0.72';
+      mainBtnEl.style.pointerEvents = 'none';
     }
 
     try {
@@ -14587,12 +14589,15 @@
     } finally {
       if (mainBtnText && mainBtnEl) {
         mainBtnText.textContent = origMainText;
+        mainBtnEl.disabled = false;
         mainBtnEl.style.opacity = '1';
+        mainBtnEl.style.pointerEvents = '';
       }
     }
   }
 
   function downloadRawPivotExcel() {
+    if (isRawExportDownloading) return;
     if (!window.location.protocol.startsWith('http')) {
       alert('Fitur Unduh Raw Pivot Excel membutuhkan server POS aktif agar seluruh baris transaksi dapat diekspor presisi (0 Diff).');
       return;

@@ -6,7 +6,7 @@ import os
 import re
 import sys
 import time
-from collections import defaultdict
+from collections import OrderedDict, defaultdict
 from datetime import datetime
 from io import BytesIO
 from pathlib import Path
@@ -1731,13 +1731,22 @@ def build_raw_pivot_excel(
     filtered_rows: list[dict[str, Any]],
     compact_lk: dict[str, list[Any]],
 ) -> BytesIO:
-    """Bangun file Excel 1-sheet Raw Multi-Row (14 kolom) siap PivotTable sesuai SS."""
-    from openpyxl.cell import WriteOnlyCell
+    """Bangun file Excel 1-sheet Raw Multi-Row (14 kolom) siap PivotTable via xlsxwriter constant_memory."""
+    import xlsxwriter
 
-    wb = Workbook(write_only=True)
-    ws = wb.create_sheet(title="Raw Data Pivot")
-    ws.views.sheetView[0].showGridLines = True
-    ws.freeze_panes = "A2"
+    buffer = BytesIO()
+    wb = xlsxwriter.Workbook(
+        buffer,
+        {
+            "constant_memory": True,
+            "in_memory": True,
+            "strings_to_urls": False,
+            "default_date_format": "yyyy-mm-dd",
+        },
+    )
+    ws = wb.add_worksheet("Raw Data Pivot")
+    ws.hide_gridlines(0)
+    ws.freeze_panes(1, 0)
 
     col_specs = [
         ("No Invoice", 22),
@@ -1755,27 +1764,30 @@ def build_raw_pivot_excel(
         ("Titik Konter", 24),
         ("Total RP Net", 18),
     ]
-    for idx, (_, col_w) in enumerate(col_specs, 1):
-        ws.column_dimensions[get_column_letter(idx)].width = col_w
+    for col_idx, (_, col_w) in enumerate(col_specs):
+        ws.set_column(col_idx, col_idx, col_w)
 
-    header_fill = PatternFill(start_color="00205B", end_color="00205B", fill_type="solid")
-    header_font = Font(name="Segoe UI", size=10, bold=True, color="FFFFFF")
-    header_align = Alignment(horizontal="center", vertical="center", wrap_text=True)
-
-    header_cells = []
-    for title, _ in col_specs:
-        c = WriteOnlyCell(ws, value=title)
-        c.fill = header_fill
-        c.font = header_font
-        c.alignment = header_align
-        header_cells.append(c)
-    ws.append(header_cells)
+    header_fmt = wb.add_format(
+        {
+            "bold": True,
+            "font_name": "Segoe UI",
+            "font_size": 10,
+            "font_color": "#FFFFFF",
+            "bg_color": "#00205B",
+            "align": "center",
+            "valign": "vcenter",
+            "text_wrap": True,
+        }
+    )
+    ws.set_row(0, 24)
+    ws.write_row(0, 0, [title for title, _ in col_specs], header_fmt)
 
     date_cache: dict[str, Any] = {}
     lk_get = compact_lk.get
     strptime = datetime.strptime
+    write_row = ws.write_row
 
-    for row in filtered_rows:
+    for row_idx, row in enumerate(filtered_rows, 1):
         prod = row.get("product") or ""
         meta = lk_get(prod)
         if meta:
@@ -1800,25 +1812,28 @@ def build_raw_pivot_excel(
                 d_val = d_str
             date_cache[d_str] = d_val
 
-        ws.append([
-            row.get("invoice") or "",
-            kode_barang,
-            prod,
-            supplier_name,
-            kategori_name,
-            hpp_val,
-            hj_val,
-            float(row.get("qty") or 0.0),
-            str(row.get("hour") or ""),
-            d_val if d_val is not None else d_str,
-            str(row.get("month") or ""),
-            int(row.get("year") or 0),
-            row.get("outlet") or "",
-            float(row.get("net_sales") or 0.0),
-        ])
+        write_row(
+            row_idx,
+            0,
+            [
+                row.get("invoice") or "",
+                kode_barang,
+                prod,
+                supplier_name,
+                kategori_name,
+                hpp_val,
+                hj_val,
+                float(row.get("qty") or 0.0),
+                str(row.get("hour") or ""),
+                d_val if d_val is not None else d_str,
+                str(row.get("month") or ""),
+                int(row.get("year") or 0),
+                row.get("outlet") or "",
+                float(row.get("net_sales") or 0.0),
+            ],
+        )
 
-    buffer = BytesIO()
-    wb.save(buffer)
+    wb.close()
     buffer.seek(0)
     return buffer
 
@@ -1937,6 +1952,10 @@ _raw_export_failed_attempts: dict[str, list[float]] = {}
 _RAW_EXPORT_MAX_ATTEMPTS = 5
 _RAW_EXPORT_WINDOW_SECONDS = 60
 
+_raw_export_cache_lock = Lock()
+_raw_export_cache: OrderedDict[tuple[Any, ...], tuple[str, bytes]] = OrderedDict()
+_RAW_EXPORT_CACHE_MAX = 8
+
 
 def _get_client_ip() -> str:
     fwd = request.headers.get("X-Forwarded-For", "").split(",")[0].strip()
@@ -2017,6 +2036,37 @@ def download_excel():
     else:
         weekend_only = bool(weekend_val)
 
+    data_sig = _get_data_state_signature()
+    cache_key = (
+        data_sig,
+        month,
+        date,
+        start_date,
+        end_date,
+        outlet,
+        area,
+        supplier,
+        category,
+        jenis,
+        weekend_only,
+    )
+    with _raw_export_cache_lock:
+        cached_item = _raw_export_cache.get(cache_key)
+        if cached_item is not None:
+            _raw_export_cache.move_to_end(cache_key)
+
+    if cached_item is not None:
+        file_name, xlsx_bytes = cached_item
+        resp = send_file(
+            BytesIO(xlsx_bytes),
+            as_attachment=True,
+            download_name=file_name,
+            mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        )
+        resp.headers["X-Export-Filename"] = file_name
+        resp.headers["X-Export-Cache"] = "HIT"
+        return resp
+
     all_rows = read_sales()
     filtered_rows, lookup, _ = filter_sales_rows(
         all_rows,
@@ -2064,13 +2114,21 @@ def download_excel():
     file_name = f"Raw_Pivot_Ancol_POS_{'_'.join(filter_parts) if filter_parts else 'Semua_Data'}.xlsx"
 
     excel_buffer = build_raw_pivot_excel(filtered_rows, compact_lk)
+    xlsx_bytes = excel_buffer.getvalue()
+    with _raw_export_cache_lock:
+        _raw_export_cache[cache_key] = (file_name, xlsx_bytes)
+        _raw_export_cache.move_to_end(cache_key)
+        while len(_raw_export_cache) > _RAW_EXPORT_CACHE_MAX:
+            _raw_export_cache.popitem(last=False)
+
     resp = send_file(
-        excel_buffer,
+        BytesIO(xlsx_bytes),
         as_attachment=True,
         download_name=file_name,
         mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     )
     resp.headers["X-Export-Filename"] = file_name
+    resp.headers["X-Export-Cache"] = "MISS"
     return resp
 
 
@@ -2119,6 +2177,8 @@ def _invalidate_sales_cache() -> None:
     with _index_cache_lock:
         _index_response_cache.clear()
         _cache_version += 1
+    with _raw_export_cache_lock:
+        _raw_export_cache.clear()
     with _budget_cache_lock:
         _budget_cache = None
         _budget_cache_signature = None
