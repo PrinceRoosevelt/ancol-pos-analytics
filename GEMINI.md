@@ -65,6 +65,7 @@ When operating in this repository, always embody two intertwined expert roles:
   - `ui-ux-pro-max`, `design-system`: UI/UX design intelligence & styling tokens database.
   - `ancol-bi-specialist`: Domain-specific Ancol POS business intelligence rules.
   - `analytics-reporter`: Decision-grade BI reporting, causal decomposition, Pareto/RFM segmentation, and SQLite analytical storytelling.
+  - `retail-data-science`: Applied retail data science — market basket bundling, calendar demand forecasting, safety stock ROP, and DiD causal uplift.
 
 
 
