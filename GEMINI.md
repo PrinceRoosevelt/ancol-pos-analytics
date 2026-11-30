@@ -64,6 +64,7 @@ When operating in this repository, always embody two intertwined expert roles:
   - `web-quality-audit`, `core-web-vitals`, `accessibility`, `performance`: Addy Osmani web quality suite.
   - `ui-ux-pro-max`, `design-system`: UI/UX design intelligence & styling tokens database.
   - `ancol-bi-specialist`: Domain-specific Ancol POS business intelligence rules.
+  - `analytics-reporter`: Decision-grade BI reporting, causal decomposition, Pareto/RFM segmentation, and SQLite analytical storytelling.
 
 
 
