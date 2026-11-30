@@ -11901,6 +11901,298 @@
     const visKey = periodHas26Data ? 'v26' : 'v25';
     const yearTag = periodHas26Data ? '2026' : '2025 (Ref)';
 
+    const sortedByRev = [...activeRows].sort((a, b) => b[metricKey] - a[metricKey]);
+    const peakRow = sortedByRev[0];
+    const lowRow = sortedByRev[sortedByRev.length - 1];
+
+    if (peakLabelEl) peakLabelEl.textContent = isMonthly ? `Bulan Tertinggi (${yearTag})` : `Tanggal Tertinggi (${yearTag})`;
+    if (peakValEl && peakRow) {
+      const extraTag = !isMonthly && peakRow.hol26 ? ` 🔴` : (!isMonthly && peakRow.isWeekend ? ` (${peakRow.shortDay26})` : '');
+      peakValEl.textContent = `${peakRow.label}${extraTag}: ${formatCompactRp(peakRow[metricKey])} (${formatNum(peakRow[visKey])} org)`;
+      peakValEl.title = `${peakRow.label}: ${formatRp(peakRow[metricKey])} | Visitor: ${formatNum(peakRow[visKey])} orang`;
+    }
+
+    if (lowLabelEl) lowLabelEl.textContent = isMonthly ? `Bulan Terendah (${yearTag})` : `Tanggal Terendah (${yearTag})`;
+    if (lowValEl && lowRow) {
+      const extraTag = !isMonthly && lowRow.shortDay26 ? ` (${lowRow.shortDay26})` : '';
+      lowValEl.textContent = `${lowRow.label}${extraTag}: ${formatCompactRp(lowRow[metricKey])} (${formatNum(lowRow[visKey])} org)`;
+      lowValEl.title = `${lowRow.label}: ${formatRp(lowRow[metricKey])} | Visitor: ${formatNum(lowRow[visKey])} orang`;
+    }
+
+    if (isMonthly) {
+      const posMonths = activeRows.filter(r => r.gRev !== null && r.gRev >= 0).length;
+      if (ctxLabelEl) ctxLabelEl.textContent = 'Konsistensi Pertumbuhan Bulanan';
+      if (ctxValEl) {
+        ctxValEl.textContent = periodHas26Data
+          ? `${posMonths} dari ${activeRows.length} bulan berjalan tumbuh positif YoY`
+          : `Menampilkan 12 bulan referensi historis 2025`;
+      }
+    } else {
+      const wkdRows = activeRows.filter(r => r.isWeekend || r.hasHoliday26);
+      const wdayRows = activeRows.filter(r => !r.isWeekend && !r.hasHoliday26);
+      const avgWkd = wkdRows.length > 0 ? (wkdRows.reduce((acc, r) => acc + r[metricKey], 0) / wkdRows.length) : 0;
+      const avgWday = wdayRows.length > 0 ? (wdayRows.reduce((acc, r) => acc + r[metricKey], 0) / wdayRows.length) : 0;
+      const ratio = avgWday > 0 ? (avgWkd / avgWday) : 0;
+      const holCount = rows.filter(r => r.hasHoliday26 || r.hasHoliday25).length;
+
+      if (ctxLabelEl) ctxLabelEl.textContent = 'Lonjakan Weekend & Hari Besar';
+      if (ctxValEl) {
+        if (ratio > 0) {
+          ctxValEl.textContent = `Rata-rata Weekend/Libur ${ratio.toFixed(1)}x Weekday (${formatCompactRp(avgWkd)} vs ${formatCompactRp(avgWday)}) • ${holCount} Hari Besar`;
+        } else {
+          ctxValEl.textContent = `${wkdRows.length} hari akhir pekan/libur aktif • ${holCount} Hari Besar terdeteksi`;
+        }
+      }
+    }
+  }
+
+  function renderPeriodComparisonMatrixRows() {
+    const tbody = document.getElementById('periodComparisonTbody');
+    const tfoot = document.getElementById('periodComparisonTfoot');
+    if (!tbody || !tfoot) return;
+
+    const allRows = periodMatrixState.rows || [];
+    const weekendHolidayRows = allRows.filter(r => r.isWeekend || r.hasHoliday26 || r.hasHoliday25);
+    const declineRows = allRows.filter(r => (r.gRev !== null && r.gRev < 0) || (r.gVis !== null && r.gVis < 0));
+
+    const cAllEl = document.getElementById('countMatrixAll');
+    const cWkdEl = document.getElementById('countMatrixWeekend');
+    const cDecEl = document.getElementById('countMatrixDecline');
+    if (cAllEl) cAllEl.textContent = `(${allRows.length})`;
+    if (cWkdEl) cWkdEl.textContent = `(${weekendHolidayRows.length})`;
+    if (cDecEl) cDecEl.textContent = `(${declineRows.length})`;
+
+    let filteredRows = allRows;
+    if (periodMatrixState.rowFilter === 'weekend_holiday') {
+      filteredRows = weekendHolidayRows;
+    } else if (periodMatrixState.rowFilter === 'decline') {
+      filteredRows = declineRows;
+    }
+
+    // Sort rows (Keep null / future unrun rows always at the bottom in both ▲ and ▼ modes)
+    const col = periodMatrixState.sortCol;
+    const dir = periodMatrixState.sortAsc ? 1 : -1;
+    const st = periodMatrixState.summaryTotals || {};
+    const sortedRows = [...filteredRows].sort((a, b) => {
+      if (col === 'period') {
+        return a.sortKey.localeCompare(b.sortKey) * dir;
+      }
+      const is26Col = (col === 'v26' || col === 's26' || col === 'gVis' || col === 'gRev');
+      const isNullA = (a[col] === null || a[col] === undefined || (st.periodHas26Data && is26Col && ((col === 'v26' || col === 'gVis') ? !a.has26Vis : !a.has26Sales)));
+      const isNullB = (b[col] === null || b[col] === undefined || (st.periodHas26Data && is26Col && ((col === 'v26' || col === 'gVis') ? !b.has26Vis : !b.has26Sales)));
+      if (isNullA && isNullB) return a.sortKey.localeCompare(b.sortKey);
+      if (isNullA) return 1;
+      if (isNullB) return -1;
+      const valA = a[col];
+      const valB = b[col];
+      if (valA === valB) return a.sortKey.localeCompare(b.sortKey);
+      return (valA - valB) * dir;
+    });
+
+    if (!sortedRows.length) {
+      tbody.innerHTML = `<tr><td colspan="7" class="text-center" style="padding:20px; color:var(--text-muted);">Tidak ada baris yang sesuai dengan filter baris ini.</td></tr>`;
+      tfoot.innerHTML = '';
+      return;
+    }
+
+    let html = '';
+    sortedRows.forEach((r) => {
+      const origIdx = allRows.indexOf(r);
+      const rowClasses = [];
+      if (!r.isMonthly) {
+        if (r.hasHoliday26) rowClasses.push('matrix-row-holiday');
+        else if (r.isWeekend) rowClasses.push('matrix-row-weekend');
+      }
+
+      // Period cell content
+      let periodBadges = '';
+      if (r.isMonthly) {
+        if (r.isFutureRef) {
+          periodBadges += `<span class="matrix-day-badge" title="Bulan proyeksi Q4 (menampilkan referensi historis 2025)">Ref '25</span>`;
+        }
+        if (r.hasHoliday26) {
+          periodBadges += `<span class="matrix-holiday-badge">🔴 ${r.hols26.length} Libur</span>`;
+        }
+      } else {
+        periodBadges += `<span class="matrix-day-badge ${r.isWeekend ? 'weekend' : ''}">${r.shortDay26}</span>`;
+        if (r.isFutureRef) {
+          periodBadges += `<span class="matrix-day-badge" title="Tanggal belum berjalan di 2026 (menampilkan referensi historis 2025)">Ref '25</span>`;
+        }
+        if (r.hasHoliday26) {
+          periodBadges += `<span class="matrix-holiday-badge">🔴 Libur '26</span>`;
+        }
+        if (r.hasHoliday25) {
+          periodBadges += `<span class="matrix-holiday-badge yoy-2025">🎌 Libur '25</span>`;
+        }
+      }
+
+      const periodClickAttr = r.isMonthly
+        ? `onclick="drillDownPeriodMatrixMonth('${r.monthFilterVal}')"`
+        : '';
+      const periodClass = r.isMonthly ? 'td-period matrix-hover-cell matrix-clickable-period' : 'td-period matrix-hover-cell';
+      const drillIcon = r.isMonthly ? `<span style="font-size:10px; opacity:0.55; margin-left:4px;">🔍</span>` : '';
+
+      // 2026 Visitor & Revenue formatting
+      const v26Display = r.has26Vis
+        ? (r.v26 > 0 ? formatNum(r.v26) : '-')
+        : (r.has26Sales ? '<span style="color:var(--text-muted); font-size:11px; font-weight:500;" title="Data pengunjung tanggal ini belum diinput">Belum Input</span>' : '<span style="color:var(--text-muted); font-weight:500;">-</span>');
+      const s26Display = r.has26Sales
+        ? (r.s26 > 0 ? formatRp(r.s26) : '-')
+        : '<span style="color:var(--text-muted); font-weight:500;">Belum Berjalan</span>';
+
+      // 2025 Visitor & Revenue formatting (with subtle Ref tag if 2026 is not yet active for that metric)
+      const v25RefBadge = (st.periodHas26Data && !r.has26Vis && r.v25 > 0)
+        ? ` <span style="font-size:9.5px; color:var(--text-muted); font-weight:600;" title="Angka Referensi 2025 (tidak dihitung dalam Total Apples-to-Apples karena 2026 belum diinput)">(Ref)</span>`
+        : '';
+      const s25RefBadge = (st.periodHas26Data && !r.has26Sales && r.s25 > 0)
+        ? ` <span style="font-size:9.5px; color:var(--text-muted); font-weight:600;" title="Angka Referensi 2025 (tidak dihitung dalam Total Apples-to-Apples karena 2026 belum berjalan)">(Ref)</span>`
+        : '';
+      const v25Display = r.v25 > 0 ? `${formatNum(r.v25)}${v25RefBadge}` : '-';
+      const s25Display = r.s25 > 0 ? `${formatRp(r.s25)}${s25RefBadge}` : '-';
+
+      // Growth Visitor
+      let gVisClass = 'td-growth-neutral text-center matrix-hover-cell';
+      let gVisText = '-';
+      if (r.gVis !== null) {
+        gVisClass = (r.gVis >= 0 ? 'td-growth-pos' : 'td-growth-neg') + ' text-center matrix-hover-cell';
+        const sign = r.gVis >= 0 ? '+' : '';
+        const arrow = r.gVis >= 0 ? '▲' : '▼';
+        gVisText = `${arrow} ${sign}${r.gVis.toFixed(1)}%`;
+      }
+
+      // Growth Revenue
+      let gRevClass = 'td-growth-neutral text-center matrix-hover-cell';
+      let gRevText = '-';
+      if (r.gRev !== null) {
+        gRevClass = (r.gRev >= 0 ? 'td-growth-pos' : 'td-growth-neg') + ' text-center matrix-hover-cell';
+        const sign = r.gRev >= 0 ? '+' : '';
+        const arrow = r.gRev >= 0 ? '▲' : '▼';
+        gRevText = `${arrow} ${sign}${r.gRev.toFixed(1)}%`;
+      }
+
+      html += `
+        <tr class="${rowClasses.join(' ')}">
+          <td class="${periodClass}" ${periodClickAttr} onmouseenter="showPeriodMatrixTooltip(event, ${origIdx}, 'period')" onmousemove="movePeriodMatrixTooltip(event)" onmouseleave="hidePeriodMatrixTooltip()">
+            <span class="matrix-period-text">${r.label}</span>${drillIcon}${periodBadges}
+          </td>
+          <td class="td-2026 text-right matrix-hover-cell" onmouseenter="showPeriodMatrixTooltip(event, ${origIdx}, 'v26')" onmousemove="movePeriodMatrixTooltip(event)" onmouseleave="hidePeriodMatrixTooltip()">
+            ${v26Display}
+          </td>
+          <td class="td-2026 text-right matrix-hover-cell" onmouseenter="showPeriodMatrixTooltip(event, ${origIdx}, 's26')" onmousemove="movePeriodMatrixTooltip(event)" onmouseleave="hidePeriodMatrixTooltip()">
+            ${s26Display}
+          </td>
+          <td class="td-2025 text-right matrix-hover-cell" onmouseenter="showPeriodMatrixTooltip(event, ${origIdx}, 'v25')" onmousemove="movePeriodMatrixTooltip(event)" onmouseleave="hidePeriodMatrixTooltip()">
+            ${v25Display}
+          </td>
+          <td class="td-2025 text-right matrix-hover-cell" onmouseenter="showPeriodMatrixTooltip(event, ${origIdx}, 's25')" onmousemove="movePeriodMatrixTooltip(event)" onmouseleave="hidePeriodMatrixTooltip()">
+            ${s25Display}
+          </td>
+          <td class="${gVisClass}" onmouseenter="showPeriodMatrixTooltip(event, ${origIdx}, 'growth')" onmousemove="movePeriodMatrixTooltip(event)" onmouseleave="hidePeriodMatrixTooltip()">
+            ${gVisText}
+          </td>
+          <td class="${gRevClass}" onmouseenter="showPeriodMatrixTooltip(event, ${origIdx}, 'growth')" onmousemove="movePeriodMatrixTooltip(event)" onmouseleave="hidePeriodMatrixTooltip()">
+            ${gRevText}
+          </td>
+        </tr>
+      `;
+    });
+
+    tbody.innerHTML = html;
+
+    // Render Sticky Footer Total (with 0-Diff Apples-to-Apples row + Full Horizon 2025 reference row when applicable)
+    let footV26 = 0, footS26 = 0, footV25 = 0, footS25 = 0, footGVis = null, footGRev = null;
+    let fullHorizonV25 = 0, fullHorizonS25 = 0;
+    let footLabel = '';
+
+    sortedRows.forEach(r => {
+      fullHorizonV25 += (r.v25Full || r.v25 || 0);
+      fullHorizonS25 += (r.s25Full || r.s25 || 0);
+    });
+
+    if (periodMatrixState.rowFilter === 'all') {
+      footV26 = st.v26 || 0;
+      footS26 = st.s26 || 0;
+      footV25 = st.v25 || 0;
+      footS25 = st.s25 || 0;
+      footGVis = st.gVis !== undefined ? st.gVis : null;
+      footGRev = st.gRev !== undefined ? st.gRev : null;
+      footLabel = st.periodHas26Data ? 'TOTAL PERIODE BERJALAN (APPLES-TO-APPLES)' : 'TOTAL HISTORI 2025';
+    } else {
+      sortedRows.forEach(r => {
+        if (r.has26Vis || !st.periodHas26Data) {
+          footV26 += r.v26 || 0;
+          footV25 += r.v25 || 0;
+        }
+        if (r.has26Sales || !st.periodHas26Data) {
+          footS26 += r.s26 || 0;
+          footS25 += r.s25 || 0;
+        }
+      });
+      footGVis = (footV25 > 0 && footV26 > 0) ? ((footV26 - footV25) / footV25 * 100) : null;
+      footGRev = (footS25 > 0 && footS26 > 0) ? ((footS26 - footS25) / footS25 * 100) : null;
+      footLabel = periodMatrixState.rowFilter === 'weekend_holiday'
+        ? `TOTAL WEEKEND & HARI BESAR (${sortedRows.length} Baris)`
+        : `TOTAL BARIS EVALUASI (${sortedRows.length} Baris)`;
+    }
+
+    const fVisColor = footGVis !== null ? (footGVis >= 0 ? '#15803d' : '#dc2626') : 'var(--text-muted)';
+    const fRevColor = footGRev !== null ? (footGRev >= 0 ? '#15803d' : '#dc2626') : 'var(--text-muted)';
+    const fVisStr = footGVis !== null ? `${footGVis >= 0 ? '▲ +' : '▼ '}${footGVis.toFixed(1)}%` : '-';
+    const fRevStr = footGRev !== null ? `${footGRev >= 0 ? '▲ +' : '▼ '}${footGRev.toFixed(1)}%` : '-';
+
+    const hasExtraRef25 = st.periodHas26Data && periodMatrixState.rowFilter === 'all' && (fullHorizonV25 > footV25 || Math.round(fullHorizonS25) > Math.round(footS25));
+    const fullHorizonRowHtml = hasExtraRef25 ? `
+      <tr style="font-size:11px; opacity:0.88; background:var(--bg-subtle, #f1f5f9);">
+        <td style="font-weight:700; color:var(--text-muted);">TOTAL PENUH HORIZON 2025 (TERMASUK BARIS REF '25)</td>
+        <td class="text-right" style="color:var(--text-muted);">-</td>
+        <td class="text-right" style="color:var(--text-muted);">-</td>
+        <td class="text-right" style="font-weight:700; color:var(--brand);">${fullHorizonV25 > 0 ? formatNum(fullHorizonV25) : '-'}</td>
+        <td class="text-right" style="font-weight:700; color:var(--brand);">${fullHorizonS25 > 0 ? formatRp(fullHorizonS25) : '-'}</td>
+        <td class="text-center" style="color:var(--text-muted);">Full '25</td>
+        <td class="text-center" style="color:var(--text-muted);">Full '25</td>
+      </tr>
+    ` : '';
+
+    tfoot.innerHTML = `
+      <tr>
+        <td>${footLabel}</td>
+        <td class="text-right matrix-hover-cell" onmouseenter="showPeriodMatrixTotalTooltip(event, 'v26')" onmousemove="movePeriodMatrixTooltip(event)" onmouseleave="hidePeriodMatrixTooltip()">${footV26 > 0 ? formatNum(footV26) : '-'}</td>
+        <td class="text-right matrix-hover-cell" onmouseenter="showPeriodMatrixTotalTooltip(event, 's26')" onmousemove="movePeriodMatrixTooltip(event)" onmouseleave="hidePeriodMatrixTooltip()">${footS26 > 0 ? formatRp(footS26) : '-'}</td>
+        <td class="text-right">${footV25 > 0 ? formatNum(footV25) : '-'}</td>
+        <td class="text-right">${footS25 > 0 ? formatRp(footS25) : '-'}</td>
+        <td class="text-center" style="color:${fVisColor};">${fVisStr}</td>
+        <td class="text-center" style="color:${fRevColor};">${fRevStr}</td>
+      </tr>
+      ${fullHorizonRowHtml}
+    `;
+  }
+
+  function showPeriodMatrixTooltip(event, rowIdx, cellType) {
+    const tooltip = document.getElementById('periodMatrixTooltip');
+    if (!tooltip) return;
+    const r = (periodMatrixState.rows || [])[rowIdx];
+    if (!r) return;
+
+    let inner = '';
+
+    if (cellType === 'period') {
+      if (r.isMonthly) {
+        const hol26Html = r.hols26 && r.hols26.length
+          ? `<div style="margin-top:6px; padding-top:6px; border-top:1px dashed rgba(255,255,255,0.18);"><div style="font-weight:700; color:#fda4af; margin-bottom:3px;">🔴 Hari Besar ${r.label}:</div>` + r.hols26.map(h => `<div style="font-size:11px; color:#f8fafc;">• ${h}</div>`).join('') + `</div>`
+          : `<div style="margin-top:6px; font-size:11px; color:#94a3b8;">Tidak ada tanggal merah nasional di bulan ini (2026).</div>`;
+        const hol25Html = r.hols25 && r.hols25.length
+          ? `<div style="margin-top:6px; padding-top:6px; border-top:1px dashed rgba(255,255,255,0.18);"><div style="font-weight:700; color:#ddd6fe; margin-bottom:3px;">🎌 Hari Besar 2025 (Pembanding YoY):</div>` + r.hols25.map(h => `<div style="font-size:11px; color:#cbd5e1;">• ${h}</div>`).join('') + `</div>`
+          : '';
+        inner = `
+          <div class="tooltip-title">📅 ${r.label}</div>
+          <div style="font-size:11.5px; color:#38bdf8; font-weight:600; margin-bottom:4px;">💡 Klik baris ini untuk membedah tanggal harian bulan ${r.label}</div>
+          ${hol26Html}
+          ${hol25Html}
+        `;
+      } else {
+        const wkdText26 = r.isWeekend ? '<span style="color:#fbbf24; font-weight:700;">Akhir Pekan (Weekend)</span>' : 'Hari Kerja (Weekday)';
+        const wkdText25 = r.isWeekend25 ? '<span style="color:#fbbf24; font-weight:700;">Akhir Pekan (Weekend)</span>' : 'Hari Kerja (Weekday)';
+        let holSection = '';
         if (r.hasHoliday26 || r.hasHoliday25) {
           holSection += `<div style="margin-top:7px; padding-top:6px; border-top:1px dashed rgba(255,255,255,0.2);">`;
           if (r.hasHoliday26) {
