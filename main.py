@@ -1,9 +1,11 @@
 import gzip
+import hmac
 import json
 import math
 import os
 import re
 import sys
+import time
 from collections import defaultdict
 from datetime import datetime
 from io import BytesIO
@@ -1929,6 +1931,18 @@ def index():
     return html
 
 
+RAW_EXPORT_PIN = os.environ.get("RAW_EXPORT_PIN", "087799")
+_raw_export_rate_lock = Lock()
+_raw_export_failed_attempts: dict[str, list[float]] = {}
+_RAW_EXPORT_MAX_ATTEMPTS = 5
+_RAW_EXPORT_WINDOW_SECONDS = 60
+
+
+def _get_client_ip() -> str:
+    fwd = request.headers.get("X-Forwarded-For", "").split(",")[0].strip()
+    return fwd or request.remote_addr or "unknown"
+
+
 def _sanitize_filename_part(text: str) -> str:
     cleaned = "".join(ch if (ch.isalnum() or ch in ("-", "_")) else "_" for ch in str(text))
     while "__" in cleaned:
@@ -1936,19 +1950,72 @@ def _sanitize_filename_part(text: str) -> str:
     return cleaned.strip("_") or "Filter"
 
 
-@app.route("/download")
+@app.route("/download", methods=["POST", "GET"])
 def download_excel():
-    month = request.args.get("month") or None
-    date = request.args.get("date") or None
-    start_date = request.args.get("start_date") or None
-    end_date = request.args.get("end_date") or None
-    outlet = request.args.get("outlet") or request.args.get("outlets") or None
-    area = request.args.get("area") or None
-    supplier = request.args.get("supplier") or None
-    category = request.args.get("category") or None
-    jenis = request.args.get("jenis") or None
-    weekend_raw = (request.args.get("weekend_only") or "").strip().lower()
-    weekend_only = weekend_raw in ("1", "true", "yes")
+    req_data = request.get_json(silent=True) or {}
+    submitted_pin = str(
+        req_data.get("pin")
+        or request.form.get("pin")
+        or request.headers.get("X-Export-Pin")
+        or ""
+    ).strip()
+
+    client_ip = _get_client_ip()
+    now = time.time()
+    with _raw_export_rate_lock:
+        recent_fails = [
+            ts for ts in _raw_export_failed_attempts.get(client_ip, [])
+            if now - ts < _RAW_EXPORT_WINDOW_SECONDS
+        ]
+        _raw_export_failed_attempts[client_ip] = recent_fails
+        if len(recent_fails) >= _RAW_EXPORT_MAX_ATTEMPTS:
+            wait_sec = max(1, int(_RAW_EXPORT_WINDOW_SECONDS - (now - recent_fails[0])))
+            return jsonify({
+                "ok": False,
+                "error": f"Terlalu banyak percobaan PIN salah. Coba lagi dalam {wait_sec} detik.",
+            }), 429
+
+    if not submitted_pin or not hmac.compare_digest(submitted_pin, RAW_EXPORT_PIN):
+        with _raw_export_rate_lock:
+            _raw_export_failed_attempts.setdefault(client_ip, []).append(now)
+            remaining = max(0, _RAW_EXPORT_MAX_ATTEMPTS - len(_raw_export_failed_attempts[client_ip]))
+        return jsonify({
+            "ok": False,
+            "error": (
+                f"PIN 6 digit tidak valid. Sisa percobaan sebelum jeda: {remaining}x."
+                if remaining > 0
+                else "PIN 6 digit tidak valid. Batas percobaan tercapai, tunggu 60 detik."
+            ),
+        }), 401
+
+    with _raw_export_rate_lock:
+        _raw_export_failed_attempts.pop(client_ip, None)
+
+    def _param(key: str, alt: str | None = None) -> str | None:
+        val = req_data.get(key)
+        if val is None and alt:
+            val = req_data.get(alt)
+        if val is None:
+            val = request.form.get(key) or (request.form.get(alt) if alt else None)
+        if val is None:
+            val = request.args.get(key) or (request.args.get(alt) if alt else None)
+        return str(val).strip() if val not in (None, "") else None
+
+    month = _param("month")
+    date = _param("date")
+    start_date = _param("start_date")
+    end_date = _param("end_date")
+    outlet = _param("outlet", "outlets")
+    area = _param("area")
+    supplier = _param("supplier")
+    category = _param("category")
+    jenis = _param("jenis")
+    weekend_val = req_data.get("weekend_only")
+    if weekend_val is None:
+        weekend_raw = (request.form.get("weekend_only") or request.args.get("weekend_only") or "").strip().lower()
+        weekend_only = weekend_raw in ("1", "true", "yes")
+    else:
+        weekend_only = bool(weekend_val)
 
     all_rows = read_sales()
     filtered_rows, lookup, _ = filter_sales_rows(
@@ -1997,12 +2064,14 @@ def download_excel():
     file_name = f"Raw_Pivot_Ancol_POS_{'_'.join(filter_parts) if filter_parts else 'Semua_Data'}.xlsx"
 
     excel_buffer = build_raw_pivot_excel(filtered_rows, compact_lk)
-    return send_file(
+    resp = send_file(
         excel_buffer,
         as_attachment=True,
         download_name=file_name,
         mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     )
+    resp.headers["X-Export-Filename"] = file_name
+    return resp
 
 
 

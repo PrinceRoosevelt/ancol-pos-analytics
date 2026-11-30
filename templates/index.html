@@ -1186,6 +1186,426 @@
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
+    /* Glassmorphism 6-Digit Raw Export PIN Gate */
+    .pin-modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10050;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(0, 22, 62, 0.44);
+      backdrop-filter: blur(12px) saturate(140%);
+      -webkit-backdrop-filter: blur(12px) saturate(140%);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .pin-modal-card {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.82);
+      border-radius: 22px;
+      padding: 24px;
+      color: #0F172A;
+      box-shadow:
+        0 28px 64px -18px rgba(0, 32, 91, 0.36),
+        0 0 0 1px rgba(0, 51, 160, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      animation: calSlideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+      box-sizing: border-box;
+    }
+    .pin-modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .pin-modal-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .pin-lock-badge {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 51, 160, 0.1);
+      color: #0033A0;
+      border: 1px solid rgba(0, 51, 160, 0.16);
+    }
+    .pin-modal-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: #00205B;
+    }
+    .pin-modal-subtitle {
+      margin: 3px 0 0;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: #475569;
+    }
+    .pin-modal-close {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      border-radius: 10px;
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      background: rgba(255, 255, 255, 0.72);
+      color: #475569;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 180ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .pin-modal-close:hover {
+      background: rgba(255, 255, 255, 0.98);
+      color: #00205B;
+    }
+    .pin-modal-close:active {
+      transform: scale(0.96);
+    }
+    .pin-modal-close:focus-visible {
+      outline: 2px solid #0033A0;
+      outline-offset: 2px;
+    }
+    .pin-scope-preview {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: rgba(0, 51, 160, 0.06);
+      border: 1px solid rgba(0, 51, 160, 0.12);
+      font-size: 12px;
+      color: #1E293B;
+      margin-bottom: 16px;
+      font-variant-numeric: tabular-nums;
+    }
+    .pin-scope-preview strong {
+      color: #0033A0;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pin-digit-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 6px 0 10px;
+    }
+    .pin-digit-row.is-shake {
+      animation: pinShake 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+    @keyframes pinShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(3px); }
+    }
+    .pin-digit-box {
+      width: 46px;
+      height: 54px;
+      text-align: center;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      border-radius: 12px;
+      border: 1.5px solid rgba(0, 51, 160, 0.22);
+      background: rgba(255, 255, 255, 0.82);
+      color: #00205B;
+      outline: none;
+      padding: 0;
+      box-sizing: border-box;
+      transition:
+        border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+        box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+        transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+        background-color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .pin-digit-box:hover:not(:disabled) {
+      border-color: rgba(0, 51, 160, 0.48);
+      background: rgba(255, 255, 255, 0.98);
+    }
+    .pin-digit-box:focus {
+      border-color: #0033A0;
+      box-shadow: 0 0 0 3px rgba(0, 51, 160, 0.16);
+      transform: translateY(-1px);
+      background: #FFFFFF;
+    }
+    .pin-digit-box:focus-visible {
+      outline: 2px solid #00B5E2;
+      outline-offset: 2px;
+    }
+    .pin-digit-box.is-filled {
+      border-color: #0033A0;
+      background: rgba(0, 181, 226, 0.08);
+    }
+    .pin-digit-box.is-error {
+      border-color: #DC2626 !important;
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.16) !important;
+    }
+    .pin-digit-box:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .pin-aux-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 4px 0 10px;
+      min-height: 38px;
+    }
+    .pin-toggle-vis {
+      min-height: 38px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #0033A0;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 180ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .pin-toggle-vis:hover {
+      background: rgba(0, 51, 160, 0.08);
+    }
+    .pin-toggle-vis:active {
+      transform: scale(0.98);
+    }
+    .pin-toggle-vis:focus-visible {
+      outline: 2px solid #0033A0;
+      outline-offset: 2px;
+    }
+    .pin-strict-note {
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748B;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .pin-error-msg {
+      min-height: 20px;
+      margin: 0 0 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #DC2626;
+      text-align: center;
+      line-height: 1.35;
+    }
+    .pin-modal-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+    .pin-btn-cancel {
+      min-height: 42px;
+      padding: 0 16px;
+      border-radius: 11px;
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      background: rgba(255, 255, 255, 0.72);
+      color: #334155;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 180ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .pin-btn-cancel:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.96);
+      color: #0F172A;
+    }
+    .pin-btn-cancel:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+    .pin-btn-cancel:focus-visible {
+      outline: 2px solid #0033A0;
+      outline-offset: 2px;
+    }
+    .pin-btn-cancel:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .pin-btn-submit {
+      min-height: 42px;
+      padding: 0 20px;
+      border-radius: 11px;
+      border: none;
+      background: #0033A0;
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 18px -6px rgba(0, 51, 160, 0.55);
+      transition: all 180ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .pin-btn-submit:hover:not(:disabled) {
+      background: #00205B;
+      transform: translateY(-1px);
+    }
+    .pin-btn-submit:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+    .pin-btn-submit:focus-visible {
+      outline: 2px solid #00B5E2;
+      outline-offset: 2px;
+    }
+    .pin-btn-submit:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* Dark Mode Glassmorphism Overrides (60% Navy / 30% Fog / 10% Aqua) */
+    :root.dark .pin-modal-overlay {
+      background: rgba(6, 12, 22, 0.72);
+    }
+    :root.dark .pin-modal-card {
+      background: rgba(22, 34, 51, 0.86);
+      border-color: rgba(197, 206, 219, 0.22);
+      color: #E3E9F2;
+      box-shadow:
+        0 28px 68px -16px rgba(4, 9, 18, 0.85),
+        0 0 0 1px rgba(55, 224, 208, 0.14),
+        inset 0 1px 0 rgba(197, 206, 219, 0.14);
+    }
+    :root.dark .pin-lock-badge {
+      background: rgba(55, 224, 208, 0.14);
+      border-color: rgba(55, 224, 208, 0.28);
+      color: #37E0D0;
+    }
+    :root.dark .pin-modal-title {
+      color: #F8FAFC;
+    }
+    :root.dark .pin-modal-subtitle {
+      color: #C5CEDB;
+    }
+    :root.dark .pin-modal-close {
+      background: rgba(14, 23, 38, 0.65);
+      border-color: rgba(197, 206, 219, 0.2);
+      color: #C5CEDB;
+    }
+    :root.dark .pin-modal-close:hover {
+      background: rgba(14, 23, 38, 0.95);
+      color: #37E0D0;
+    }
+    :root.dark .pin-modal-close:focus-visible {
+      outline-color: #37E0D0;
+    }
+    :root.dark .pin-scope-preview {
+      background: rgba(14, 23, 38, 0.68);
+      border-color: rgba(197, 206, 219, 0.18);
+      color: #C5CEDB;
+    }
+    :root.dark .pin-scope-preview strong {
+      color: #37E0D0;
+    }
+    :root.dark .pin-digit-box {
+      background: rgba(14, 23, 38, 0.78);
+      border-color: rgba(197, 206, 219, 0.24);
+      color: #F8FAFC;
+    }
+    :root.dark .pin-digit-box:hover:not(:disabled) {
+      border-color: rgba(55, 224, 208, 0.55);
+      background: rgba(14, 23, 38, 0.94);
+    }
+    :root.dark .pin-digit-box:focus {
+      border-color: #37E0D0;
+      box-shadow: 0 0 0 3px rgba(55, 224, 208, 0.2);
+      background: #0E1726;
+    }
+    :root.dark .pin-digit-box:focus-visible {
+      outline-color: #37E0D0;
+    }
+    :root.dark .pin-digit-box.is-filled {
+      border-color: #37E0D0;
+      background: rgba(55, 224, 208, 0.1);
+    }
+    :root.dark .pin-digit-box.is-error {
+      border-color: #F87171 !important;
+      box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.22) !important;
+    }
+    :root.dark .pin-toggle-vis {
+      color: #37E0D0;
+    }
+    :root.dark .pin-toggle-vis:hover {
+      background: rgba(55, 224, 208, 0.1);
+    }
+    :root.dark .pin-toggle-vis:focus-visible {
+      outline-color: #37E0D0;
+    }
+    :root.dark .pin-strict-note {
+      color: #94A3B8;
+    }
+    :root.dark .pin-error-msg {
+      color: #FCA5A5;
+    }
+    :root.dark .pin-btn-cancel {
+      background: rgba(14, 23, 38, 0.72);
+      border-color: rgba(197, 206, 219, 0.22);
+      color: #C5CEDB;
+    }
+    :root.dark .pin-btn-cancel:hover:not(:disabled) {
+      background: rgba(14, 23, 38, 0.96);
+      color: #F8FAFC;
+    }
+    :root.dark .pin-btn-cancel:focus-visible {
+      outline-color: #37E0D0;
+    }
+    :root.dark .pin-btn-submit {
+      background: #37E0D0;
+      color: #0E1726;
+      box-shadow: 0 8px 22px -8px rgba(55, 224, 208, 0.5);
+    }
+    :root.dark .pin-btn-submit:hover:not(:disabled) {
+      background: #5EECE0;
+    }
+    :root.dark .pin-btn-submit:focus-visible {
+      outline-color: #C5CEDB;
+    }
+    @media (max-width: 440px) {
+      .pin-modal-card {
+        padding: 18px 16px;
+        border-radius: 18px;
+      }
+      .pin-digit-row {
+        gap: 6px;
+      }
+      .pin-digit-box {
+        width: 40px;
+        height: 48px;
+        font-size: 18px;
+        border-radius: 10px;
+      }
+    }
+
     .cal-top-header {
       display: flex;
       align-items: flex-start;
@@ -5875,6 +6295,79 @@
       <div style="display:flex; justify-content:flex-end; gap:8px;">
         <button type="button" class="cal-btn-action cal-btn-close" onclick="closeGsheetModal(event)">Tutup</button>
         <button type="button" id="btnSaveGsheetId" onclick="saveGsheetConfig()" style="padding:10px 18px; background:#0F9D58; color:#fff; font-weight:700; border:none; border-radius:10px; cursor:pointer;">Simpan Pengaturan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Glassmorphism 6-Digit PIN Modal for Raw Pivot Excel Export -->
+  <div id="rawExportPinModalOverlay" class="pin-modal-overlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="pinModalTitle" onclick="closeRawExportPinModal(event)">
+    <div class="pin-modal-card" onclick="event.stopPropagation()">
+      <div class="pin-modal-header">
+        <div class="pin-modal-title-wrap">
+          <div class="pin-lock-badge" aria-hidden="true">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+          </div>
+          <div>
+            <h3 id="pinModalTitle" class="pin-modal-title">Otorisasi Unduh Raw Pivot</h3>
+            <p class="pin-modal-subtitle">Masukkan 6 digit PIN keamanan untuk mengekspor seluruh detail transaksi (.xlsx).</p>
+          </div>
+        </div>
+        <button type="button" class="pin-modal-close" aria-label="Tutup dialog PIN" onclick="closeRawExportPinModal()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="pin-scope-preview">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
+          <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+        </svg>
+        <span>Filter aktif:</span>
+        <strong id="pinExportScopeLabel">Semua Data</strong>
+      </div>
+
+      <div id="pinDigitRow" class="pin-digit-row" role="group" aria-label="Input 6 digit PIN">
+        <input id="rawPinDigit0" class="pin-digit-box" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="one-time-code" aria-label="Digit PIN 1 dari 6" data-pin-idx="0" />
+        <input id="rawPinDigit1" class="pin-digit-box" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="Digit PIN 2 dari 6" data-pin-idx="1" />
+        <input id="rawPinDigit2" class="pin-digit-box" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="Digit PIN 3 dari 6" data-pin-idx="2" />
+        <input id="rawPinDigit3" class="pin-digit-box" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="Digit PIN 4 dari 6" data-pin-idx="3" />
+        <input id="rawPinDigit4" class="pin-digit-box" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="Digit PIN 5 dari 6" data-pin-idx="4" />
+        <input id="rawPinDigit5" class="pin-digit-box" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="Digit PIN 6 dari 6" data-pin-idx="5" />
+      </div>
+
+      <div class="pin-aux-bar">
+        <button type="button" id="btnTogglePinVis" class="pin-toggle-vis" onclick="toggleRawExportPinVisibility()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+          <span id="btnTogglePinVisText">Tampilkan PIN</span>
+        </button>
+        <span class="pin-strict-note">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          </svg>
+          Wajib PIN tiap unduh
+        </span>
+      </div>
+
+      <div id="rawPinErrorMsg" class="pin-error-msg" role="alert" aria-live="polite"></div>
+
+      <div class="pin-modal-actions">
+        <button type="button" id="btnCancelRawPin" class="pin-btn-cancel" onclick="closeRawExportPinModal()">Batal</button>
+        <button type="button" id="btnSubmitRawPin" class="pin-btn-submit" onclick="submitRawExportPin()" disabled>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span id="btnSubmitRawPinText">Verifikasi &amp; Unduh</span>
+        </button>
       </div>
     </div>
   </div>
@@ -11408,298 +11901,6 @@
     const visKey = periodHas26Data ? 'v26' : 'v25';
     const yearTag = periodHas26Data ? '2026' : '2025 (Ref)';
 
-    const sortedByRev = [...activeRows].sort((a, b) => b[metricKey] - a[metricKey]);
-    const peakRow = sortedByRev[0];
-    const lowRow = sortedByRev[sortedByRev.length - 1];
-
-    if (peakLabelEl) peakLabelEl.textContent = isMonthly ? `Bulan Tertinggi (${yearTag})` : `Tanggal Tertinggi (${yearTag})`;
-    if (peakValEl && peakRow) {
-      const extraTag = !isMonthly && peakRow.hol26 ? ` 🔴` : (!isMonthly && peakRow.isWeekend ? ` (${peakRow.shortDay26})` : '');
-      peakValEl.textContent = `${peakRow.label}${extraTag}: ${formatCompactRp(peakRow[metricKey])} (${formatNum(peakRow[visKey])} org)`;
-      peakValEl.title = `${peakRow.label}: ${formatRp(peakRow[metricKey])} | Visitor: ${formatNum(peakRow[visKey])} orang`;
-    }
-
-    if (lowLabelEl) lowLabelEl.textContent = isMonthly ? `Bulan Terendah (${yearTag})` : `Tanggal Terendah (${yearTag})`;
-    if (lowValEl && lowRow) {
-      const extraTag = !isMonthly && lowRow.shortDay26 ? ` (${lowRow.shortDay26})` : '';
-      lowValEl.textContent = `${lowRow.label}${extraTag}: ${formatCompactRp(lowRow[metricKey])} (${formatNum(lowRow[visKey])} org)`;
-      lowValEl.title = `${lowRow.label}: ${formatRp(lowRow[metricKey])} | Visitor: ${formatNum(lowRow[visKey])} orang`;
-    }
-
-    if (isMonthly) {
-      const posMonths = activeRows.filter(r => r.gRev !== null && r.gRev >= 0).length;
-      if (ctxLabelEl) ctxLabelEl.textContent = 'Konsistensi Pertumbuhan Bulanan';
-      if (ctxValEl) {
-        ctxValEl.textContent = periodHas26Data
-          ? `${posMonths} dari ${activeRows.length} bulan berjalan tumbuh positif YoY`
-          : `Menampilkan 12 bulan referensi historis 2025`;
-      }
-    } else {
-      const wkdRows = activeRows.filter(r => r.isWeekend || r.hasHoliday26);
-      const wdayRows = activeRows.filter(r => !r.isWeekend && !r.hasHoliday26);
-      const avgWkd = wkdRows.length > 0 ? (wkdRows.reduce((acc, r) => acc + r[metricKey], 0) / wkdRows.length) : 0;
-      const avgWday = wdayRows.length > 0 ? (wdayRows.reduce((acc, r) => acc + r[metricKey], 0) / wdayRows.length) : 0;
-      const ratio = avgWday > 0 ? (avgWkd / avgWday) : 0;
-      const holCount = rows.filter(r => r.hasHoliday26 || r.hasHoliday25).length;
-
-      if (ctxLabelEl) ctxLabelEl.textContent = 'Lonjakan Weekend & Hari Besar';
-      if (ctxValEl) {
-        if (ratio > 0) {
-          ctxValEl.textContent = `Rata-rata Weekend/Libur ${ratio.toFixed(1)}x Weekday (${formatCompactRp(avgWkd)} vs ${formatCompactRp(avgWday)}) • ${holCount} Hari Besar`;
-        } else {
-          ctxValEl.textContent = `${wkdRows.length} hari akhir pekan/libur aktif • ${holCount} Hari Besar terdeteksi`;
-        }
-      }
-    }
-  }
-
-  function renderPeriodComparisonMatrixRows() {
-    const tbody = document.getElementById('periodComparisonTbody');
-    const tfoot = document.getElementById('periodComparisonTfoot');
-    if (!tbody || !tfoot) return;
-
-    const allRows = periodMatrixState.rows || [];
-    const weekendHolidayRows = allRows.filter(r => r.isWeekend || r.hasHoliday26 || r.hasHoliday25);
-    const declineRows = allRows.filter(r => (r.gRev !== null && r.gRev < 0) || (r.gVis !== null && r.gVis < 0));
-
-    const cAllEl = document.getElementById('countMatrixAll');
-    const cWkdEl = document.getElementById('countMatrixWeekend');
-    const cDecEl = document.getElementById('countMatrixDecline');
-    if (cAllEl) cAllEl.textContent = `(${allRows.length})`;
-    if (cWkdEl) cWkdEl.textContent = `(${weekendHolidayRows.length})`;
-    if (cDecEl) cDecEl.textContent = `(${declineRows.length})`;
-
-    let filteredRows = allRows;
-    if (periodMatrixState.rowFilter === 'weekend_holiday') {
-      filteredRows = weekendHolidayRows;
-    } else if (periodMatrixState.rowFilter === 'decline') {
-      filteredRows = declineRows;
-    }
-
-    // Sort rows (Keep null / future unrun rows always at the bottom in both ▲ and ▼ modes)
-    const col = periodMatrixState.sortCol;
-    const dir = periodMatrixState.sortAsc ? 1 : -1;
-    const st = periodMatrixState.summaryTotals || {};
-    const sortedRows = [...filteredRows].sort((a, b) => {
-      if (col === 'period') {
-        return a.sortKey.localeCompare(b.sortKey) * dir;
-      }
-      const is26Col = (col === 'v26' || col === 's26' || col === 'gVis' || col === 'gRev');
-      const isNullA = (a[col] === null || a[col] === undefined || (st.periodHas26Data && is26Col && ((col === 'v26' || col === 'gVis') ? !a.has26Vis : !a.has26Sales)));
-      const isNullB = (b[col] === null || b[col] === undefined || (st.periodHas26Data && is26Col && ((col === 'v26' || col === 'gVis') ? !b.has26Vis : !b.has26Sales)));
-      if (isNullA && isNullB) return a.sortKey.localeCompare(b.sortKey);
-      if (isNullA) return 1;
-      if (isNullB) return -1;
-      const valA = a[col];
-      const valB = b[col];
-      if (valA === valB) return a.sortKey.localeCompare(b.sortKey);
-      return (valA - valB) * dir;
-    });
-
-    if (!sortedRows.length) {
-      tbody.innerHTML = `<tr><td colspan="7" class="text-center" style="padding:20px; color:var(--text-muted);">Tidak ada baris yang sesuai dengan filter baris ini.</td></tr>`;
-      tfoot.innerHTML = '';
-      return;
-    }
-
-    let html = '';
-    sortedRows.forEach((r) => {
-      const origIdx = allRows.indexOf(r);
-      const rowClasses = [];
-      if (!r.isMonthly) {
-        if (r.hasHoliday26) rowClasses.push('matrix-row-holiday');
-        else if (r.isWeekend) rowClasses.push('matrix-row-weekend');
-      }
-
-      // Period cell content
-      let periodBadges = '';
-      if (r.isMonthly) {
-        if (r.isFutureRef) {
-          periodBadges += `<span class="matrix-day-badge" title="Bulan proyeksi Q4 (menampilkan referensi historis 2025)">Ref '25</span>`;
-        }
-        if (r.hasHoliday26) {
-          periodBadges += `<span class="matrix-holiday-badge">🔴 ${r.hols26.length} Libur</span>`;
-        }
-      } else {
-        periodBadges += `<span class="matrix-day-badge ${r.isWeekend ? 'weekend' : ''}">${r.shortDay26}</span>`;
-        if (r.isFutureRef) {
-          periodBadges += `<span class="matrix-day-badge" title="Tanggal belum berjalan di 2026 (menampilkan referensi historis 2025)">Ref '25</span>`;
-        }
-        if (r.hasHoliday26) {
-          periodBadges += `<span class="matrix-holiday-badge">🔴 Libur '26</span>`;
-        }
-        if (r.hasHoliday25) {
-          periodBadges += `<span class="matrix-holiday-badge yoy-2025">🎌 Libur '25</span>`;
-        }
-      }
-
-      const periodClickAttr = r.isMonthly
-        ? `onclick="drillDownPeriodMatrixMonth('${r.monthFilterVal}')"`
-        : '';
-      const periodClass = r.isMonthly ? 'td-period matrix-hover-cell matrix-clickable-period' : 'td-period matrix-hover-cell';
-      const drillIcon = r.isMonthly ? `<span style="font-size:10px; opacity:0.55; margin-left:4px;">🔍</span>` : '';
-
-      // 2026 Visitor & Revenue formatting
-      const v26Display = r.has26Vis
-        ? (r.v26 > 0 ? formatNum(r.v26) : '-')
-        : (r.has26Sales ? '<span style="color:var(--text-muted); font-size:11px; font-weight:500;" title="Data pengunjung tanggal ini belum diinput">Belum Input</span>' : '<span style="color:var(--text-muted); font-weight:500;">-</span>');
-      const s26Display = r.has26Sales
-        ? (r.s26 > 0 ? formatRp(r.s26) : '-')
-        : '<span style="color:var(--text-muted); font-weight:500;">Belum Berjalan</span>';
-
-      // 2025 Visitor & Revenue formatting (with subtle Ref tag if 2026 is not yet active for that metric)
-      const v25RefBadge = (st.periodHas26Data && !r.has26Vis && r.v25 > 0)
-        ? ` <span style="font-size:9.5px; color:var(--text-muted); font-weight:600;" title="Angka Referensi 2025 (tidak dihitung dalam Total Apples-to-Apples karena 2026 belum diinput)">(Ref)</span>`
-        : '';
-      const s25RefBadge = (st.periodHas26Data && !r.has26Sales && r.s25 > 0)
-        ? ` <span style="font-size:9.5px; color:var(--text-muted); font-weight:600;" title="Angka Referensi 2025 (tidak dihitung dalam Total Apples-to-Apples karena 2026 belum berjalan)">(Ref)</span>`
-        : '';
-      const v25Display = r.v25 > 0 ? `${formatNum(r.v25)}${v25RefBadge}` : '-';
-      const s25Display = r.s25 > 0 ? `${formatRp(r.s25)}${s25RefBadge}` : '-';
-
-      // Growth Visitor
-      let gVisClass = 'td-growth-neutral text-center matrix-hover-cell';
-      let gVisText = '-';
-      if (r.gVis !== null) {
-        gVisClass = (r.gVis >= 0 ? 'td-growth-pos' : 'td-growth-neg') + ' text-center matrix-hover-cell';
-        const sign = r.gVis >= 0 ? '+' : '';
-        const arrow = r.gVis >= 0 ? '▲' : '▼';
-        gVisText = `${arrow} ${sign}${r.gVis.toFixed(1)}%`;
-      }
-
-      // Growth Revenue
-      let gRevClass = 'td-growth-neutral text-center matrix-hover-cell';
-      let gRevText = '-';
-      if (r.gRev !== null) {
-        gRevClass = (r.gRev >= 0 ? 'td-growth-pos' : 'td-growth-neg') + ' text-center matrix-hover-cell';
-        const sign = r.gRev >= 0 ? '+' : '';
-        const arrow = r.gRev >= 0 ? '▲' : '▼';
-        gRevText = `${arrow} ${sign}${r.gRev.toFixed(1)}%`;
-      }
-
-      html += `
-        <tr class="${rowClasses.join(' ')}">
-          <td class="${periodClass}" ${periodClickAttr} onmouseenter="showPeriodMatrixTooltip(event, ${origIdx}, 'period')" onmousemove="movePeriodMatrixTooltip(event)" onmouseleave="hidePeriodMatrixTooltip()">
-            <span class="matrix-period-text">${r.label}</span>${drillIcon}${periodBadges}
-          </td>
-          <td class="td-2026 text-right matrix-hover-cell" onmouseenter="showPeriodMatrixTooltip(event, ${origIdx}, 'v26')" onmousemove="movePeriodMatrixTooltip(event)" onmouseleave="hidePeriodMatrixTooltip()">
-            ${v26Display}
-          </td>
-          <td class="td-2026 text-right matrix-hover-cell" onmouseenter="showPeriodMatrixTooltip(event, ${origIdx}, 's26')" onmousemove="movePeriodMatrixTooltip(event)" onmouseleave="hidePeriodMatrixTooltip()">
-            ${s26Display}
-          </td>
-          <td class="td-2025 text-right matrix-hover-cell" onmouseenter="showPeriodMatrixTooltip(event, ${origIdx}, 'v25')" onmousemove="movePeriodMatrixTooltip(event)" onmouseleave="hidePeriodMatrixTooltip()">
-            ${v25Display}
-          </td>
-          <td class="td-2025 text-right matrix-hover-cell" onmouseenter="showPeriodMatrixTooltip(event, ${origIdx}, 's25')" onmousemove="movePeriodMatrixTooltip(event)" onmouseleave="hidePeriodMatrixTooltip()">
-            ${s25Display}
-          </td>
-          <td class="${gVisClass}" onmouseenter="showPeriodMatrixTooltip(event, ${origIdx}, 'growth')" onmousemove="movePeriodMatrixTooltip(event)" onmouseleave="hidePeriodMatrixTooltip()">
-            ${gVisText}
-          </td>
-          <td class="${gRevClass}" onmouseenter="showPeriodMatrixTooltip(event, ${origIdx}, 'growth')" onmousemove="movePeriodMatrixTooltip(event)" onmouseleave="hidePeriodMatrixTooltip()">
-            ${gRevText}
-          </td>
-        </tr>
-      `;
-    });
-
-    tbody.innerHTML = html;
-
-    // Render Sticky Footer Total (with 0-Diff Apples-to-Apples row + Full Horizon 2025 reference row when applicable)
-    let footV26 = 0, footS26 = 0, footV25 = 0, footS25 = 0, footGVis = null, footGRev = null;
-    let fullHorizonV25 = 0, fullHorizonS25 = 0;
-    let footLabel = '';
-
-    sortedRows.forEach(r => {
-      fullHorizonV25 += (r.v25Full || r.v25 || 0);
-      fullHorizonS25 += (r.s25Full || r.s25 || 0);
-    });
-
-    if (periodMatrixState.rowFilter === 'all') {
-      footV26 = st.v26 || 0;
-      footS26 = st.s26 || 0;
-      footV25 = st.v25 || 0;
-      footS25 = st.s25 || 0;
-      footGVis = st.gVis !== undefined ? st.gVis : null;
-      footGRev = st.gRev !== undefined ? st.gRev : null;
-      footLabel = st.periodHas26Data ? 'TOTAL PERIODE BERJALAN (APPLES-TO-APPLES)' : 'TOTAL HISTORI 2025';
-    } else {
-      sortedRows.forEach(r => {
-        if (r.has26Vis || !st.periodHas26Data) {
-          footV26 += r.v26 || 0;
-          footV25 += r.v25 || 0;
-        }
-        if (r.has26Sales || !st.periodHas26Data) {
-          footS26 += r.s26 || 0;
-          footS25 += r.s25 || 0;
-        }
-      });
-      footGVis = (footV25 > 0 && footV26 > 0) ? ((footV26 - footV25) / footV25 * 100) : null;
-      footGRev = (footS25 > 0 && footS26 > 0) ? ((footS26 - footS25) / footS25 * 100) : null;
-      footLabel = periodMatrixState.rowFilter === 'weekend_holiday'
-        ? `TOTAL WEEKEND & HARI BESAR (${sortedRows.length} Baris)`
-        : `TOTAL BARIS EVALUASI (${sortedRows.length} Baris)`;
-    }
-
-    const fVisColor = footGVis !== null ? (footGVis >= 0 ? '#15803d' : '#dc2626') : 'var(--text-muted)';
-    const fRevColor = footGRev !== null ? (footGRev >= 0 ? '#15803d' : '#dc2626') : 'var(--text-muted)';
-    const fVisStr = footGVis !== null ? `${footGVis >= 0 ? '▲ +' : '▼ '}${footGVis.toFixed(1)}%` : '-';
-    const fRevStr = footGRev !== null ? `${footGRev >= 0 ? '▲ +' : '▼ '}${footGRev.toFixed(1)}%` : '-';
-
-    const hasExtraRef25 = st.periodHas26Data && periodMatrixState.rowFilter === 'all' && (fullHorizonV25 > footV25 || Math.round(fullHorizonS25) > Math.round(footS25));
-    const fullHorizonRowHtml = hasExtraRef25 ? `
-      <tr style="font-size:11px; opacity:0.88; background:var(--bg-subtle, #f1f5f9);">
-        <td style="font-weight:700; color:var(--text-muted);">TOTAL PENUH HORIZON 2025 (TERMASUK BARIS REF '25)</td>
-        <td class="text-right" style="color:var(--text-muted);">-</td>
-        <td class="text-right" style="color:var(--text-muted);">-</td>
-        <td class="text-right" style="font-weight:700; color:var(--brand);">${fullHorizonV25 > 0 ? formatNum(fullHorizonV25) : '-'}</td>
-        <td class="text-right" style="font-weight:700; color:var(--brand);">${fullHorizonS25 > 0 ? formatRp(fullHorizonS25) : '-'}</td>
-        <td class="text-center" style="color:var(--text-muted);">Full '25</td>
-        <td class="text-center" style="color:var(--text-muted);">Full '25</td>
-      </tr>
-    ` : '';
-
-    tfoot.innerHTML = `
-      <tr>
-        <td>${footLabel}</td>
-        <td class="text-right matrix-hover-cell" onmouseenter="showPeriodMatrixTotalTooltip(event, 'v26')" onmousemove="movePeriodMatrixTooltip(event)" onmouseleave="hidePeriodMatrixTooltip()">${footV26 > 0 ? formatNum(footV26) : '-'}</td>
-        <td class="text-right matrix-hover-cell" onmouseenter="showPeriodMatrixTotalTooltip(event, 's26')" onmousemove="movePeriodMatrixTooltip(event)" onmouseleave="hidePeriodMatrixTooltip()">${footS26 > 0 ? formatRp(footS26) : '-'}</td>
-        <td class="text-right">${footV25 > 0 ? formatNum(footV25) : '-'}</td>
-        <td class="text-right">${footS25 > 0 ? formatRp(footS25) : '-'}</td>
-        <td class="text-center" style="color:${fVisColor};">${fVisStr}</td>
-        <td class="text-center" style="color:${fRevColor};">${fRevStr}</td>
-      </tr>
-      ${fullHorizonRowHtml}
-    `;
-  }
-
-  function showPeriodMatrixTooltip(event, rowIdx, cellType) {
-    const tooltip = document.getElementById('periodMatrixTooltip');
-    if (!tooltip) return;
-    const r = (periodMatrixState.rows || [])[rowIdx];
-    if (!r) return;
-
-    let inner = '';
-
-    if (cellType === 'period') {
-      if (r.isMonthly) {
-        const hol26Html = r.hols26 && r.hols26.length
-          ? `<div style="margin-top:6px; padding-top:6px; border-top:1px dashed rgba(255,255,255,0.18);"><div style="font-weight:700; color:#fda4af; margin-bottom:3px;">🔴 Hari Besar ${r.label}:</div>` + r.hols26.map(h => `<div style="font-size:11px; color:#f8fafc;">• ${h}</div>`).join('') + `</div>`
-          : `<div style="margin-top:6px; font-size:11px; color:#94a3b8;">Tidak ada tanggal merah nasional di bulan ini (2026).</div>`;
-        const hol25Html = r.hols25 && r.hols25.length
-          ? `<div style="margin-top:6px; padding-top:6px; border-top:1px dashed rgba(255,255,255,0.18);"><div style="font-weight:700; color:#ddd6fe; margin-bottom:3px;">🎌 Hari Besar 2025 (Pembanding YoY):</div>` + r.hols25.map(h => `<div style="font-size:11px; color:#cbd5e1;">• ${h}</div>`).join('') + `</div>`
-          : '';
-        inner = `
-          <div class="tooltip-title">📅 ${r.label}</div>
-          <div style="font-size:11.5px; color:#38bdf8; font-weight:600; margin-bottom:4px;">💡 Klik baris ini untuk membedah tanggal harian bulan ${r.label}</div>
-          ${hol26Html}
-          ${hol25Html}
-        `;
-      } else {
-        const wkdText26 = r.isWeekend ? '<span style="color:#fbbf24; font-weight:700;">Akhir Pekan (Weekend)</span>' : 'Hari Kerja (Weekday)';
-        const wkdText25 = r.isWeekend25 ? '<span style="color:#fbbf24; font-weight:700;">Akhir Pekan (Weekend)</span>' : 'Hari Kerja (Weekday)';
-        let holSection = '';
         if (r.hasHoliday26 || r.hasHoliday25) {
           holSection += `<div style="margin-top:7px; padding-top:6px; border-top:1px dashed rgba(255,255,255,0.2);">`;
           if (r.hasHoliday26) {
@@ -13793,15 +13994,318 @@
 
   // ----------------------------------------------------
   // ----------------------------------------------------
-  // DOWNLOAD RAW PIVOT EXCEL (.xlsx) ENGINE (14-Col Multi-Row)
+  // DOWNLOAD RAW PIVOT EXCEL (.xlsx) ENGINE + STRICT 6-DIGIT PIN GATE
   // ----------------------------------------------------
+  let isRawExportDownloading = false;
+  let rawExportPinVisible = false;
+
+  function getRawPinInputs() {
+    return Array.from(document.querySelectorAll('#pinDigitRow .pin-digit-box'));
+  }
+
+  function getRawExportPinValue() {
+    return getRawPinInputs().map(el => (el.value || '').replace(/\D/g, '')).join('');
+  }
+
+  function syncRawPinBoxState() {
+    const inputs = getRawPinInputs();
+    inputs.forEach(el => {
+      el.classList.toggle('is-filled', el.value.length === 1);
+    });
+    const submitBtn = document.getElementById('btnSubmitRawPin');
+    if (submitBtn && !isRawExportDownloading) {
+      submitBtn.disabled = (getRawExportPinValue().length !== 6);
+    }
+  }
+
+  function clearRawPinError() {
+    const errEl = document.getElementById('rawPinErrorMsg');
+    if (errEl) errEl.textContent = '';
+    const rowEl = document.getElementById('pinDigitRow');
+    if (rowEl) rowEl.classList.remove('is-shake');
+    getRawPinInputs().forEach(el => el.classList.remove('is-error'));
+  }
+
+  function showRawPinError(msg) {
+    const errEl = document.getElementById('rawPinErrorMsg');
+    if (errEl) errEl.textContent = msg;
+    const rowEl = document.getElementById('pinDigitRow');
+    if (rowEl) {
+      rowEl.classList.remove('is-shake');
+      void rowEl.offsetWidth;
+      rowEl.classList.add('is-shake');
+    }
+    getRawPinInputs().forEach(el => el.classList.add('is-error'));
+  }
+
+  function resetRawPinInputs(focusFirst) {
+    rawExportPinVisible = false;
+    const visText = document.getElementById('btnTogglePinVisText');
+    if (visText) visText.textContent = 'Tampilkan PIN';
+    const inputs = getRawPinInputs();
+    inputs.forEach(el => {
+      el.value = '';
+      el.type = 'password';
+      el.disabled = false;
+      el.classList.remove('is-filled', 'is-error');
+    });
+    clearRawPinError();
+    syncRawPinBoxState();
+    if (focusFirst && inputs[0]) {
+      setTimeout(() => inputs[0].focus(), 40);
+    }
+  }
+
+  function toggleRawExportPinVisibility() {
+    if (isRawExportDownloading) return;
+    rawExportPinVisible = !rawExportPinVisible;
+    const targetType = rawExportPinVisible ? 'text' : 'password';
+    getRawPinInputs().forEach(el => {
+      el.type = targetType;
+    });
+    const visText = document.getElementById('btnTogglePinVisText');
+    if (visText) {
+      visText.textContent = rawExportPinVisible ? 'Sembunyikan PIN' : 'Tampilkan PIN';
+    }
+  }
+
+  function initRawPinInputs() {
+    const row = document.getElementById('pinDigitRow');
+    if (!row || row.dataset.pinBound === '1') return;
+    row.dataset.pinBound = '1';
+    const inputs = getRawPinInputs();
+
+    inputs.forEach((input, idx) => {
+      input.addEventListener('focus', () => {
+        if (!isRawExportDownloading) input.select();
+      });
+
+      input.addEventListener('input', (e) => {
+        if (isRawExportDownloading) return;
+        clearRawPinError();
+        const digits = (input.value || '').replace(/\D/g, '');
+        if (digits.length > 1) {
+          let cursor = idx;
+          for (let i = 0; i < digits.length && cursor < inputs.length; i++, cursor++) {
+            inputs[cursor].value = digits[i];
+          }
+          syncRawPinBoxState();
+          const nextFocus = Math.min(idx + digits.length, inputs.length - 1);
+          inputs[nextFocus].focus();
+          if (getRawExportPinValue().length === 6) {
+            submitRawExportPin();
+          }
+          return;
+        }
+        input.value = digits;
+        syncRawPinBoxState();
+        if (digits.length === 1) {
+          if (idx < inputs.length - 1) {
+            inputs[idx + 1].focus();
+          } else if (getRawExportPinValue().length === 6) {
+            submitRawExportPin();
+          }
+        }
+      });
+
+      input.addEventListener('keydown', (e) => {
+        if (isRawExportDownloading) return;
+        if (e.key === 'Backspace') {
+          clearRawPinError();
+          if (!input.value && idx > 0) {
+            e.preventDefault();
+            inputs[idx - 1].value = '';
+            syncRawPinBoxState();
+            inputs[idx - 1].focus();
+          } else {
+            setTimeout(syncRawPinBoxState, 0);
+          }
+        } else if (e.key === 'ArrowLeft' && idx > 0) {
+          e.preventDefault();
+          inputs[idx - 1].focus();
+        } else if (e.key === 'ArrowRight' && idx < inputs.length - 1) {
+          e.preventDefault();
+          inputs[idx + 1].focus();
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          if (getRawExportPinValue().length === 6) {
+            submitRawExportPin();
+          }
+        }
+      });
+
+      input.addEventListener('paste', (e) => {
+        if (isRawExportDownloading) return;
+        const pasted = (e.clipboardData || window.clipboardData).getData('text') || '';
+        const digits = pasted.replace(/\D/g, '').slice(0, 6);
+        if (!digits) return;
+        e.preventDefault();
+        clearRawPinError();
+        const startIdx = (digits.length === 6) ? 0 : idx;
+        for (let i = 0; i < digits.length && (startIdx + i) < inputs.length; i++) {
+          inputs[startIdx + i].value = digits[i];
+        }
+        syncRawPinBoxState();
+        const focusIdx = Math.min(startIdx + digits.length, inputs.length - 1);
+        inputs[focusIdx].focus();
+        if (getRawExportPinValue().length === 6) {
+          submitRawExportPin();
+        }
+      });
+    });
+  }
+
+  function getRawExportScopeSummary() {
+    let label = (typeof getActiveFilterLabel === 'function') ? getActiveFilterLabel() : 'Semua Data';
+    if (currentFilter.weekendOnly && !label.toLowerCase().includes('weekend')) {
+      label += ' · Weekend Only';
+    }
+    return label || 'Semua Data';
+  }
+
+  function openRawExportPinModal() {
+    const overlay = document.getElementById('rawExportPinModalOverlay');
+    if (!overlay) return;
+    initRawPinInputs();
+    isRawExportDownloading = false;
+
+    const scopeEl = document.getElementById('pinExportScopeLabel');
+    if (scopeEl) scopeEl.textContent = getRawExportScopeSummary();
+
+    const cancelBtn = document.getElementById('btnCancelRawPin');
+    const submitBtn = document.getElementById('btnSubmitRawPin');
+    const submitTxt = document.getElementById('btnSubmitRawPinText');
+    if (cancelBtn) cancelBtn.disabled = false;
+    if (submitBtn) submitBtn.disabled = true;
+    if (submitTxt) submitTxt.textContent = 'Verifikasi & Unduh';
+
+    overlay.style.display = 'flex';
+    // Strict mode: always clear every PIN box and reset mask on every open
+    resetRawPinInputs(true);
+  }
+
+  function closeRawExportPinModal(event, forceClose) {
+    if (isRawExportDownloading && !forceClose) return;
+    const overlay = document.getElementById('rawExportPinModalOverlay');
+    if (overlay) overlay.style.display = 'none';
+    resetRawPinInputs(false);
+  }
+
+  function buildRawExportFilterPayload(pin) {
+    const totalOutletCount = (typeof getOutletCheckboxes === 'function' ? getOutletCheckboxes().length : 0) || 18;
+    const payload = { pin: pin };
+    if (currentFilter.month) payload.month = currentFilter.month;
+    if (currentFilter.startDate) payload.start_date = currentFilter.startDate;
+    if (currentFilter.endDate) payload.end_date = currentFilter.endDate;
+    if (currentFilter.area) payload.area = currentFilter.area;
+    if (window.selectedOutlets && window.selectedOutlets.size > 0 && window.selectedOutlets.size < totalOutletCount) {
+      payload.outlet = Array.from(window.selectedOutlets).join(',');
+    } else if (currentFilter.outlet && currentFilter.outlet !== '__NONE__') {
+      payload.outlet = currentFilter.outlet;
+    }
+    if (currentFilter.supplier) payload.supplier = currentFilter.supplier;
+    if (currentFilter.category && currentFilter.category.length > 0) {
+      payload.category = currentFilter.category.join(',');
+    }
+    if (currentFilter.modelBisnis) payload.jenis = currentFilter.modelBisnis;
+    if (currentFilter.weekendOnly) payload.weekend_only = '1';
+    return payload;
+  }
+
+  async function submitRawExportPin() {
+    if (isRawExportDownloading) return;
+    const pin = getRawExportPinValue();
+    if (!/^\d{6}$/.test(pin)) {
+      showRawPinError('Masukkan lengkap 6 digit angka PIN.');
+      const firstEmpty = getRawPinInputs().find(el => !el.value) || getRawPinInputs()[0];
+      if (firstEmpty) firstEmpty.focus();
+      return;
+    }
+
+    isRawExportDownloading = true;
+    const inputs = getRawPinInputs();
+    const cancelBtn = document.getElementById('btnCancelRawPin');
+    const submitBtn = document.getElementById('btnSubmitRawPin');
+    const submitTxt = document.getElementById('btnSubmitRawPinText');
+    const mainBtnText = document.getElementById('btnDownloadExcelText');
+    const mainBtnEl = document.getElementById('btnDownloadExcel');
+    const origMainText = mainBtnText ? mainBtnText.textContent : 'Unduh Raw Pivot';
+
+    inputs.forEach(el => { el.disabled = true; });
+    if (cancelBtn) cancelBtn.disabled = true;
+    if (submitBtn) submitBtn.disabled = true;
+    if (submitTxt) submitTxt.textContent = 'Memverifikasi & Mengunduh...';
+    if (mainBtnText && mainBtnEl) {
+      mainBtnText.textContent = 'Menyiapkan...';
+      mainBtnEl.style.opacity = '0.82';
+    }
+
+    try {
+      const resp = await fetch('/download', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(buildRawExportFilterPayload(pin))
+      });
+
+      if (!resp.ok) {
+        const errBody = await resp.json().catch(() => ({}));
+        const errMsg = errBody.error || (resp.status === 429
+          ? 'Terlalu banyak percobaan PIN salah. Tunggu 1 menit.'
+          : 'PIN salah. Akses Unduh Raw Pivot ditolak.');
+        isRawExportDownloading = false;
+        if (cancelBtn) cancelBtn.disabled = false;
+        if (submitTxt) submitTxt.textContent = 'Verifikasi & Unduh';
+        resetRawPinInputs(true);
+        showRawPinError(errMsg);
+        return;
+      }
+
+      let filename = resp.headers.get('X-Export-Filename') || '';
+      if (!filename) {
+        const cd = resp.headers.get('Content-Disposition') || '';
+        const match = cd.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/i);
+        filename = match ? match[1].replace(/['"]/g, '') : 'Raw_Pivot_Ancol_POS.xlsx';
+      }
+
+      const blob = await resp.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.style.display = 'none';
+      a.href = blobUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(blobUrl);
+      }, 1500);
+
+      isRawExportDownloading = false;
+      closeRawExportPinModal(null, true);
+      if (typeof showFilterToast === 'function') {
+        showFilterToast('File Raw Pivot berhasil diunduh: ' + filename);
+      }
+    } catch (err) {
+      isRawExportDownloading = false;
+      inputs.forEach(el => { el.disabled = false; });
+      if (cancelBtn) cancelBtn.disabled = false;
+      if (submitTxt) submitTxt.textContent = 'Verifikasi & Unduh';
+      syncRawPinBoxState();
+      showRawPinError('Gagal terhubung ke server POS saat memverifikasi PIN.');
+    } finally {
+      if (mainBtnText && mainBtnEl) {
+        mainBtnText.textContent = origMainText;
+        mainBtnEl.style.opacity = '1';
+      }
+    }
+  }
+
   function downloadRawPivotExcel() {
     if (!window.location.protocol.startsWith('http')) {
       alert('Fitur Unduh Raw Pivot Excel membutuhkan server POS aktif agar seluruh baris transaksi dapat diekspor presisi (0 Diff).');
       return;
     }
 
-    const totalOutletCount = (typeof getOutletCheckboxes === 'function' ? getOutletCheckboxes().length : 0) || 18;
     const isNoOutlet = window.selectedOutlets && window.selectedOutlets.size === 0;
     const isNoCat = Array.isArray(currentFilter.category) && currentFilter.category.length === 1 && currentFilter.category[0] === '__NONE__';
     if (isNoOutlet || isNoCat) {
@@ -13813,36 +14317,8 @@
       return;
     }
 
-    const params = new URLSearchParams();
-    if (currentFilter.month) params.set('month', currentFilter.month);
-    if (currentFilter.startDate) params.set('start_date', currentFilter.startDate);
-    if (currentFilter.endDate) params.set('end_date', currentFilter.endDate);
-    if (currentFilter.area) params.set('area', currentFilter.area);
-    if (window.selectedOutlets && window.selectedOutlets.size > 0 && window.selectedOutlets.size < totalOutletCount) {
-      params.set('outlet', Array.from(window.selectedOutlets).join(','));
-    } else if (currentFilter.outlet && currentFilter.outlet !== '__NONE__') {
-      params.set('outlet', currentFilter.outlet);
-    }
-    if (currentFilter.supplier) params.set('supplier', currentFilter.supplier);
-    if (currentFilter.category && currentFilter.category.length > 0) {
-      params.set('category', currentFilter.category.join(','));
-    }
-    if (currentFilter.modelBisnis) params.set('jenis', currentFilter.modelBisnis);
-    if (currentFilter.weekendOnly) params.set('weekend_only', '1');
-
-    const btnText = document.getElementById('btnDownloadExcelText');
-    const btnEl = document.getElementById('btnDownloadExcel');
-    if (btnText && btnEl) {
-      const origText = btnText.textContent;
-      btnText.textContent = 'Menyiapkan...';
-      btnEl.style.opacity = '0.82';
-      setTimeout(() => {
-        btnText.textContent = origText;
-        btnEl.style.opacity = '1';
-      }, 2800);
-    }
-
-    window.location.href = '/download?' + params.toString();
+    // Strict mode: ALWAYS open fresh 6-digit PIN modal on every download click
+    openRawExportPinModal();
   }
 
   // ----------------------------------------------------
@@ -15327,6 +15803,12 @@
   // Global Accessible Keyboard Navigation: Universal Escape Key Handler
   document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape' || e.key === 'Esc') {
+      // 0. Close Raw Export PIN Modal (unless mid-download)
+      const rawPinOverlay = document.getElementById('rawExportPinModalOverlay');
+      if (rawPinOverlay && rawPinOverlay.style.display !== 'none') {
+        if (typeof closeRawExportPinModal === 'function') closeRawExportPinModal();
+        return;
+      }
       // 1. Close Calendar Modal
       const calOverlay = document.getElementById('calendarModalOverlay');
       if (calOverlay && calOverlay.style.display !== 'none') {
