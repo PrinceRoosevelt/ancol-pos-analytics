@@ -5439,9 +5439,9 @@
         <svg class="svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
         <span>Smart Inventory</span>
       </a>
-      <button type="button" class="btn" id="btnDownloadExcel" onclick="downloadCuratedExcel()" style="background:var(--brand, #0033A0); color:#ffffff; font-weight:700; display:inline-flex; align-items:center; gap:6px; border:none; box-shadow:0 2px 8px rgba(0,51,160,0.25); cursor:pointer; transition:all 0.2s ease;" title="Unduh Analisis Kurasi Excel (.xlsx) Sesuai Filter Aktif">
+      <button type="button" class="btn" id="btnDownloadExcel" onclick="downloadRawPivotExcel()" style="background:var(--brand, #0033A0); color:#ffffff; font-weight:700; display:inline-flex; align-items:center; gap:6px; border:none; box-shadow:0 2px 8px rgba(0,51,160,0.25); cursor:pointer; transition:all 0.2s ease;" title="Unduh Detail Raw Multi-Row (.xlsx) Siap Pivot Sesuai Filter Aktif">
         <svg class="svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-        <span>Unduh Excel</span>
+        <span id="btnDownloadExcelText">Unduh Raw Pivot</span>
       </button>
       <button type="button" class="btn" id="btnSyncGoogleSheets" onclick="handleSyncGoogleSheets()" style="background:#0F9D58; color:#ffffff; font-weight:700; display:inline-flex; align-items:center; gap:8px; border:none; box-shadow:0 2px 8px rgba(15,157,88,0.25); cursor:pointer; transition:all 0.2s ease;">
         <span id="syncGSheetIcon">
@@ -13792,211 +13792,57 @@
   }
 
   // ----------------------------------------------------
-  // DOWNLOAD EXCEL (.xlsx) ENGINE
   // ----------------------------------------------------
-  function downloadCuratedExcel() {
-
-    // Check if on Flask server
-    if (window.location.protocol.startsWith('http')) {
-      const params = new URLSearchParams();
-      if (currentFilter.month) params.set('month', currentFilter.month);
-      if (currentFilter.startDate) params.set('start_date', currentFilter.startDate);
-      if (currentFilter.endDate) params.set('end_date', currentFilter.endDate);
-      if (currentFilter.area) params.set('area', currentFilter.area);
-      if (window.selectedOutlets && window.selectedOutlets.size > 0 && window.selectedOutlets.size < 18) {
-        params.set('outlet', Array.from(window.selectedOutlets).join(','));
-      } else if (currentFilter.outlet && currentFilter.outlet !== '__NONE__') {
-        params.set('outlet', currentFilter.outlet);
-      }
-      if (currentFilter.supplier) params.set('supplier', currentFilter.supplier);
-      if (currentFilter.category && currentFilter.category.length > 0 && !(currentFilter.category.length === 1 && currentFilter.category[0] === '__NONE__')) {
-        params.set('category', currentFilter.category.join(','));
-      }
-      if (currentFilter.modelBisnis) params.set('jenis', currentFilter.modelBisnis);
-      window.location.href = '/download?' + params.toString();
+  // DOWNLOAD RAW PIVOT EXCEL (.xlsx) ENGINE (14-Col Multi-Row)
+  // ----------------------------------------------------
+  function downloadRawPivotExcel() {
+    if (!window.location.protocol.startsWith('http')) {
+      alert('Fitur Unduh Raw Pivot Excel membutuhkan server POS aktif agar seluruh baris transaksi dapat diekspor presisi (0 Diff).');
       return;
     }
 
-    // Client-side SheetJS Export (Works 100% Offline in Static HTML with Lazy Load)
-    if (typeof XLSX === 'undefined') {
-      const script = document.createElement('script');
-      script.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
-      script.onload = () => downloadCuratedExcel();
-      document.head.appendChild(script);
+    const totalOutletCount = (typeof getOutletCheckboxes === 'function' ? getOutletCheckboxes().length : 0) || 18;
+    const isNoOutlet = window.selectedOutlets && window.selectedOutlets.size === 0;
+    const isNoCat = Array.isArray(currentFilter.category) && currentFilter.category.length === 1 && currentFilter.category[0] === '__NONE__';
+    if (isNoOutlet || isNoCat) {
+      if (typeof showFilterToast === 'function') {
+        showFilterToast('Pilih minimal 1 konter dan 1 kategori sebelum mengunduh Raw Pivot Excel.');
+      } else {
+        alert('Pilih minimal 1 konter dan 1 kategori sebelum mengunduh Raw Pivot Excel.');
+      }
       return;
     }
 
-    const d = currentDashboardData;
-    const wb = XLSX.utils.book_new();
+    const params = new URLSearchParams();
+    if (currentFilter.month) params.set('month', currentFilter.month);
+    if (currentFilter.startDate) params.set('start_date', currentFilter.startDate);
+    if (currentFilter.endDate) params.set('end_date', currentFilter.endDate);
+    if (currentFilter.area) params.set('area', currentFilter.area);
+    if (window.selectedOutlets && window.selectedOutlets.size > 0 && window.selectedOutlets.size < totalOutletCount) {
+      params.set('outlet', Array.from(window.selectedOutlets).join(','));
+    } else if (currentFilter.outlet && currentFilter.outlet !== '__NONE__') {
+      params.set('outlet', currentFilter.outlet);
+    }
+    if (currentFilter.supplier) params.set('supplier', currentFilter.supplier);
+    if (currentFilter.category && currentFilter.category.length > 0) {
+      params.set('category', currentFilter.category.join(','));
+    }
+    if (currentFilter.modelBisnis) params.set('jenis', currentFilter.modelBisnis);
+    if (currentFilter.weekendOnly) params.set('weekend_only', '1');
 
-    // 1. Sheet: Ringkasan KPI
-    const kpiData = [
-      ["SALES PERFORMANCE & GROWTH REPORT"],
-      ["Filter: " + (Object.values(currentFilter).filter(Boolean).join(" - ") || "Semua Data")],
-      ["Diunduh: " + new Date().toLocaleString('id-ID')],
-      [],
-      ["RINGKASAN EKSEKUTIF:"],
-      [d.executive_narrative],
-      [],
-      ["Indikator / Metrik", "Tahun 2026 (Utama)", "Tahun 2025 (Pembanding)", "Pertumbuhan YoY (%)", "Selisih (+/-)"],
-      ["Net Sales (Omset)", d.summary["2026"].net_sales, d.summary["2025"].net_sales, (d.summary.growth.net_sales || 0) + '%', d.summary.diff.net_sales],
-      ["Estimasi Laba Kotor", d.gross_profit_2026 || 0, "-", "-", "-"],
-      ["Gross Margin (%)", (d.gross_margin_2026 || 0).toFixed(1) + '%', "-", "-", "-"],
-      ["Total HPP / Modal", d.total_cogs_2026 || 0, "-", "-", "-"],
-      ["Target Revenue 2026", d.target_revenue, "-", "-", d.target_gap],
-      ["Pencapaian Target (%)", d.target_achievement.toFixed(2) + '%', "-", "-", "-"],
-      ["Total Transaksi (Struk)", d.summary["2026"].transactions, d.summary["2025"].transactions, (d.summary.growth.transactions || 0) + '%', d.summary.diff.transactions],
-      ["Total Qty Terjual (Pcs)", d.summary["2026"].qty, d.summary["2025"].qty, (d.summary.growth.qty || 0) + '%', d.summary.diff.qty],
-      ["ATV (Rata-rata/Struk)", d.summary["2026"].atv, d.summary["2025"].atv, (d.summary.growth.atv || 0) + '%', d.summary.diff.atv],
-      ["UPT (Item/Struk)", d.summary["2026"].upt, d.summary["2025"].upt, "-", "-"]
-    ];
-    const wsKpi = XLSX.utils.aoa_to_sheet(kpiData);
-    XLSX.utils.book_append_sheet(wb, wsKpi, "Ringkasan KPI");
-
-    // 2. Sheet: Performa Outlet
-    const outletData = [
-      ["Rank", "Nama Konter / Outlet", "Net Sales 2026", "Kontribusi (%)", "Qty 2026", "Transaksi 2026", "Net Sales 2025", "Growth Sales (%)"]
-    ];
-    d.outlets.forEach((o, i) => {
-      outletData.push([
-        i + 1, o.name, o["2026"].net_sales, o.contrib_2026 ? o.contrib_2026.toFixed(1) + '%' : '0%',
-        o["2026"].qty, o["2026"].transactions, o["2025"].net_sales, o.growth_sales !== null ? o.growth_sales.toFixed(1) + '%' : '-'
-      ]);
-    });
-    const wsOutlet = XLSX.utils.aoa_to_sheet(outletData);
-    XLSX.utils.book_append_sheet(wb, wsOutlet, "Performa Outlet");
-
-    // 3. Sheet: Performa Area
-    const areaData = [
-      ["Rank", "Nama Area", "Net Sales 2026", "Kontribusi (%)", "Qty 2026", "Transaksi 2026", "Net Sales 2025", "Growth Sales (%)"]
-    ];
-    d.areas.forEach((a, i) => {
-      areaData.push([
-        i + 1, a.name, a["2026"].net_sales, a.contrib_2026 ? a.contrib_2026.toFixed(1) + '%' : '0%',
-        a["2026"].qty, a["2026"].transactions, a["2025"].net_sales, a.growth_sales !== null ? a.growth_sales.toFixed(1) + '%' : '-'
-      ]);
-    });
-    const wsArea = XLSX.utils.aoa_to_sheet(areaData);
-    XLSX.utils.book_append_sheet(wb, wsArea, "Performa Area");
-
-    // 4. Sheet: Top Produk
-    const prodData = [
-      ["Rank", "Kode SKU", "Nama Barang / Produk", "Rekanan / Supplier", "Kategori", "Model Bisnis", "Net Sales 2026", "Kontribusi (%)", "Qty 2026", "Qty 2025", "Growth Qty (%)"]
-    ];
-    const lk = d.compact_lookup || {};
-    d.products.slice(0, 300).forEach((p, i) => {
-      const meta = lk[p.name] || ["-", "-", "-", "-", 0, 0];
-      prodData.push([
-        i + 1, meta[0] || "-", p.name, meta[1] || "-", meta[2] || "-", meta[3] || "-",
-        p["2026"].net_sales, p.contrib_2026 ? p.contrib_2026.toFixed(1) + '%' : '0%',
-        p["2026"].qty, p["2025"].qty, p.growth_qty !== null ? p.growth_qty.toFixed(1) + '%' : '-'
-      ]);
-    });
-    const wsProd = XLSX.utils.aoa_to_sheet(prodData);
-    XLSX.utils.book_append_sheet(wb, wsProd, "Top Produk");
-
-    // 5. Sheet: Tren Penjualan & Pengunjung (Matriks Periodik 2026 vs 2025)
-    if (typeof periodMatrixState !== 'undefined' && periodMatrixState.rows && periodMatrixState.rows.length) {
-      const dailyData = [
-        ["Periode / Tanggal", "Visitor 2026", "Net Sales 2026", "Visitor 2025 (Matched)", "Visitor 2025 (Full)", "Net Sales 2025 (Matched)", "Net Sales 2025 (Full)", "Growth Visitor (%)", "Growth Sales (%)", "Selisih Omset (+/-)", "SPH 2026 (Rp/Org)", "SPH 2025 (Rp/Org)", "Status Hari / Libur"]
-      ];
-      periodMatrixState.rows.forEach(r => {
-        const v26 = r.vis26_active ? r.vis26 : "-";
-        const s26 = r.rev26_active ? r.rev26 : "-";
-        const v25Match = r.vis25_matched || 0;
-        const v25Full = r.vis25_full || 0;
-        const s25Match = r.rev25_matched || 0;
-        const s25Full = r.rev25_full || 0;
-        const gwVis = r.visGrowth !== null && r.visGrowth !== undefined ? (r.visGrowth >= 0 ? '+' : '') + r.visGrowth.toFixed(1) + '%' : '-';
-        const gwRev = r.revGrowth !== null && r.revGrowth !== undefined ? (r.revGrowth >= 0 ? '+' : '') + r.revGrowth.toFixed(1) + '%' : '-';
-        const diffRev = r.rev26_active ? (r.rev26 - s25Match) : '-';
-        const sph26 = r.sph26 !== null && r.sph26 !== undefined ? Math.round(r.sph26) : '-';
-        const sph25 = r.sph25 !== null && r.sph25 !== undefined ? Math.round(r.sph25) : '-';
-        const notes = [];
-        if (r.dayName) notes.push(r.dayName);
-        if (r.isWeekend) notes.push("Weekend");
-        if (r.holiday26) notes.push("Libur '26: " + r.holiday26);
-        if (r.holiday25) notes.push("Libur '25: " + r.holiday25);
-        if (r.holidaysCount26) notes.push(r.holidaysCount26 + " Hari Libur");
-        dailyData.push([
-          r.label, v26, s26, v25Match, v25Full, s25Match, s25Full, gwVis, gwRev, diffRev, sph26, sph25, notes.join(" | ") || "-"
-        ]);
-      });
-      const wsDaily = XLSX.utils.aoa_to_sheet(dailyData);
-      XLSX.utils.book_append_sheet(wb, wsDaily, "TrenPenjualan&Visitor");
-    } else if (d.daily_chart && d.daily_chart.length) {
-      const dailyData = [
-        ["Periode / Tanggal", "Net Sales 2026", "Net Sales 2025", "Pertumbuhan YoY (%)", "Selisih Omset (+/-)"]
-      ];
-      d.daily_chart.forEach(dy => {
-        const s26 = dy["2026"] || 0;
-        const s25 = dy["2025"] || 0;
-        const gw = s25 > 0 ? (((s26 - s25) / s25) * 100).toFixed(1) + '%' : '-';
-        dailyData.push([
-          dy.label || dy.date, s26, s25, gw, s26 - s25
-        ]);
-      });
-      const wsDaily = XLSX.utils.aoa_to_sheet(dailyData);
-      XLSX.utils.book_append_sheet(wb, wsDaily, "Tren Penjualan Harian");
+    const btnText = document.getElementById('btnDownloadExcelText');
+    const btnEl = document.getElementById('btnDownloadExcel');
+    if (btnText && btnEl) {
+      const origText = btnText.textContent;
+      btnText.textContent = 'Menyiapkan...';
+      btnEl.style.opacity = '0.82';
+      setTimeout(() => {
+        btnText.textContent = origText;
+        btnEl.style.opacity = '1';
+      }, 2800);
     }
 
-    // 5. Sheet: Performa Jam
-    const hrData = [
-      ["Jam Operasional", "Net Sales 2026", "Transaksi 2026", "Net Sales 2025", "Transaksi 2025"]
-    ];
-    d.hourly_chart.forEach(h => {
-      hrData.push([`Pukul ${h.hour}:00`, h.net_sales_2026, h.transactions_2026, h.net_sales_2025, h.transactions_2025]);
-    });
-    const wsHr = XLSX.utils.aoa_to_sheet(hrData);
-    XLSX.utils.book_append_sheet(wb, wsHr, "Performa Jam");
-
-    // 6. Sheet: Top Supplier & Vendor
-    if (d.suppliers && d.suppliers.length) {
-      const suppData = [
-        ["Rank", "Nama Rekanan / Supplier", "Model Bisnis", "Net Sales 2026", "Kontribusi (%)", "Qty 2026", "Estimasi Laba Kotor", "Gross Margin (%)"]
-      ];
-      d.suppliers.forEach((s, i) => {
-        suppData.push([
-          i + 1, s.name, s.jenis, s.net_sales, s.contrib ? s.contrib.toFixed(1) + '%' : '0%',
-          s.qty, s.gross_profit, s.margin ? s.margin.toFixed(1) + '%' : '0%'
-        ]);
-      });
-      const wsSupp = XLSX.utils.aoa_to_sheet(suppData);
-      XLSX.utils.book_append_sheet(wb, wsSupp, "Top Supplier");
-    }
-
-    // 7. Sheet: Kategori Produk
-    if (d.categories && d.categories.length) {
-      const catData = [
-        ["Rank", "Kategori Produk", "Net Sales 2026", "Kontribusi (%)", "Qty 2026", "Estimasi Laba Kotor", "Gross Margin (%)"]
-      ];
-      d.categories.forEach((c, i) => {
-        catData.push([
-          i + 1, c.name, c.net_sales, c.contrib ? c.contrib.toFixed(1) + '%' : '0%',
-          c.qty, c.gross_profit, c.margin ? c.margin.toFixed(1) + '%' : '0%'
-        ]);
-      });
-      const wsCat = XLSX.utils.aoa_to_sheet(catData);
-      XLSX.utils.book_append_sheet(wb, wsCat, "Kategori Produk");
-    }
-
-    // 8. Sheet: Radar SKU Baru (Unmapped)
-    if (d.unmapped_skus && d.unmapped_skus.length) {
-      const unmappedData = [
-        ["No", "Nama Produk Belum Terdaftar", "Qty Terjual", "Net Sales 2026", "Cabang / Outlet Terdeteksi"]
-      ];
-      d.unmapped_skus.forEach((u, i) => {
-        unmappedData.push([
-          i + 1, u.name, u.qty || u.q26 || 0, u.net_sales || u.s26 || 0,
-          Array.isArray(u.outlets) ? u.outlets.join(', ') : (u.outlets || '-')
-        ]);
-      });
-      const wsUnmapped = XLSX.utils.aoa_to_sheet(unmappedData);
-      XLSX.utils.book_append_sheet(wb, wsUnmapped, "Radar SKU Baru");
-    }
-
-    const fileSuffix = Object.values(currentFilter).filter(Boolean).join('_') || 'Semua';
-    XLSX.writeFile(wb, `Laporan_Sales_${fileSuffix}.xlsx`);
+    window.location.href = '/download?' + params.toString();
   }
 
   // ----------------------------------------------------

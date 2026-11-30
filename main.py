@@ -873,21 +873,36 @@ def growth_percent(current: float, previous: float) -> float | None:
     return ((current - previous) / previous) * 100
 
 
-def build_dashboard(
+def filter_sales_rows(
     rows: list[dict[str, Any]],
     month: str | None = None,
     date: str | None = None,
     outlet: str | None = None,
     area: str | None = None,
-    include_raw: bool = True,
     start_date: str | None = None,
     end_date: str | None = None,
     supplier: str | None = None,
     category: str | None = None,
     jenis: str | None = None,
     weekend_only: bool = False,
-) -> dict[str, Any]:
-    # Normalisasi filter
+) -> tuple[list[dict[str, Any]], dict[str, Any], dict[str, Any]]:
+    """Menyaring baris transaksi sesuai filter global dashboard (single source of truth)."""
+    lookup = load_data_lookup()
+    compact_lk = lookup.get("compact_lookup", {})
+
+    if outlet == "__NONE__" or category == "__NONE__":
+        return [], lookup, {
+            "month": month,
+            "start_date": start_date,
+            "end_date": end_date,
+            "outlets_set": set(),
+            "cat_norm_list": [],
+            "supp_norm": None,
+            "jenis_norm": None,
+            "current_period_dates": set(),
+            "comparison_day_months": set(),
+        }
+
     outlets_set = {o.strip() for o in outlet.split(",") if o.strip()} if outlet else set()
     if month:
         m_str = str(month).strip()
@@ -897,7 +912,9 @@ def build_dashboard(
             month = f"2026-{m_str[-2:]}"
 
     supp_norm = supplier.strip().casefold() if supplier else None
-    cat_norm = category.strip().casefold() if category else None
+    cat_norm_list: list[str] = []
+    if category:
+        cat_norm_list = [c.strip().casefold() for c in category.split(",") if c.strip()]
     jenis_norm = jenis.strip().upper() if jenis else None
     if jenis_norm:
         if "KONSIN" in jenis_norm:
@@ -911,23 +928,14 @@ def build_dashboard(
             if datetime.strptime(r["date"], "%Y-%m-%d").weekday() in (5, 6)
         ]
 
-    # Master lookup integration
-    lookup = load_data_lookup()
-    compact_lk = lookup.get("compact_lookup", {})
-    by_name_lookup = lookup.get("by_name", {})
-    by_code_lookup = lookup.get("by_code", {})
-
-    if supp_norm or cat_norm or jenis_norm:
+    if supp_norm or cat_norm_list or jenis_norm:
         rows = [
             r for r in rows
             if (not supp_norm or (compact_lk.get(r["product"]) and str(compact_lk[r["product"]][1]).strip().casefold() == supp_norm))
-            and (not cat_norm or (compact_lk.get(r["product"]) and str(compact_lk[r["product"]][2]).strip().casefold() == cat_norm))
+            and (not cat_norm_list or (compact_lk.get(r["product"]) and str(compact_lk[r["product"]][2]).strip().casefold() in cat_norm_list))
             and (not jenis_norm or (compact_lk.get(r["product"]) and str(compact_lk[r["product"]][3]).strip().upper() == jenis_norm))
         ]
 
-    # The 2025 comparison must cover exactly the calendar days already
-    # available in 2026. This prevents, for example, comparing 1-29 Aug 2026
-    # against a full 1-31 Aug 2025 period.
     start_dm = start_date[5:] if start_date and len(start_date) >= 5 else (start_date or "")
     end_dm = end_date[5:] if end_date and len(end_date) >= 5 else (end_date or "")
 
@@ -941,8 +949,6 @@ def build_dashboard(
         and (not date or row["date"] == date)
     ]
     current_period_dates = {row["date"] for row in current_period_rows}
-    all_sales_dates_2026 = {row["date"] for row in rows if row["year"] == 2026}
-    all_sales_day_months_2026 = {target_date[5:] for target_date in all_sales_dates_2026}
     comparison_day_months = {target_date[5:] for target_date in current_period_dates}
 
     filtered = [
@@ -964,6 +970,66 @@ def build_dashboard(
         and (not area or row["area"] == area)
         and (row["year"] == 2026 or not comparison_day_months or row["date"][5:] in comparison_day_months)
     ]
+
+    meta = {
+        "month": month,
+        "start_date": start_date,
+        "end_date": end_date,
+        "outlets_set": outlets_set,
+        "cat_norm_list": cat_norm_list,
+        "supp_norm": supp_norm,
+        "jenis_norm": jenis_norm,
+        "current_period_dates": current_period_dates,
+        "comparison_day_months": comparison_day_months,
+        "rows_after_product_filters": rows,
+    }
+    return filtered, lookup, meta
+
+
+def build_dashboard(
+    rows: list[dict[str, Any]],
+    month: str | None = None,
+    date: str | None = None,
+    outlet: str | None = None,
+    area: str | None = None,
+    include_raw: bool = True,
+    start_date: str | None = None,
+    end_date: str | None = None,
+    supplier: str | None = None,
+    category: str | None = None,
+    jenis: str | None = None,
+    weekend_only: bool = False,
+) -> dict[str, Any]:
+    filtered, lookup, filter_meta = filter_sales_rows(
+        rows,
+        month=month,
+        date=date,
+        outlet=outlet,
+        area=area,
+        start_date=start_date,
+        end_date=end_date,
+        supplier=supplier,
+        category=category,
+        jenis=jenis,
+        weekend_only=weekend_only,
+    )
+    month = filter_meta["month"]
+    outlets_set = filter_meta["outlets_set"]
+    supp_norm = filter_meta["supp_norm"]
+    cat_norm_list = filter_meta["cat_norm_list"]
+    cat_norm = cat_norm_list[0] if cat_norm_list else None
+    jenis_norm = filter_meta["jenis_norm"]
+    current_period_dates = filter_meta["current_period_dates"]
+    comparison_day_months = filter_meta["comparison_day_months"]
+    start_dm = start_date[5:] if start_date and len(start_date) >= 5 else (start_date or "")
+    end_dm = end_date[5:] if end_date and len(end_date) >= 5 else (end_date or "")
+    rows = filter_meta.get("rows_after_product_filters", rows)
+    compact_lk = lookup.get("compact_lookup", {})
+    by_name_lookup = lookup.get("by_name", {})
+    by_code_lookup = lookup.get("by_code", {})
+
+    all_sales_dates_2026 = {row["date"] for row in rows if row["year"] == 2026}
+    all_sales_day_months_2026 = {target_date[5:] for target_date in all_sales_dates_2026}
     summary = {str(year): summarize(filtered, year) for year in (2025, 2026)}
     summary["growth"] = {
         key: growth_percent(summary["2026"][key], summary["2025"][key])
@@ -1659,671 +1725,95 @@ def build_dashboard(
     }
 
 
-def build_excel_report(data: dict[str, Any], filter_desc: str = "") -> BytesIO:
-    wb = Workbook()
+def build_raw_pivot_excel(
+    filtered_rows: list[dict[str, Any]],
+    compact_lk: dict[str, list[Any]],
+) -> BytesIO:
+    """Bangun file Excel 1-sheet Raw Multi-Row (14 kolom) siap PivotTable sesuai SS."""
+    from openpyxl.cell import WriteOnlyCell
 
-    # Official Ancol Corporate Color Palette & Styling
-    header_fill = PatternFill(start_color="0033A0", end_color="0033A0", fill_type="solid")       # Ocean Blue (Pantone 286 C)
-    header_accent = PatternFill(start_color="00205B", end_color="00205B", fill_type="solid")     # Deep Blue (Pantone 281 C)
-    total_fill = PatternFill(start_color="EAF1FC", end_color="EAF1FC", fill_type="solid")        # Brand Subtle Blue
-    zebra_fill = PatternFill(start_color="F8FAFC", end_color="F8FAFC", fill_type="solid")
+    wb = Workbook(write_only=True)
+    ws = wb.create_sheet(title="Raw Data Pivot")
+    ws.views.sheetView[0].showGridLines = True
+    ws.freeze_panes = "A2"
 
+    col_specs = [
+        ("No Invoice", 22),
+        ("Kode Barang", 15),
+        ("Nama Barang", 34),
+        ("Supplier", 22),
+        ("Kategori", 22),
+        ("Harga Beli", 14),
+        ("Harga Jual", 14),
+        ("Qty Terjual", 13),
+        ("Jam Terjual", 13),
+        ("Tanggal Terjual", 16),
+        ("Bulan Terjual", 15),
+        ("Tahun Terjual", 14),
+        ("Titik Konter", 24),
+        ("Total RP Net", 18),
+    ]
+    for idx, (_, col_w) in enumerate(col_specs, 1):
+        ws.column_dimensions[get_column_letter(idx)].width = col_w
+
+    header_fill = PatternFill(start_color="00205B", end_color="00205B", fill_type="solid")
     header_font = Font(name="Segoe UI", size=10, bold=True, color="FFFFFF")
-    title_font = Font(name="Segoe UI", size=14, bold=True, color="00205B")
-    subtitle_font = Font(name="Segoe UI", size=9, italic=True, color="536B88")
-    section_font = Font(name="Segoe UI", size=11, bold=True, color="0033A0")
-    bold_font = Font(name="Segoe UI", size=10, bold=True, color="00205B")
-    regular_font = Font(name="Segoe UI", size=10, color="1E293B")
-    total_font = Font(name="Segoe UI", size=10, bold=True, color="00205B")
+    header_align = Alignment(horizontal="center", vertical="center", wrap_text=True)
 
-    thin_border = Border(
-        left=Side(style="thin", color="DBE4F0"),
-        right=Side(style="thin", color="DBE4F0"),
-        top=Side(style="thin", color="DBE4F0"),
-        bottom=Side(style="thin", color="DBE4F0"),
-    )
-    total_border = Border(
-        left=Side(style="thin", color="DBE4F0"),
-        right=Side(style="thin", color="DBE4F0"),
-        top=Side(style="thin", color="0033A0"),
-        bottom=Side(style="double", color="00205B"),
-    )
+    header_cells = []
+    for title, _ in col_specs:
+        c = WriteOnlyCell(ws, value=title)
+        c.fill = header_fill
+        c.font = header_font
+        c.alignment = header_align
+        header_cells.append(c)
+    ws.append(header_cells)
 
-    outlet_to_area = read_outlet_mapping()
-    compact_lk = data.get("compact_lookup", {})
+    date_cache: dict[str, Any] = {}
+    lk_get = compact_lk.get
+    strptime = datetime.strptime
 
-    # =========================================================================
-    # 1. SHEET: RINGKASAN KPI & MODEL BISNIS
-    # =========================================================================
-    ws_sum = wb.active
-    ws_sum.title = "Ringkasan KPI"
-    ws_sum.views.sheetView[0].showGridLines = True
-
-    ws_sum["A1"] = "SALES PERFORMANCE & GROWTH REPORT"
-    ws_sum["A1"].font = title_font
-
-    cut_off_info = data.get("latest_date_label") or "Terbaru"
-    ws_sum["A2"] = f"Filter: {filter_desc or 'Semua Data'} | Diunduh: {datetime.now().strftime('%d %b %Y %H:%M')} | Data Cut-Off: {cut_off_info}"
-    ws_sum["A2"].font = subtitle_font
-
-    ws_sum["A4"] = "RINGKASAN EKSEKUTIF BISNIS:"
-    ws_sum["A4"].font = section_font
-
-    ws_sum.merge_cells("A5:E5")
-    ws_sum["A5"] = data.get("executive_narrative", "")
-    ws_sum["A5"].font = regular_font
-    ws_sum["A5"].alignment = Alignment(wrap_text=True, vertical="top")
-    ws_sum.row_dimensions[5].height = 54
-
-    headers_kpi = [
-        "Indikator / Metrik",
-        "Tahun 2026 (Utama)",
-        "Tahun 2025 (Pembanding)",
-        "Pertumbuhan YoY (%)",
-        "Selisih (+/-)",
-    ]
-    for col_num, h in enumerate(headers_kpi, 1):
-        cell = ws_sum.cell(row=7, column=col_num, value=h)
-        cell.fill = header_fill
-        cell.font = header_font
-        cell.alignment = Alignment(horizontal="center", vertical="center")
-    ws_sum.row_dimensions[7].height = 24
-
-    kpi_rows = [
-        ("Net Sales (Omset Bersih)", data["summary"]["2026"]["net_sales"], data["summary"]["2025"]["net_sales"], data["summary"]["growth"]["net_sales"], data["summary"]["diff"]["net_sales"], "currency"),
-        ("Estimasi Laba Kotor (Gross Profit)", data.get("gross_profit_2026", 0), None, None, None, "currency"),
-        ("Gross Profit Margin (%)", (data.get("gross_margin_2026", 0) / 100) if data.get("gross_margin_2026") else 0, None, None, None, "percent"),
-        ("Total HPP / Modal Barang (COGS)", data.get("total_cogs_2026", 0), None, None, None, "currency"),
-        ("Target Revenue 2026", data.get("target_revenue", 0), None, None, data.get("target_gap", 0), "currency"),
-        ("Pencapaian Target (%)", (data.get("target_achievement", 0) / 100) if data.get("target_revenue") else 0, None, None, None, "percent"),
-        ("Total Transaksi (Struk)", data["summary"]["2026"]["transactions"], data["summary"]["2025"]["transactions"], data["summary"]["growth"]["transactions"], data["summary"]["diff"]["transactions"], "number"),
-        ("Total Qty Terjual (Pcs)", data["summary"]["2026"]["qty"], data["summary"]["2025"]["qty"], data["summary"]["growth"]["qty"], data["summary"]["diff"]["qty"], "number"),
-        ("ATV (Average Transaction Value)", data["summary"]["2026"]["atv"], data["summary"]["2025"]["atv"], data["summary"]["growth"]["atv"], data["summary"]["diff"]["atv"], "currency"),
-        ("UPT (Units Per Transaction)", data["summary"]["2026"]["upt"], data["summary"]["2025"]["upt"], data["summary"]["growth"]["upt"], None, "decimal"),
-        ("ASP (Average Selling Price)", data["summary"]["2026"]["asp"], data["summary"]["2025"]["asp"], data["summary"]["growth"]["asp"], None, "currency"),
-        ("Total Pengunjung Rekreasi", data.get("total_visitors", 0), data.get("total_visitors_2025", 0), data.get("visitor_growth"), (data.get("total_visitors", 0) - data.get("total_visitors_2025", 0)) if data.get("total_visitors") and data.get("total_visitors_2025") else None, "number"),
-        ("  - Individu Total (FIT)", data.get("visitors_individu", 0), None, None, None, "number"),
-        ("    * Individu Bayar", data.get("visitors_individu_bayar", 0), None, None, None, "number"),
-        ("    * Individu Free / Complimentary", data.get("visitors_tidak_bayar", 0), None, None, None, "number"),
-        ("  - Rombongan Langsung (Direct)", data.get("visitors_rombongan_langsung", 0), None, None, None, "number"),
-        ("  - Rombongan Agen (Travel Agent)", data.get("visitors_rombongan_agen", 0), None, None, None, "number"),
-        ("Spending Per Head (SPH)", data.get("sph", 0), data.get("sph_2025", 0), data.get("sph_growth"), (data.get("sph", 0) - data.get("sph_2025", 0)) if data.get("sph") and data.get("sph_2025") else None, "currency"),
-        ("Capture Rate Pengunjung (%)", (data.get("capture_rate", 0) / 100) if data.get("capture_rate") else 0, None, None, None, "percent"),
-    ]
-
-    for r_idx, (label, v26, v25, growth, diff, fmt) in enumerate(kpi_rows, 8):
-        c_lbl = ws_sum.cell(row=r_idx, column=1, value=label)
-        c_lbl.font = bold_font if "Net Sales" in label or "Laba Kotor" in label else regular_font
-        c26 = ws_sum.cell(row=r_idx, column=2, value=v26 if v26 is not None else "-")
-        c25 = ws_sum.cell(row=r_idx, column=3, value=v25 if v25 is not None else "-")
-        cg = ws_sum.cell(row=r_idx, column=4, value=(growth / 100) if growth is not None else "-")
-        cd = ws_sum.cell(row=r_idx, column=5, value=diff if diff is not None else "-")
-
-        for c in (c_lbl, c26, c25, cg, cd):
-            c.border = thin_border
-            if c != c_lbl: c.font = regular_font
-
-        if fmt == "currency":
-            if isinstance(v26, (int, float)): c26.number_format = "#,##0"
-            if isinstance(v25, (int, float)): c25.number_format = "#,##0"
-            if isinstance(diff, (int, float)): cd.number_format = "+#,##0;-#,##0;0"
-        elif fmt == "number":
-            if isinstance(v26, (int, float)): c26.number_format = "#,##0"
-            if isinstance(v25, (int, float)): c25.number_format = "#,##0"
-            if isinstance(diff, (int, float)): cd.number_format = "+#,##0;-#,##0;0"
-        elif fmt == "percent":
-            if isinstance(v26, (int, float)): c26.number_format = "0.00%"
-        elif fmt == "decimal":
-            if isinstance(v26, (int, float)): c26.number_format = "0.00"
-            if isinstance(v25, (int, float)): c25.number_format = "0.00"
-
-        if isinstance(growth, (int, float)):
-            cg.number_format = "+0.00%;-0.00%;0.00%"
-
-    # Sub-Tabel Model Bisnis: Konsinyasi vs Dagangan
-    row_mb_title = len(kpi_rows) + 10
-    ws_sum.cell(row=row_mb_title, column=1, value="BREAKDOWN MODEL BISNIS (KONSINYASI VS DAGANGAN):").font = section_font
-
-    mb_headers = [
-        "Model Bisnis",
-        "Net Sales 2026",
-        "Porsi Penjualan (%)",
-        "Total HPP / Modal",
-        "Estimasi Laba Kotor",
-        "Gross Margin (%)",
-        "Total Qty (Pcs)",
-        "Jumlah SKU Aktif",
-    ]
-    row_mb_head = row_mb_title + 1
-    for col_num, h in enumerate(mb_headers, 1):
-        cell = ws_sum.cell(row=row_mb_head, column=col_num, value=h)
-        cell.fill = header_accent
-        cell.font = header_font
-        cell.alignment = Alignment(horizontal="center", vertical="center")
-    ws_sum.row_dimensions[row_mb_head].height = 22
-
-    model_summary = data.get("model_summary", {})
-    start_mb_row = row_mb_head + 1
-    for idx, m_key in enumerate(["KONSINYASI", "DAGANGAN"]):
-        curr_row = start_mb_row + idx
-        m_item = model_summary.get(m_key, {})
-        ws_sum.cell(row=curr_row, column=1, value=f"Barang {m_key.capitalize()}").font = bold_font
-        
-        c_s = ws_sum.cell(row=curr_row, column=2, value=m_item.get("net_sales", 0))
-        c_s.number_format = "#,##0"
-        
-        c_sh = ws_sum.cell(row=curr_row, column=3, value=(m_item.get("share", 0) / 100))
-        c_sh.number_format = "0.00%"
-        
-        c_cg = ws_sum.cell(row=curr_row, column=4, value=m_item.get("cogs", 0))
-        c_cg.number_format = "#,##0"
-        
-        c_gp = ws_sum.cell(row=curr_row, column=5, value=m_item.get("gross_profit", 0))
-        c_gp.number_format = "#,##0"
-        
-        c_mg = ws_sum.cell(row=curr_row, column=6, value=(m_item.get("margin", 0) / 100))
-        c_mg.number_format = "0.00%"
-        
-        c_qt = ws_sum.cell(row=curr_row, column=7, value=m_item.get("qty", 0))
-        c_qt.number_format = "#,##0"
-        
-        c_sk = ws_sum.cell(row=curr_row, column=8, value=m_item.get("products_count", 0))
-        c_sk.number_format = "#,##0"
-
-        for col_idx in range(1, 9):
-            ws_sum.cell(row=curr_row, column=col_idx).border = thin_border
-
-    # Baris Total Model Bisnis dengan Formula
-    tot_mb_row = start_mb_row + 2
-    ws_sum.cell(row=tot_mb_row, column=1, value="TOTAL KESELURUHAN").font = total_font
-    c_tot_s = ws_sum.cell(row=tot_mb_row, column=2, value=f"=SUM(B{start_mb_row}:B{tot_mb_row-1})")
-    c_tot_s.number_format = "#,##0"
-    c_tot_sh = ws_sum.cell(row=tot_mb_row, column=3, value=f"=SUM(C{start_mb_row}:C{tot_mb_row-1})")
-    c_tot_sh.number_format = "0.00%"
-    c_tot_cg = ws_sum.cell(row=tot_mb_row, column=4, value=f"=SUM(D{start_mb_row}:D{tot_mb_row-1})")
-    c_tot_cg.number_format = "#,##0"
-    c_tot_gp = ws_sum.cell(row=tot_mb_row, column=5, value=f"=SUM(E{start_mb_row}:E{tot_mb_row-1})")
-    c_tot_gp.number_format = "#,##0"
-    c_tot_mg = ws_sum.cell(row=tot_mb_row, column=6, value=f"=E{tot_mb_row}/B{tot_mb_row}")
-    c_tot_mg.number_format = "0.00%"
-    c_tot_qt = ws_sum.cell(row=tot_mb_row, column=7, value=f"=SUM(G{start_mb_row}:G{tot_mb_row-1})")
-    c_tot_qt.number_format = "#,##0"
-    c_tot_sk = ws_sum.cell(row=tot_mb_row, column=8, value=f"=SUM(H{start_mb_row}:H{tot_mb_row-1})")
-    c_tot_sk.number_format = "#,##0"
-
-    for col_idx in range(1, 9):
-        c = ws_sum.cell(row=tot_mb_row, column=col_idx)
-        c.fill = total_fill
-        c.font = total_font
-        c.border = total_border
-
-    # =========================================================================
-    # 2. SHEET: PERFORMA AREA
-    # =========================================================================
-    ws_ar = wb.create_sheet(title="Performa Area")
-    ws_ar.views.sheetView[0].showGridLines = True
-    area_headers = [
-        "Rank", "Nama Area Rekreasi", "Net Sales 2026", "Kontribusi 2026 (%)",
-        "Qty 2026", "Transaksi 2026", "Net Sales 2025", "Growth Sales (%)",
-    ]
-    for col_num, h in enumerate(area_headers, 1):
-        cell = ws_ar.cell(row=1, column=col_num, value=h)
-        cell.fill = header_fill
-        cell.font = header_font
-        cell.alignment = Alignment(horizontal="center", vertical="center")
-    ws_ar.row_dimensions[1].height = 24
-
-    areas_list = data.get("areas", [])
-    for r_idx, a in enumerate(areas_list, 2):
-        ws_ar.cell(row=r_idx, column=1, value=r_idx - 1).alignment = Alignment(horizontal="center")
-        ws_ar.cell(row=r_idx, column=2, value=a["name"]).font = bold_font
-        c_s26 = ws_ar.cell(row=r_idx, column=3, value=a["2026"]["net_sales"])
-        c_s26.number_format = "#,##0"
-        c_cb = ws_ar.cell(row=r_idx, column=4, value=(a.get("contrib_2026", 0) / 100))
-        c_cb.number_format = "0.00%"
-        c_q26 = ws_ar.cell(row=r_idx, column=5, value=a["2026"]["qty"])
-        c_q26.number_format = "#,##0"
-        c_t26 = ws_ar.cell(row=r_idx, column=6, value=a["2026"].get("transactions", 0))
-        c_t26.number_format = "#,##0"
-        c_s25 = ws_ar.cell(row=r_idx, column=7, value=a["2025"]["net_sales"])
-        c_s25.number_format = "#,##0"
-        gw = a.get("growth_sales")
-        c_gw = ws_ar.cell(row=r_idx, column=8, value=(gw / 100) if gw is not None else "-")
-        if gw is not None: c_gw.number_format = "+0.00%;-0.00%;0.00%"
-
-        for col_idx in range(1, 9):
-            c = ws_ar.cell(row=r_idx, column=col_idx)
-            c.border = thin_border
-            if col_idx != 2: c.font = regular_font
-
-    if areas_list:
-        last_ar_row = len(areas_list) + 1
-        tot_ar_row = last_ar_row + 1
-        ws_ar.cell(row=tot_ar_row, column=1, value="").alignment = Alignment(horizontal="center")
-        ws_ar.cell(row=tot_ar_row, column=2, value="TOTAL KESELURUHAN").font = total_font
-        ws_ar.cell(row=tot_ar_row, column=3, value=f"=SUM(C2:C{last_ar_row})").number_format = "#,##0"
-        ws_ar.cell(row=tot_ar_row, column=4, value=f"=SUM(D2:D{last_ar_row})").number_format = "0.00%"
-        ws_ar.cell(row=tot_ar_row, column=5, value=f"=SUM(E2:E{last_ar_row})").number_format = "#,##0"
-        ws_ar.cell(row=tot_ar_row, column=6, value=f"=SUM(F2:F{last_ar_row})").number_format = "#,##0"
-        ws_ar.cell(row=tot_ar_row, column=7, value=f"=SUM(G2:G{last_ar_row})").number_format = "#,##0"
-        ws_ar.cell(row=tot_ar_row, column=8, value=f"=(C{tot_ar_row}-G{tot_ar_row})/G{tot_ar_row}").number_format = "+0.00%;-0.00%;0.00%"
-        for col_idx in range(1, 9):
-            c = ws_ar.cell(row=tot_ar_row, column=col_idx)
-            c.fill = total_fill
-            c.font = total_font
-            c.border = total_border
-
-    # =========================================================================
-    # 3. SHEET: PERFORMA OUTLET
-    # =========================================================================
-    ws_out = wb.create_sheet(title="Performa Outlet")
-    ws_out.views.sheetView[0].showGridLines = True
-    out_headers = [
-        "Rank", "Nama Konter / Outlet", "Unit Area Induk", "Net Sales 2026",
-        "Kontribusi 2026 (%)", "Qty 2026", "Transaksi 2026", "Net Sales 2025", "Growth Sales (%)",
-    ]
-    for col_num, h in enumerate(out_headers, 1):
-        cell = ws_out.cell(row=1, column=col_num, value=h)
-        cell.fill = header_fill
-        cell.font = header_font
-        cell.alignment = Alignment(horizontal="center", vertical="center")
-    ws_out.row_dimensions[1].height = 24
-
-    outlets_list = data.get("outlets", [])
-    for r_idx, o in enumerate(outlets_list, 2):
-        ws_out.cell(row=r_idx, column=1, value=r_idx - 1).alignment = Alignment(horizontal="center")
-        ws_out.cell(row=r_idx, column=2, value=o["name"]).font = bold_font
-        ws_out.cell(row=r_idx, column=3, value=outlet_to_area.get(o["name"], "LAINNYA")).font = regular_font
-        c_s26 = ws_out.cell(row=r_idx, column=4, value=o["2026"]["net_sales"])
-        c_s26.number_format = "#,##0"
-        c_cb = ws_out.cell(row=r_idx, column=5, value=(o.get("contrib_2026", 0) / 100))
-        c_cb.number_format = "0.00%"
-        c_q26 = ws_out.cell(row=r_idx, column=6, value=o["2026"]["qty"])
-        c_q26.number_format = "#,##0"
-        c_t26 = ws_out.cell(row=r_idx, column=7, value=o["2026"].get("transactions", 0))
-        c_t26.number_format = "#,##0"
-        c_s25 = ws_out.cell(row=r_idx, column=8, value=o["2025"]["net_sales"])
-        c_s25.number_format = "#,##0"
-        gw = o.get("growth_sales")
-        c_gw = ws_out.cell(row=r_idx, column=9, value=(gw / 100) if gw is not None else "-")
-        if gw is not None: c_gw.number_format = "+0.00%;-0.00%;0.00%"
-
-        for col_idx in range(1, 10):
-            c = ws_out.cell(row=r_idx, column=col_idx)
-            c.border = thin_border
-            if col_idx not in (2, 3): c.font = regular_font
-
-    if outlets_list:
-        last_out_row = len(outlets_list) + 1
-        tot_out_row = last_out_row + 1
-        ws_out.cell(row=tot_out_row, column=1, value="").alignment = Alignment(horizontal="center")
-        ws_out.cell(row=tot_out_row, column=2, value="TOTAL KESELURUHAN").font = total_font
-        ws_out.cell(row=tot_out_row, column=3, value="").font = total_font
-        ws_out.cell(row=tot_out_row, column=4, value=f"=SUM(D2:D{last_out_row})").number_format = "#,##0"
-        ws_out.cell(row=tot_out_row, column=5, value=f"=SUM(E2:E{last_out_row})").number_format = "0.00%"
-        ws_out.cell(row=tot_out_row, column=6, value=f"=SUM(F2:F{last_out_row})").number_format = "#,##0"
-        ws_out.cell(row=tot_out_row, column=7, value=f"=SUM(G2:G{last_out_row})").number_format = "#,##0"
-        ws_out.cell(row=tot_out_row, column=8, value=f"=SUM(H2:H{last_out_row})").number_format = "#,##0"
-        ws_out.cell(row=tot_out_row, column=9, value=f"=(D{tot_out_row}-H{tot_out_row})/H{tot_out_row}").number_format = "+0.00%;-0.00%;0.00%"
-        for col_idx in range(1, 10):
-            c = ws_out.cell(row=tot_out_row, column=col_idx)
-            c.fill = total_fill
-            c.font = total_font
-            c.border = total_border
-
-    # =========================================================================
-    # 4. SHEET: REKANAN & SUPPLIER (VENDOR PERFORMANCE)
-    # =========================================================================
-    suppliers_list = data.get("suppliers", [])
-    if suppliers_list:
-        ws_supp = wb.create_sheet(title="Top Supplier")
-        ws_supp.views.sheetView[0].showGridLines = True
-        supp_headers = [
-            "Rank", "Nama Rekanan / Supplier", "Model Bisnis", "Net Sales 2026",
-            "Kontribusi (%)", "Qty 2026 (Pcs)", "Estimasi Laba Kotor", "Gross Margin (%)", "Jumlah SKU",
-        ]
-        for col_num, h in enumerate(supp_headers, 1):
-            cell = ws_supp.cell(row=1, column=col_num, value=h)
-            cell.fill = header_fill
-            cell.font = header_font
-            cell.alignment = Alignment(horizontal="center", vertical="center")
-        ws_supp.row_dimensions[1].height = 24
-
-        for r_idx, s in enumerate(suppliers_list, 2):
-            ws_supp.cell(row=r_idx, column=1, value=r_idx - 1).alignment = Alignment(horizontal="center")
-            ws_supp.cell(row=r_idx, column=2, value=s["name"]).font = bold_font
-            ws_supp.cell(row=r_idx, column=3, value=s.get("jenis", "DAGANGAN")).alignment = Alignment(horizontal="center")
-            c_s = ws_supp.cell(row=r_idx, column=4, value=s.get("net_sales", 0))
-            c_s.number_format = "#,##0"
-            c_cb = ws_supp.cell(row=r_idx, column=5, value=(s.get("contrib", 0) / 100))
-            c_cb.number_format = "0.00%"
-            c_q = ws_supp.cell(row=r_idx, column=6, value=s.get("qty", 0))
-            c_q.number_format = "#,##0"
-            c_gp = ws_supp.cell(row=r_idx, column=7, value=s.get("gross_profit", 0))
-            c_gp.number_format = "#,##0"
-            c_mg = ws_supp.cell(row=r_idx, column=8, value=(s.get("margin", 0) / 100))
-            c_mg.number_format = "0.00%"
-            c_sk = ws_supp.cell(row=r_idx, column=9, value=s.get("products_count", 0))
-            c_sk.number_format = "#,##0"
-
-            for col_idx in range(1, 10):
-                c = ws_supp.cell(row=r_idx, column=col_idx)
-                c.border = thin_border
-                if col_idx != 2: c.font = regular_font
-
-        last_sup_row = len(suppliers_list) + 1
-        tot_sup_row = last_sup_row + 1
-        ws_supp.cell(row=tot_sup_row, column=1, value="").alignment = Alignment(horizontal="center")
-        ws_supp.cell(row=tot_sup_row, column=2, value="TOTAL KESELURUHAN").font = total_font
-        ws_supp.cell(row=tot_sup_row, column=3, value="").alignment = Alignment(horizontal="center")
-        ws_supp.cell(row=tot_sup_row, column=4, value=f"=SUM(D2:D{last_sup_row})").number_format = "#,##0"
-        ws_supp.cell(row=tot_sup_row, column=5, value=f"=SUM(E2:E{last_sup_row})").number_format = "0.00%"
-        ws_supp.cell(row=tot_sup_row, column=6, value=f"=SUM(F2:F{last_sup_row})").number_format = "#,##0"
-        ws_supp.cell(row=tot_sup_row, column=7, value=f"=SUM(G2:G{last_sup_row})").number_format = "#,##0"
-        ws_supp.cell(row=tot_sup_row, column=8, value=f"=G{tot_sup_row}/D{tot_sup_row}").number_format = "0.00%"
-        ws_supp.cell(row=tot_sup_row, column=9, value=f"=SUM(I2:I{last_sup_row})").number_format = "#,##0"
-        for col_idx in range(1, 10):
-            c = ws_supp.cell(row=tot_sup_row, column=col_idx)
-            c.fill = total_fill
-            c.font = total_font
-            c.border = total_border
-
-    # =========================================================================
-    # 5. SHEET: KATEGORI MERCHANDISE
-    # =========================================================================
-    categories_list = data.get("categories", [])
-    if categories_list:
-        ws_cat = wb.create_sheet(title="Kategori Produk")
-        ws_cat.views.sheetView[0].showGridLines = True
-        cat_headers = [
-            "Rank", "Kategori Merchandise", "Net Sales 2026", "Kontribusi (%)",
-            "Qty 2026 (Pcs)", "Estimasi Laba Kotor", "Gross Margin (%)", "Jumlah SKU",
-        ]
-        for col_num, h in enumerate(cat_headers, 1):
-            cell = ws_cat.cell(row=1, column=col_num, value=h)
-            cell.fill = header_fill
-            cell.font = header_font
-            cell.alignment = Alignment(horizontal="center", vertical="center")
-        ws_cat.row_dimensions[1].height = 24
-
-        for r_idx, c_item in enumerate(categories_list, 2):
-            ws_cat.cell(row=r_idx, column=1, value=r_idx - 1).alignment = Alignment(horizontal="center")
-            ws_cat.cell(row=r_idx, column=2, value=c_item["name"]).font = bold_font
-            c_s = ws_cat.cell(row=r_idx, column=3, value=c_item.get("net_sales", 0))
-            c_s.number_format = "#,##0"
-            c_cb = ws_cat.cell(row=r_idx, column=4, value=(c_item.get("contrib", 0) / 100))
-            c_cb.number_format = "0.00%"
-            c_q = ws_cat.cell(row=r_idx, column=5, value=c_item.get("qty", 0))
-            c_q.number_format = "#,##0"
-            c_gp = ws_cat.cell(row=r_idx, column=6, value=c_item.get("gross_profit", 0))
-            c_gp.number_format = "#,##0"
-            c_mg = ws_cat.cell(row=r_idx, column=7, value=(c_item.get("margin", 0) / 100))
-            c_mg.number_format = "0.00%"
-            c_sk = ws_cat.cell(row=r_idx, column=8, value=c_item.get("products_count", 0))
-            c_sk.number_format = "#,##0"
-
-            for col_idx in range(1, 9):
-                c = ws_cat.cell(row=r_idx, column=col_idx)
-                c.border = thin_border
-                if col_idx != 2: c.font = regular_font
-
-        last_cat_row = len(categories_list) + 1
-        tot_cat_row = last_cat_row + 1
-        ws_cat.cell(row=tot_cat_row, column=1, value="").alignment = Alignment(horizontal="center")
-        ws_cat.cell(row=tot_cat_row, column=2, value="TOTAL KESELURUHAN").font = total_font
-        ws_cat.cell(row=tot_cat_row, column=3, value=f"=SUM(C2:C{last_cat_row})").number_format = "#,##0"
-        ws_cat.cell(row=tot_cat_row, column=4, value=f"=SUM(D2:D{last_cat_row})").number_format = "0.00%"
-        ws_cat.cell(row=tot_cat_row, column=5, value=f"=SUM(E2:E{last_cat_row})").number_format = "#,##0"
-        ws_cat.cell(row=tot_cat_row, column=6, value=f"=SUM(F2:F{last_cat_row})").number_format = "#,##0"
-        ws_cat.cell(row=tot_cat_row, column=7, value=f"=F{tot_cat_row}/C{tot_cat_row}").number_format = "0.00%"
-        ws_cat.cell(row=tot_cat_row, column=8, value=f"=SUM(H2:H{last_cat_row})").number_format = "#,##0"
-        for col_idx in range(1, 9):
-            c = ws_cat.cell(row=tot_cat_row, column=col_idx)
-            c.fill = total_fill
-            c.font = total_font
-            c.border = total_border
-
-    # =========================================================================
-    # 6. SHEET: TOP PRODUK & SKU DETAIL (ENRICHED WITH MASTER LOOKUP)
-    # =========================================================================
-    ws_pr = wb.create_sheet(title="Top Produk")
-    ws_pr.views.sheetView[0].showGridLines = True
-    prod_headers = [
-        "Rank", "Kode SKU", "Nama Barang / Produk", "Rekanan / Supplier",
-        "Kategori", "Model Bisnis", "Net Sales 2026", "Kontribusi 2026 (%)",
-        "Qty 2026", "Qty 2025", "Growth Qty (%)",
-    ]
-    for col_num, h in enumerate(prod_headers, 1):
-        cell = ws_pr.cell(row=1, column=col_num, value=h)
-        cell.fill = header_fill
-        cell.font = header_font
-        cell.alignment = Alignment(horizontal="center", vertical="center")
-    ws_pr.row_dimensions[1].height = 24
-
-    products_list = data.get("products", [])[:300]
-    for r_idx, p in enumerate(products_list, 2):
-        p_name = p["name"]
-        meta = compact_lk.get(p_name, ["-", "-", "-", "-", 0, 0])
-        sku_code = meta[0] if meta[0] else "-"
-        supplier_name = meta[1] if meta[1] else "-"
-        category_name = meta[2] if meta[2] else "-"
-        business_model = meta[3] if meta[3] else "-"
-
-        ws_pr.cell(row=r_idx, column=1, value=r_idx - 1).alignment = Alignment(horizontal="center")
-        ws_pr.cell(row=r_idx, column=2, value=sku_code).alignment = Alignment(horizontal="center")
-        ws_pr.cell(row=r_idx, column=3, value=p_name).font = bold_font
-        ws_pr.cell(row=r_idx, column=4, value=supplier_name)
-        ws_pr.cell(row=r_idx, column=5, value=category_name)
-        ws_pr.cell(row=r_idx, column=6, value=business_model).alignment = Alignment(horizontal="center")
-
-        c_s26 = ws_pr.cell(row=r_idx, column=7, value=p["2026"]["net_sales"])
-        c_s26.number_format = "#,##0"
-        c_cb = ws_pr.cell(row=r_idx, column=8, value=(p.get("contrib_2026", 0) / 100))
-        c_cb.number_format = "0.00%"
-        c_q26 = ws_pr.cell(row=r_idx, column=9, value=p["2026"]["qty"])
-        c_q26.number_format = "#,##0"
-        c_q25 = ws_pr.cell(row=r_idx, column=10, value=p["2025"]["qty"])
-        c_q25.number_format = "#,##0"
-        gq = p.get("growth_qty")
-        c_gq = ws_pr.cell(row=r_idx, column=11, value=(gq / 100) if gq is not None else "-")
-        if gq is not None: c_gq.number_format = "+0.00%;-0.00%;0.00%"
-
-        for col_idx in range(1, 12):
-            c = ws_pr.cell(row=r_idx, column=col_idx)
-            c.border = thin_border
-            if col_idx != 3: c.font = regular_font
-
-    if products_list:
-        last_pr_row = len(products_list) + 1
-        tot_pr_row = last_pr_row + 1
-        ws_pr.cell(row=tot_pr_row, column=1, value="").alignment = Alignment(horizontal="center")
-        ws_pr.cell(row=tot_pr_row, column=2, value="").alignment = Alignment(horizontal="center")
-        ws_pr.cell(row=tot_pr_row, column=3, value="TOTAL TOP 300 PRODUK").font = total_font
-        ws_pr.cell(row=tot_pr_row, column=4, value="")
-        ws_pr.cell(row=tot_pr_row, column=5, value="")
-        ws_pr.cell(row=tot_pr_row, column=6, value="")
-        ws_pr.cell(row=tot_pr_row, column=7, value=f"=SUM(G2:G{last_pr_row})").number_format = "#,##0"
-        ws_pr.cell(row=tot_pr_row, column=8, value=f"=SUM(H2:H{last_pr_row})").number_format = "0.00%"
-        ws_pr.cell(row=tot_pr_row, column=9, value=f"=SUM(I2:I{last_pr_row})").number_format = "#,##0"
-        ws_pr.cell(row=tot_pr_row, column=10, value=f"=SUM(J2:J{last_pr_row})").number_format = "#,##0"
-        ws_pr.cell(row=tot_pr_row, column=11, value=f"=(I{tot_pr_row}-J{tot_pr_row})/J{tot_pr_row}").number_format = "+0.00%;-0.00%;0.00%"
-        for col_idx in range(1, 12):
-            c = ws_pr.cell(row=tot_pr_row, column=col_idx)
-            c.fill = total_fill
-            c.font = total_font
-            c.border = total_border
-
-    # =========================================================================
-    # 7. SHEET: TREN PENJUALAN HARIAN YOY
-    # =========================================================================
-    daily_chart_list = data.get("daily_chart", [])
-    if daily_chart_list:
-        ws_dy = wb.create_sheet(title="Tren Penjualan Harian")
-        ws_dy.views.sheetView[0].showGridLines = True
-        daily_headers = [
-            "Periode / Tanggal", "Net Sales 2026", "Net Sales 2025",
-            "Pertumbuhan YoY (%)", "Selisih Omset (+/-)",
-        ]
-        for col_num, h in enumerate(daily_headers, 1):
-            cell = ws_dy.cell(row=1, column=col_num, value=h)
-            cell.fill = header_fill
-            cell.font = header_font
-            cell.alignment = Alignment(horizontal="center", vertical="center")
-        ws_dy.row_dimensions[1].height = 24
-
-        for r_idx, d_item in enumerate(daily_chart_list, 2):
-            d_label = d_item.get("label") or d_item.get("date") or f"Hari ke-{r_idx-1}"
-            s26 = d_item.get("2026", 0.0)
-            s25 = d_item.get("2025", 0.0)
-
-            ws_dy.cell(row=r_idx, column=1, value=d_label).font = bold_font
-            c_s26 = ws_dy.cell(row=r_idx, column=2, value=s26)
-            c_s26.number_format = "#,##0"
-            c_s25 = ws_dy.cell(row=r_idx, column=3, value=s25)
-            c_s25.number_format = "#,##0"
-
-            c_gw = ws_dy.cell(row=r_idx, column=4, value=f"=(B{r_idx}-C{r_idx})/C{r_idx}" if s25 > 0 else "-")
-            if s25 > 0: c_gw.number_format = "+0.00%;-0.00%;0.00%"
-            c_df = ws_dy.cell(row=r_idx, column=5, value=f"=B{r_idx}-C{r_idx}")
-            c_df.number_format = "+#,##0;-#,##0;0"
-
-            for col_idx in range(1, 6):
-                c = ws_dy.cell(row=r_idx, column=col_idx)
-                c.border = thin_border
-                if col_idx != 1: c.font = regular_font
-
-        last_dy_row = len(daily_chart_list) + 1
-        tot_dy_row = last_dy_row + 1
-        ws_dy.cell(row=tot_dy_row, column=1, value="TOTAL KESELURUHAN").font = total_font
-        ws_dy.cell(row=tot_dy_row, column=2, value=f"=SUM(B2:B{last_dy_row})").number_format = "#,##0"
-        ws_dy.cell(row=tot_dy_row, column=3, value=f"=SUM(C2:C{last_dy_row})").number_format = "#,##0"
-        ws_dy.cell(row=tot_dy_row, column=4, value=f"=(B{tot_dy_row}-C{tot_dy_row})/C{tot_dy_row}").number_format = "+0.00%;-0.00%;0.00%"
-        ws_dy.cell(row=tot_dy_row, column=5, value=f"=B{tot_dy_row}-C{tot_dy_row}").number_format = "+#,##0;-#,##0;0"
-        for col_idx in range(1, 6):
-            c = ws_dy.cell(row=tot_dy_row, column=col_idx)
-            c.fill = total_fill
-            c.font = total_font
-            c.border = total_border
-
-    # =========================================================================
-    # 8. SHEET: PERFORMA JAM OPERASIONAL
-    # =========================================================================
-    hourly_list = data.get("hourly_chart", [])
-    if hourly_list:
-        ws_hr = wb.create_sheet(title="Performa Jam")
-        ws_hr.views.sheetView[0].showGridLines = True
-        hourly_headers = [
-            "Jam Operasional", "Net Sales 2026", "Transaksi 2026",
-            "Net Sales 2025", "Transaksi 2025", "Growth Sales (%)", "Growth Tx (%)",
-        ]
-        for col_num, h in enumerate(hourly_headers, 1):
-            cell = ws_hr.cell(row=1, column=col_num, value=h)
-            cell.fill = header_fill
-            cell.font = header_font
-            cell.alignment = Alignment(horizontal="center", vertical="center")
-        ws_hr.row_dimensions[1].height = 24
-
-        for r_idx, hr in enumerate(hourly_list, 2):
-            ws_hr.cell(row=r_idx, column=1, value=f"Pukul {hr['hour']}:00").alignment = Alignment(horizontal="center")
-            c_s26 = ws_hr.cell(row=r_idx, column=2, value=hr["net_sales_2026"])
-            c_s26.number_format = "#,##0"
-            c_t26 = ws_hr.cell(row=r_idx, column=3, value=hr["transactions_2026"])
-            c_t26.number_format = "#,##0"
-            c_s25 = ws_hr.cell(row=r_idx, column=4, value=hr["net_sales_2025"])
-            c_s25.number_format = "#,##0"
-            c_t25 = ws_hr.cell(row=r_idx, column=5, value=hr["transactions_2025"])
-            c_t25.number_format = "#,##0"
-
-            s25_val = hr["net_sales_2025"]
-            t25_val = hr["transactions_2025"]
-            c_gs = ws_hr.cell(row=r_idx, column=6, value=f"=(B{r_idx}-D{r_idx})/D{r_idx}" if s25_val > 0 else "-")
-            if s25_val > 0: c_gs.number_format = "+0.00%;-0.00%;0.00%"
-            c_gt = ws_hr.cell(row=r_idx, column=7, value=f"=(C{r_idx}-E{r_idx})/E{r_idx}" if t25_val > 0 else "-")
-            if t25_val > 0: c_gt.number_format = "+0.00%;-0.00%;0.00%"
-
-            for col_idx in range(1, 8):
-                c = ws_hr.cell(row=r_idx, column=col_idx)
-                c.border = thin_border
-                c.font = regular_font
-
-        last_hr_row = len(hourly_list) + 1
-        tot_hr_row = last_hr_row + 1
-        ws_hr.cell(row=tot_hr_row, column=1, value="TOTAL KESELURUHAN").font = total_font
-        ws_hr.cell(row=tot_hr_row, column=2, value=f"=SUM(B2:B{last_hr_row})").number_format = "#,##0"
-        ws_hr.cell(row=tot_hr_row, column=3, value=f"=SUM(C2:C{last_hr_row})").number_format = "#,##0"
-        ws_hr.cell(row=tot_hr_row, column=4, value=f"=SUM(D2:D{last_hr_row})").number_format = "#,##0"
-        ws_hr.cell(row=tot_hr_row, column=5, value=f"=SUM(E2:E{last_hr_row})").number_format = "#,##0"
-        ws_hr.cell(row=tot_hr_row, column=6, value=f"=(B{tot_hr_row}-D{tot_hr_row})/D{tot_hr_row}").number_format = "+0.00%;-0.00%;0.00%"
-        ws_hr.cell(row=tot_hr_row, column=7, value=f"=(C{tot_hr_row}-E{tot_hr_row})/E{tot_hr_row}").number_format = "+0.00%;-0.00%;0.00%"
-        for col_idx in range(1, 8):
-            c = ws_hr.cell(row=tot_hr_row, column=col_idx)
-            c.fill = total_fill
-            c.font = total_font
-            c.border = total_border
-
-    # =========================================================================
-    # 9. SHEET: RADAR SKU BARU (UNMAPPED PRODUCTS)
-    # =========================================================================
-    unmapped_list = data.get("unmapped_skus", [])
-    if unmapped_list:
-        ws_un = wb.create_sheet(title="Radar SKU Baru")
-        ws_un.views.sheetView[0].showGridLines = True
-        un_headers = [
-            "No", "Nama Produk Belum Terdaftar di Master", "Qty Terjual",
-            "Net Sales 2026", "Konter / Outlet Terdeteksi",
-        ]
-        for col_num, h in enumerate(un_headers, 1):
-            cell = ws_un.cell(row=1, column=col_num, value=h)
-            cell.fill = header_accent
-            cell.font = header_font
-            cell.alignment = Alignment(horizontal="center", vertical="center")
-        ws_un.row_dimensions[1].height = 24
-
-        for r_idx, u in enumerate(unmapped_list, 2):
-            ws_un.cell(row=r_idx, column=1, value=r_idx - 1).alignment = Alignment(horizontal="center")
-            ws_un.cell(row=r_idx, column=2, value=u["name"]).font = bold_font
-            c_q = ws_un.cell(row=r_idx, column=3, value=u.get("qty", 0))
-            c_q.number_format = "#,##0"
-            c_s = ws_un.cell(row=r_idx, column=4, value=u.get("net_sales", 0))
-            c_s.number_format = "#,##0"
-            outlets_str = ", ".join(u["outlets"]) if isinstance(u.get("outlets"), list) else str(u.get("outlets", "-"))
-            ws_un.cell(row=r_idx, column=5, value=outlets_str)
-
-            for col_idx in range(1, 6):
-                c = ws_un.cell(row=r_idx, column=col_idx)
-                c.border = thin_border
-                if col_idx != 2: c.font = regular_font
-
-    # =========================================================================
-    # ERGONOMICS: FREEZE PANES & ACCURATE COLUMN WIDTH BUDGETING
-    # =========================================================================
-    for ws in wb.worksheets:
-        # Enable grid lines
-        ws.views.sheetView[0].showGridLines = True
-
-        # Freeze headers so columns stay visible during scroll
-        if ws.title == "Ringkasan KPI":
-            ws.freeze_panes = "A8"
+    for row in filtered_rows:
+        prod = row.get("product") or ""
+        meta = lk_get(prod)
+        if meta:
+            kode_barang = str(meta[0]) if meta[0] else ""
+            supplier_name = str(meta[1]) if meta[1] else "LAIN-LAIN"
+            kategori_name = str(meta[2]) if meta[2] else "LAIN-LAIN"
+            hpp_val = float(meta[4] or 0.0)
+            hj_val = float(meta[5] or 0.0)
         else:
-            ws.freeze_panes = "A2"
+            kode_barang = ""
+            supplier_name = "LAIN-LAIN"
+            kategori_name = "LAIN-LAIN"
+            hpp_val = 0.0
+            hj_val = 0.0
 
-        # Calculate optimal column widths (safely skipping merged narrative cell A5)
-        for col in ws.columns:
-            col_letter = get_column_letter(col[0].column)
-            vals = []
-            for cell in col:
-                # Exclude merged narrative block in Ringkasan KPI to prevent 340-char blowout
-                if ws.title == "Ringkasan KPI" and col_letter == "A" and cell.row in (4, 5):
-                    continue
-                if cell.value is not None:
-                    # Limit formula strings from skewing width
-                    s_val = str(cell.value)
-                    if s_val.startswith("="):
-                        vals.append(12)
-                    else:
-                        vals.append(len(s_val))
-            max_len = max(vals) if vals else 10
-            ws.column_dimensions[col_letter].width = min(max(max_len + 4, 13), 50)
+        d_str = row.get("date") or ""
+        d_val = date_cache.get(d_str)
+        if d_val is None and d_str:
+            try:
+                d_val = strptime(d_str, "%Y-%m-%d").date()
+            except ValueError:
+                d_val = d_str
+            date_cache[d_str] = d_val
+
+        ws.append([
+            row.get("invoice") or "",
+            kode_barang,
+            prod,
+            supplier_name,
+            kategori_name,
+            hpp_val,
+            hj_val,
+            float(row.get("qty") or 0.0),
+            str(row.get("hour") or ""),
+            d_val if d_val is not None else d_str,
+            str(row.get("month") or ""),
+            int(row.get("year") or 0),
+            row.get("outlet") or "",
+            float(row.get("net_sales") or 0.0),
+        ])
 
     buffer = BytesIO()
     wb.save(buffer)
@@ -2439,6 +1929,13 @@ def index():
     return html
 
 
+def _sanitize_filename_part(text: str) -> str:
+    cleaned = "".join(ch if (ch.isalnum() or ch in ("-", "_")) else "_" for ch in str(text))
+    while "__" in cleaned:
+        cleaned = cleaned.replace("__", "_")
+    return cleaned.strip("_") or "Filter"
+
+
 @app.route("/download")
 def download_excel():
     month = request.args.get("month") or None
@@ -2450,38 +1947,56 @@ def download_excel():
     supplier = request.args.get("supplier") or None
     category = request.args.get("category") or None
     jenis = request.args.get("jenis") or None
+    weekend_raw = (request.args.get("weekend_only") or "").strip().lower()
+    weekend_only = weekend_raw in ("1", "true", "yes")
 
     all_rows = read_sales()
-    dashboard_data = build_dashboard(
+    filtered_rows, lookup, _ = filter_sales_rows(
         all_rows,
-        month,
-        date,
-        outlet,
-        area,
-        include_raw=False,
+        month=month,
+        date=date,
+        outlet=outlet,
+        area=area,
         start_date=start_date,
         end_date=end_date,
         supplier=supplier,
         category=category,
         jenis=jenis,
+        weekend_only=weekend_only,
     )
+    compact_lk = lookup.get("compact_lookup", {})
 
-    filter_parts = []
-    if month: filter_parts.append(f"Bulan_{month}")
+    filter_parts: list[str] = []
+    if month:
+        filter_parts.append(f"Bulan_{_sanitize_filename_part(month)}")
     if start_date or end_date:
-        filter_parts.append(f"Tgl_{start_date or 'Awal'}_sd_{end_date or 'Akhir'}")
+        filter_parts.append(f"Tgl_{_sanitize_filename_part(start_date or 'Awal')}_sd_{_sanitize_filename_part(end_date or 'Akhir')}")
     elif date:
-        filter_parts.append(f"Tgl_{date}")
-    if area: filter_parts.append(f"Area_{area}")
-    if outlet: filter_parts.append(f"Outlet_{outlet}")
-    if supplier: filter_parts.append(f"Supplier_{supplier}")
-    if category: filter_parts.append(f"Kategori_{category}")
-    if jenis: filter_parts.append(f"Model_{jenis}")
+        filter_parts.append(f"Tgl_{_sanitize_filename_part(date)}")
+    if area:
+        filter_parts.append(f"Area_{_sanitize_filename_part(area)}")
+    if outlet and outlet != "__NONE__":
+        outlet_items = [o.strip() for o in outlet.split(",") if o.strip()]
+        if len(outlet_items) > 2:
+            filter_parts.append(f"{len(outlet_items)}Outlet")
+        else:
+            filter_parts.append(f"Outlet_{_sanitize_filename_part('_'.join(outlet_items))}")
+    if supplier:
+        filter_parts.append(f"Supplier_{_sanitize_filename_part(supplier)[:28]}")
+    if category and category != "__NONE__":
+        cat_items = [c.strip() for c in category.split(",") if c.strip()]
+        if len(cat_items) > 2:
+            filter_parts.append(f"{len(cat_items)}Kategori")
+        else:
+            filter_parts.append(f"Kategori_{_sanitize_filename_part('_'.join(cat_items))[:28]}")
+    if jenis:
+        filter_parts.append(f"Model_{_sanitize_filename_part(jenis)}")
+    if weekend_only:
+        filter_parts.append("Weekend")
 
-    filter_desc = " - ".join(filter_parts) if filter_parts else "Semua Data"
-    file_name = f"Laporan_Sales_{'_'.join(filter_parts) if filter_parts else 'Semua'}.xlsx"
+    file_name = f"Raw_Pivot_Ancol_POS_{'_'.join(filter_parts) if filter_parts else 'Semua_Data'}.xlsx"
 
-    excel_buffer = build_excel_report(dashboard_data, filter_desc)
+    excel_buffer = build_raw_pivot_excel(filtered_rows, compact_lk)
     return send_file(
         excel_buffer,
         as_attachment=True,
