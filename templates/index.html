@@ -121,6 +121,7 @@
       -webkit-font-smoothing: antialiased;
       transition: background-color .3s ease, color .3s ease;
       background-attachment: fixed;
+      padding-left: 96px;
     }
     :root.dark body {
       background: radial-gradient(circle at 12% 8%, rgba(55, 224, 208, 0.045) 0%, transparent 42%), radial-gradient(circle at 88% 92%, rgba(197, 206, 219, 0.04) 0%, transparent 45%), #0E1726;
@@ -128,10 +129,10 @@
     }
 
     .app-container {
-      max-width: 1580px;
-      width: calc(100% - 108px);
-      margin: 0 16px 0 92px;
-      padding: 18px 16px 60px;
+      max-width: 1760px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 18px 24px 60px;
     }
 
     header {
@@ -2482,7 +2483,7 @@
     .quick-jump-dock {
       position: fixed;
       bottom: 22px;
-      left: 50%;
+      left: calc(50% + 48px);
       transform: translateX(-50%);
       z-index: 994;
       display: flex;
@@ -5164,11 +5165,14 @@
     }
 
     @media (max-width: 1100px) {
+      .app-container { padding: 14px 14px 60px; }
       .kpi-grid { grid-template-columns: repeat(2, 1fr); }
       .charts-grid { grid-template-columns: 1fr; }
     }
 
     @media (max-width: 768px) {
+      body { padding-left: 0; }
+      .quick-jump-dock { left: 50%; bottom: 78px; }
       .pos-sidebar {
         left: 10px;
         right: 10px;
@@ -5430,8 +5434,8 @@
     }
 
     @media print {
-      body { background: white !important; color: black !important; font-size: 11pt; }
-      .pos-sidebar, .header-controls, .filter-card, .tab-group, .table-search, .btn { display: none !important; }
+      body { padding-left: 0 !important; background: white !important; color: black !important; font-size: 11pt; }
+      .pos-sidebar, .quick-jump-dock, .header-controls, .filter-card, .tab-group, .table-search, .btn { display: none !important; }
       .app-container { max-width: 100%; width: 100%; margin: 0; padding: 0; }
       .chart-panel, .kpi-card, .insight-card, .table-section { box-shadow: none !important; border: 1px solid #ccc !important; }
     }
