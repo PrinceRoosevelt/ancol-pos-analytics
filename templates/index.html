@@ -382,8 +382,8 @@
       height: 42px;
       min-height: 40px;
       border-radius: 13px;
-      border: 1px solid rgba(0, 32, 91, 0.10);
-      background: rgba(0, 51, 160, 0.05);
+      border: 1px solid rgba(0, 32, 91, 0.09);
+      background: rgba(0, 51, 160, 0.045);
       color: #00205B;
       display: inline-flex;
       align-items: center;
@@ -392,107 +392,90 @@
       text-decoration: none;
       padding: 0;
       flex-shrink: 0;
-      transition: background-color 180ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms, color 180ms, transform 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms;
+      transition:
+        background-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+        border-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+        color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+        transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+        box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1);
     }
     .sidebar-item svg.sidebar-svg {
       width: 20px;
       height: 20px;
       display: block;
       fill: currentColor;
+      transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
     }
-    .sidebar-item:hover {
-      background: rgba(0, 51, 160, 0.12);
-      border-color: rgba(0, 51, 160, 0.25);
-      color: #0033A0;
-      transform: translateY(-1px);
+    .sidebar-png-icon {
+      width: 21px;
+      height: 21px;
+      display: block;
+      background-color: currentColor;
+      -webkit-mask-size: contain;
+      mask-size: contain;
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+      -webkit-mask-position: center;
+      mask-position: center;
+      transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: transform;
     }
-    .sidebar-item:active { transform: scale(0.95); }
-    .sidebar-item:focus-visible { outline: 2px solid #00B5E2; outline-offset: 2px; }
-    .sidebar-item:disabled { opacity: 0.48; cursor: not-allowed; pointer-events: none; }
+    .icon-src-mode { -webkit-mask-image: url('/static/icons/mode.png'); mask-image: url('/static/icons/mode.png'); }
+    .icon-src-upload { -webkit-mask-image: url('/static/icons/upload.png'); mask-image: url('/static/icons/upload.png'); }
+    .icon-src-inventory { -webkit-mask-image: url('/static/icons/inventory.png'); mask-image: url('/static/icons/inventory.png'); }
+    .icon-src-download { -webkit-mask-image: url('/static/icons/download.png'); mask-image: url('/static/icons/download.png'); }
+    .icon-src-sync { -webkit-mask-image: url('/static/icons/sync.png'); mask-image: url('/static/icons/sync.png'); }
+    .icon-src-sheets { -webkit-mask-image: url('/static/icons/sheets.png'); mask-image: url('/static/icons/sheets.png'); }
+    .icon-src-settings { -webkit-mask-image: url('/static/icons/settings.png'); mask-image: url('/static/icons/settings.png'); }
 
-    .sidebar-item-primary {
+    .sidebar-item:hover {
       background: #0033A0;
-      color: #FFFFFF;
       border-color: #0033A0;
-      box-shadow: 0 5px 14px -4px rgba(0, 51, 160, 0.45);
-    }
-    .sidebar-item-primary:hover {
-      background: #00205B;
-      border-color: #00205B;
       color: #FFFFFF;
+      transform: translateX(3px) scale(1.06);
+      box-shadow: 0 8px 20px -6px rgba(0, 51, 160, 0.45);
     }
-    .sidebar-item-inventory {
-      background: rgba(0, 181, 226, 0.14);
-      color: #00205B;
-      border-color: rgba(0, 181, 226, 0.35);
+    .sidebar-item:active { transform: translateX(2px) scale(0.95); }
+    .sidebar-item:focus-visible { outline: 2px solid #00B5E2; outline-offset: 2px; }
+    .sidebar-item:disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
+
+    /* Semantic Hover Movement per Icon */
+    .sidebar-item:hover .icon-move-mode { transform: scale(1.13); }
+    .sidebar-item:hover .icon-move-upload { transform: translateY(-2.5px) scale(1.07); }
+    .sidebar-item:hover .icon-move-inventory { transform: scale(1.13) rotate(-5deg); }
+    .sidebar-item:hover .icon-move-download { transform: translateY(2.5px) scale(1.07); }
+    .sidebar-item:hover .icon-move-sync { transform: rotate(180deg) scale(1.06); }
+    .sidebar-item:hover .icon-move-sheets { transform: translate(2px, -2px) scale(1.08); }
+    .sidebar-item:hover .icon-move-settings { transform: rotate(45deg) scale(1.08); }
+    .sidebar-item:hover svg.sidebar-svg { transform: scale(1.1); }
+
+    @keyframes sidebarSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
     }
-    .sidebar-item-inventory:hover {
-      background: #00B5E2;
-      color: #00205B;
-      border-color: #00B5E2;
+    .sidebar-item.is-syncing .icon-move-sync {
+      animation: sidebarSpin 0.9s linear infinite;
     }
-    .sidebar-item-green {
-      background: rgba(128, 224, 167, 0.34);
-      color: #00205B;
-      border-color: rgba(128, 224, 167, 0.90);
-    }
-    .sidebar-item-green:hover {
-      background: #80E0A7;
-      color: #00205B;
-      border-color: #80E0A7;
-    }
-    .sidebar-item-neutral {
-      background: rgba(0, 32, 91, 0.06);
-      color: #00205B;
-      border-color: rgba(0, 32, 91, 0.12);
-    }
-    .sidebar-item-neutral:hover {
-      background: rgba(0, 32, 91, 0.12);
-      color: #00205B;
+    @media (prefers-reduced-motion: reduce) {
+      .sidebar-item, .sidebar-png-icon, .sidebar-flyout { transition: none !important; animation: none !important; }
     }
 
     :root.dark .sidebar-item {
-      background: rgba(197, 206, 219, 0.08);
-      border-color: rgba(197, 206, 219, 0.16);
+      background: rgba(197, 206, 219, 0.06);
+      border-color: rgba(197, 206, 219, 0.14);
       color: #C5CEDB;
     }
     :root.dark .sidebar-item:hover {
-      background: rgba(55, 224, 208, 0.16);
-      border-color: rgba(55, 224, 208, 0.42);
-      color: #37E0D0;
-    }
-    :root.dark .sidebar-item-primary {
       background: #37E0D0;
-      color: #0E1726;
       border-color: #37E0D0;
-      box-shadow: 0 5px 16px -4px rgba(55, 224, 208, 0.45);
-    }
-    :root.dark .sidebar-item-primary:hover {
-      background: #5EECE0;
       color: #0E1726;
-      border-color: #5EECE0;
-    }
-    :root.dark .sidebar-item-inventory {
-      background: rgba(55, 224, 208, 0.14);
-      color: #37E0D0;
-      border-color: rgba(55, 224, 208, 0.34);
-    }
-    :root.dark .sidebar-item-green {
-      background: rgba(16, 185, 129, 0.18);
-      color: #6EE7B7;
-      border-color: rgba(16, 185, 129, 0.36);
+      box-shadow: 0 8px 22px -6px rgba(55, 224, 208, 0.45);
     }
 
     .sidebar-role-slot {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-    }
-    .sidebar-role-slot .flat-badge {
-      width: 28px;
-      height: 28px;
-      border-radius: 9px;
-      padding: 5px;
     }
     .sidebar-status-dot {
       position: absolute;
@@ -6202,9 +6185,7 @@
     <!-- 2. Mode (Role Switcher) -->
     <button type="button" class="sidebar-item" id="btnRoleSwitch" onclick="openRoleModal()" aria-label="Ganti Profil Tampilan">
       <span id="roleIcon" class="sidebar-role-slot">
-        <span class="flat-badge flat-badge-xs flat-badge-emerald">
-          <svg viewBox="0 0 24 24"><path d="M4 4h16a1 1 0 0 1 1 1v3.5a2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0V5a1 1 0 0 1 1-1zm-1 6.84A4.47 4.47 0 0 0 5.5 12c1.3 0 2.45-.55 3.25-1.42.8.87 1.95 1.42 3.25 1.42s2.45-.55 3.25-1.42A4.47 4.47 0 0 0 20.5 12c.4 0 .78-.06 1.15-.16V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-8.16zM9 15h6v4H9v-4z"/></svg>
-        </span>
+        <span class="sidebar-png-icon icon-src-mode icon-move-mode" aria-hidden="true"></span>
       </span>
       <span class="sidebar-flyout">
         <span class="sidebar-flyout-title" id="roleText">Mode: Operasional</span>
@@ -6213,10 +6194,8 @@
     </button>
 
     <!-- 3. Upload & Input Pengunjung -->
-    <a href="/upload" id="btnUploadNav" class="sidebar-item sidebar-item-green" aria-label="Upload &amp; Input Pengunjung">
-      <svg class="sidebar-svg" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M12 2.5a1 1 0 0 1 .72.31l4.5 4.65a1 1 0 0 1-1.44 1.38L13 5.95V15a1 1 0 1 1-2 0V5.95L8.22 8.84a1 1 0 0 1-1.44-1.38l4.5-4.65A1 1 0 0 1 12 2.5zM4 15.5a1 1 0 0 1 1 1V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-2.5a1 1 0 1 1 2 0V19a3.5 3.5 0 0 1-3.5 3.5h-11A3.5 3.5 0 0 1 3 19v-2.5a1 1 0 0 1 1-1z"/>
-      </svg>
+    <a href="/upload" id="btnUploadNav" class="sidebar-item" aria-label="Upload &amp; Input Pengunjung">
+      <span class="sidebar-png-icon icon-src-upload icon-move-upload" aria-hidden="true"></span>
       <span class="sidebar-flyout">
         <span class="sidebar-flyout-title">Upload &amp; Input Pengunjung</span>
         <span class="sidebar-flyout-sub">Impor Excel sales &amp; update data</span>
@@ -6224,10 +6203,8 @@
     </a>
 
     <!-- 4. Smart Inventory -->
-    <a href="/inventory" class="sidebar-item sidebar-item-inventory" aria-label="Smart Inventory">
-      <svg class="sidebar-svg" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M12 2.25a2.5 2.5 0 0 1 1.21.31l7 3.89A2.5 2.5 0 0 1 21.5 8.63v6.74a2.5 2.5 0 0 1-1.29 2.18l-7 3.89a2.5 2.5 0 0 1-2.42 0l-7-3.89A2.5 2.5 0 0 1 2.5 15.37V8.63a2.5 2.5 0 0 1 1.29-2.18l7-3.89A2.5 2.5 0 0 1 12 2.25zm0 2.08L5.32 8.04 12 11.75l6.68-3.71L12 4.33zM4.5 9.88v5.49a.5.5 0 0 0 .26.44L11 19.28v-5.73L4.5 9.88zM13 13.55v5.73l6.24-3.47a.5.5 0 0 0 .26-.44V9.88L13 13.55z"/>
-      </svg>
+    <a href="/inventory" class="sidebar-item" aria-label="Smart Inventory">
+      <span class="sidebar-png-icon icon-src-inventory icon-move-inventory" aria-hidden="true"></span>
       <span class="sidebar-flyout">
         <span class="sidebar-flyout-title">Smart Inventory</span>
         <span class="sidebar-flyout-sub">Balancing stok, ROP &amp; rekomendasi SKU</span>
@@ -6235,10 +6212,8 @@
     </a>
 
     <!-- 5. Download (Unduh Raw Pivot + Strict 6-Digit PIN Gate) -->
-    <button type="button" class="sidebar-item sidebar-item-primary" id="btnDownloadExcel" onclick="downloadRawPivotExcel()" aria-label="Unduh Raw Pivot Excel">
-      <svg class="sidebar-svg" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M12 2.5a1 1 0 0 1 1 1v9.55l2.78-2.89a1 1 0 1 1 1.44 1.38l-4.5 4.65a1 1 0 0 1-1.44 0l-4.5-4.65a1 1 0 1 1 1.44-1.38L11 13.05V3.5a1 1 0 0 1 1-1zM4 15.5a1 1 0 0 1 1 1V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-2.5a1 1 0 1 1 2 0V19a3.5 3.5 0 0 1-3.5 3.5h-11A3.5 3.5 0 0 1 3 19v-2.5a1 1 0 0 1 1-1z"/>
-      </svg>
+    <button type="button" class="sidebar-item" id="btnDownloadExcel" onclick="downloadRawPivotExcel()" aria-label="Unduh Raw Pivot Excel">
+      <span class="sidebar-png-icon icon-src-download icon-move-download" aria-hidden="true"></span>
       <span class="sidebar-flyout">
         <span class="sidebar-flyout-title"><span id="btnDownloadExcelText">Unduh Raw Pivot</span> <span class="sidebar-flyout-pill">PIN</span></span>
         <span class="sidebar-flyout-sub">Detail 14-kolom .xlsx sesuai filter aktif</span>
@@ -6246,11 +6221,9 @@
     </button>
 
     <!-- 6. Sync Sheet -->
-    <button type="button" class="sidebar-item sidebar-item-green" id="btnSyncGoogleSheets" onclick="handleSyncGoogleSheets()" aria-label="Sync ke Google Sheets">
+    <button type="button" class="sidebar-item" id="btnSyncGoogleSheets" onclick="handleSyncGoogleSheets()" aria-label="Sync ke Google Sheets">
       <span id="syncGSheetIcon" style="display:inline-flex; align-items:center; justify-content:center;">
-        <svg class="sidebar-svg" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M12 3a9 9 0 0 1 7.64 4.24l1.11-1.11a.75.75 0 0 1 1.28.53V11a.75.75 0 0 1-.75.75h-4.34a.75.75 0 0 1-.53-1.28l1.4-1.4A6.5 6.5 0 0 0 5.56 11a1 1 0 1 1-1.97-.34A8.5 8.5 0 0 1 12 3zm6.44 10a1 1 0 0 1 1.97.34A8.5 8.5 0 0 1 4.36 16.76l-1.11 1.11A.75.75 0 0 1 1.97 17.34V13a.75.75 0 0 1 .75-.75h4.34a.75.75 0 0 1 .53 1.28l-1.4 1.4A6.5 6.5 0 0 0 18.44 13z"/>
-        </svg>
+        <span class="sidebar-png-icon icon-src-sync icon-move-sync" aria-hidden="true"></span>
       </span>
       <span class="sidebar-flyout">
         <span class="sidebar-flyout-title" id="syncGSheetText">Sync ke Google Sheets</span>
@@ -6259,10 +6232,8 @@
     </button>
 
     <!-- 7. Buka Sheet -->
-    <a id="btnOpenGoogleSheets" href="#" target="_blank" class="sidebar-item sidebar-item-green" style="display:none;" aria-label="Buka Google Sheet di Tab Baru">
-      <svg class="sidebar-svg" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M6 2.75A3.25 3.25 0 0 0 2.75 6v12A3.25 3.25 0 0 0 6 21.25h12A3.25 3.25 0 0 0 21.25 18v-4.5a1 1 0 1 0-2 0V18c0 .69-.56 1.25-1.25 1.25H6c-.69 0-1.25-.56-1.25-1.25V6c0-.69.56-1.25 1.25-1.25h4.5a1 1 0 1 0 0-2H6zm8.25 0a1 1 0 1 0 0 2h3.59l-6.55 6.54a1 1 0 1 0 1.42 1.42l6.54-6.55v3.59a1 1 0 1 0 2 0v-6a1 1 0 0 0-1-1h-6z"/>
-      </svg>
+    <a id="btnOpenGoogleSheets" href="#" target="_blank" class="sidebar-item" style="display:none;" aria-label="Buka Google Sheet di Tab Baru">
+      <span class="sidebar-png-icon icon-src-sheets icon-move-sheets" aria-hidden="true"></span>
       <span class="sidebar-flyout">
         <span class="sidebar-flyout-title">Buka Sheet &#8599;</span>
         <span class="sidebar-flyout-sub">Buka Google Spreadsheet di tab baru</span>
@@ -6270,10 +6241,8 @@
     </a>
 
     <!-- 8. Pengaturan Sheet -->
-    <button type="button" class="sidebar-item sidebar-item-neutral" id="btnGsheetSettings" onclick="openGsheetModal()" aria-label="Pengaturan Google Sheets">
-      <svg class="sidebar-svg" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M10.33 2.38a1.75 1.75 0 0 1 3.34 0l.34 1.15c.26.08.51.18.75.31l1.06-.58a1.75 1.75 0 0 1 2.36 2.36l-.58 1.06c.13.24.23.49.31.75l1.15.34a1.75 1.75 0 0 1 0 3.34l-1.15.34c-.08.26-.18.51-.31.75l.58 1.06a1.75 1.75 0 0 1-2.36 2.36l-1.06-.58c-.24.13-.49.23-.75.31l-.34 1.15a1.75 1.75 0 0 1-3.34 0l-.34-1.15a5.5 5.5 0 0 1-.75-.31l-1.06.58a1.75 1.75 0 0 1-2.36-2.36l.58-1.06a5.5 5.5 0 0 1-.31-.75l-1.15-.34a1.75 1.75 0 0 1 0-3.34l1.15-.34c.08-.26.18-.51.31-.75l-.58-1.06a1.75 1.75 0 0 1 2.36-2.36l1.06.58c.24-.13.49-.23.75-.31l.34-1.15zM12 8.75a3.25 3.25 0 1 0 0 6.5 3.25 3.25 0 0 0 0-6.5z"/>
-      </svg>
+    <button type="button" class="sidebar-item" id="btnGsheetSettings" onclick="openGsheetModal()" aria-label="Pengaturan Google Sheets">
+      <span class="sidebar-png-icon icon-src-settings icon-move-settings" aria-hidden="true"></span>
       <span class="sidebar-flyout">
         <span class="sidebar-flyout-title">Pengaturan Sheet</span>
         <span class="sidebar-flyout-sub">Konfigurasi Webhook &amp; ID Sheet</span>
@@ -6285,7 +6254,7 @@
   <div class="sidebar-bottom-group">
     <div class="sidebar-divider" aria-hidden="true"></div>
 
-    <div class="sidebar-item sidebar-item-neutral" tabindex="0" role="status" aria-label="Status Data POS">
+    <div class="sidebar-item" tabindex="0" role="status" aria-label="Status Data POS">
       <span class="sidebar-status-dot" aria-hidden="true"></span>
       <svg class="sidebar-svg" viewBox="0 0 24 24" aria-hidden="true">
         <path d="M12 3C7.03 3 3 4.57 3 6.5S7.03 10 12 10s9-1.57 9-3.5S16.97 3 12 3zM3 9.7v3.6c0 1.93 4.03 3.5 9 3.5s9-1.57 9-3.5V9.7c-1.88 1.25-5.22 1.9-9 1.9s-7.12-.65-9-1.9zm0 6.4v2.4C3 20.43 7.03 22 12 22s9-1.57 9-3.5v-2.4c-1.88 1.25-5.22 1.9-9 1.9s-7.12-.65-9-1.9z"/>
@@ -14692,14 +14661,11 @@
       return;
     }
 
-    const _gsSvgSync = '<svg class="sidebar-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 1 7.64 4.24l1.11-1.11a.75.75 0 0 1 1.28.53V11a.75.75 0 0 1-.75.75h-4.34a.75.75 0 0 1-.53-1.28l1.4-1.4A6.5 6.5 0 0 0 5.56 11a1 1 0 1 1-1.97-.34A8.5 8.5 0 0 1 12 3zm6.44 10a1 1 0 0 1 1.97.34A8.5 8.5 0 0 1 4.36 16.76l-1.11 1.11A.75.75 0 0 1 1.97 17.34V13a.75.75 0 0 1 .75-.75h4.34a.75.75 0 0 1 .53 1.28l-1.4 1.4A6.5 6.5 0 0 0 18.44 13z"/></svg>';
-    const _gsSvgWait = '<svg class="sidebar-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.25a9.75 9.75 0 1 0 0 19.5 9.75 9.75 0 0 0 0-19.5zm0 4.5a1 1 0 0 1 1 1v4.06l2.62 1.75a1 1 0 1 1-1.1 1.66l-3.07-2.05A1 1 0 0 1 11 12.34V7.75a1 1 0 0 1 1-1z"/></svg>';
-    const _gsSvgDone = '<svg class="sidebar-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.25a9.75 9.75 0 1 0 0 19.5 9.75 9.75 0 0 0 0-19.5zm4.53 7.28-5.25 5.25a.75.75 0 0 1-1.06 0l-2.5-2.5a.75.75 0 1 1 1.06-1.06l1.97 1.97 4.72-4.72a.75.75 0 1 1 1.06 1.06z"/></svg>';
-    const _gsSvgWarn = '<svg class="sidebar-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.91 3.74a1.25 1.25 0 0 1 2.18 0l8.25 14.75a1.25 1.25 0 0 1-1.09 1.86H3.75a1.25 1.25 0 0 1-1.09-1.86l8.25-14.75zM12 9a1 1 0 0 0-1 1v3.5a1 1 0 1 0 2 0V10a1 1 0 0 0-1-1zm0 7.75a1.15 1.15 0 1 0 0 2.3 1.15 1.15 0 0 0 0-2.3z"/></svg>';
-
-    // Set status loading
-    if (btn) btn.disabled = true;
-    if (icon) icon.innerHTML = _gsSvgWait;
+    // Set status loading (jaga custom PNG icon tetap utuh & berputar)
+    if (btn) {
+      btn.disabled = true;
+      btn.classList.add('is-syncing');
+    }
     if (txt) txt.textContent = 'Menyinkronkan...';
 
     try {
@@ -14724,7 +14690,7 @@
       const result = await res.json();
 
       if (result.success) {
-        if (icon) icon.innerHTML = _gsSvgDone;
+        if (btn) btn.classList.remove('is-syncing');
         if (txt) txt.textContent = 'Tersinkron!';
         const openBtn = document.getElementById('btnOpenGoogleSheets');
         if (openBtn && result.sheet_url) {
@@ -14732,7 +14698,6 @@
           openBtn.style.display = 'inline-flex';
         }
         setTimeout(() => {
-          if (icon) icon.innerHTML = _gsSvgSync;
           if (txt) txt.textContent = 'Sync ke Google Sheets';
           if (btn) btn.disabled = false;
         }, 3000);
@@ -14741,18 +14706,22 @@
           window.open(result.sheet_url, '_blank');
         }
       } else {
-        if (icon) icon.innerHTML = _gsSvgWarn;
+        if (btn) {
+          btn.classList.remove('is-syncing');
+          btn.disabled = false;
+        }
         if (txt) txt.textContent = 'Sync Gagal';
-        if (btn) btn.disabled = false;
         alert('Gagal Sinkronisasi:\n' + result.message);
         if (result.error_type === 'NO_CREDENTIALS' || result.error_type === 'NO_SPREADSHEET_ID' || result.error_type === 'OPEN_ERROR') {
           openGsheetModal();
         }
       }
     } catch (err) {
-      if (icon) icon.innerHTML = _gsSvgWarn;
+      if (btn) {
+        btn.classList.remove('is-syncing');
+        btn.disabled = false;
+      }
       if (txt) txt.textContent = 'Sync Gagal';
-      if (btn) btn.disabled = false;
       alert('Kendala jaringan saat sinkronisasi: ' + err.message);
     }
   }
@@ -18421,11 +18390,9 @@
     currentDashboardRole = role;
     document.body.setAttribute('data-role', role);
 
-    const roleIconEl = document.getElementById('roleIcon');
     const roleTextEl = document.getElementById('roleText');
 
     if (role === 'operasional') {
-      if (roleIconEl) roleIconEl.innerHTML = '<span class="flat-badge flat-badge-xs flat-badge-emerald"><svg viewBox="0 0 24 24"><path d="M4 4h16a1 1 0 0 1 1 1v3.5a2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0V5a1 1 0 0 1 1-1zm-1 6.84A4.47 4.47 0 0 0 5.5 12c1.3 0 2.45-.55 3.25-1.42.8.87 1.95 1.42 3.25 1.42s2.45-.55 3.25-1.42A4.47 4.47 0 0 0 20.5 12c.4 0 .78-.06 1.15-.16V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-8.16zM9 15h6v4H9v-4z"/></svg></span>';
       if (roleTextEl) roleTextEl.textContent = 'Mode: Operasional';
       
       // If table tab was currently on suppliers, gracefully switch to outlets
@@ -18441,7 +18408,6 @@
         closeAIChat();
       }
     } else {
-      if (roleIconEl) roleIconEl.innerHTML = '<span class="flat-badge flat-badge-xs flat-badge-brand"><svg viewBox="0 0 24 24"><path d="M9 2h6a2 2 0 0 1 2 2v2h4a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4V4a2 2 0 0 1 2-2zm6 4V4H9v2h6zm-5 7h4v-2h-4v2z"/></svg></span>';
       if (roleTextEl) roleTextEl.textContent = 'Mode: Management';
     }
 
