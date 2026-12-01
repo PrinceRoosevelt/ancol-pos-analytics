@@ -17,31 +17,33 @@
   <style>
     :root {
       color-scheme: light;
-      --bg: #f4f7fc;
-      --panel: #ffffff;
-      --panel-hover: #eff5fc;
-      --panel-border: #dbe4f0;
+      /* Official Ancol Brand Manual 60 · 30 · 10 (Opsi A — Light Mode Only) */
+      --bg: #FFFFFF;
+      --panel: #FFFFFF;
+      --panel-hover: rgba(0, 51, 160, 0.035);
+      --panel-border: rgba(0, 32, 91, 0.12);
       --text: #00205B; /* Official Ancol Deep Blue (Pantone 281 C) */
-      --text-muted: #536b88;
-      --text-light: #8ca2bc;
+      --text-muted: rgba(0, 32, 91, 0.66);
+      --text-light: rgba(0, 32, 91, 0.44);
       --brand: #0033A0; /* Official Ancol Ocean Blue (Pantone 286 C) */
       --brand-deep: #00205B; /* Official Ancol Deep Blue (Pantone 281 C) */
       --brand-sky: #00B5E2; /* Official Ancol Sky Blue (Pantone 306 C) */
-      --brand-hover: #002575;
-      --brand-subtle: #eaf1fc;
-      --brand-border: #bcd3f7;
-      --success: #059669;
+      --brand-hover: #00205B;
+      --brand-subtle: rgba(0, 51, 160, 0.08);
+      --brand-border: rgba(0, 32, 91, 0.22);
+      --pink-brand: #F4A6D7; /* Official Ancol Pink (Pantone 230 C) */
+      --success: #00205B;
       --success-brand: #80E0A7; /* Official Ancol Green (Pantone 353 C) */
-      --success-subtle: #ecfdf5;
-      --success-border: #a7f3d0;
-      --warning: #d97706;
+      --success-subtle: rgba(128, 224, 167, 0.32);
+      --success-border: #80E0A7;
+      --warning: #00205B;
       --warning-brand: #FED141; /* Official Ancol Yellow (Pantone 122 C) */
-      --warning-subtle: #fffbeb;
-      --warning-border: #fde68a;
-      --danger: #dc2626;
+      --warning-subtle: rgba(254, 209, 65, 0.30);
+      --warning-border: #FED141;
+      --danger: #F8485E;
       --danger-brand: #F8485E; /* Official Ancol Red (Pantone 1785 C) */
-      --danger-subtle: #fef2f2;
-      --danger-border: #fecaca;
+      --danger-subtle: rgba(248, 72, 94, 0.12);
+      --danger-border: rgba(248, 72, 94, 0.42);
       --purple: #5C068C; /* Official Ancol Atlantis Purple (Pantone 2597 C) */
 
       /* Official Ancol Recreation Units / Sub-Brands */
@@ -112,7 +114,7 @@
     html { scroll-behavior: smooth; }
     body {
       font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-      background: radial-gradient(circle at 10% 8%, rgba(0, 51, 160, 0.035) 0%, transparent 45%), radial-gradient(circle at 90% 92%, rgba(0, 181, 226, 0.04) 0%, transparent 45%), var(--bg);
+      background: radial-gradient(circle at 10% 8%, rgba(0, 51, 160, 0.03) 0%, transparent 45%), radial-gradient(circle at 90% 92%, rgba(0, 181, 226, 0.035) 0%, transparent 45%), #FFFFFF;
       color: var(--text);
       line-height: 1.5;
       font-size: 14px;
@@ -126,19 +128,24 @@
     }
 
     .app-container {
-      max-width: 1600px;
-      width: 96vw;
-      margin: 0 auto;
-      padding: 20px 24px 60px;
+      max-width: 1580px;
+      width: calc(100% - 108px);
+      margin: 0 16px 0 92px;
+      padding: 18px 16px 60px;
     }
 
     header {
       display: flex;
       flex-direction: column;
-      gap: 16px;
-      margin-bottom: 24px;
-      padding-bottom: 20px;
-      border-bottom: 1px solid var(--panel-border);
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1.5px solid rgba(0, 32, 91, 0.10);
+      box-shadow: 0 1px 0 rgba(0, 181, 226, 0.16);
+    }
+    :root.dark header {
+      border-bottom-color: var(--panel-border);
+      box-shadow: none;
     }
 
     .header-top-row {
@@ -246,8 +253,8 @@
 
     /* Vibrant semantic colors with soft squircle tinted containers */
     .flat-badge-brand   { background: rgba(0, 51, 160, 0.10); color: #0033A0; }
-    .flat-badge-sky     { background: rgba(0, 181, 226, 0.12); color: #008eb3; }
-    .flat-badge-emerald { background: rgba(5, 150, 105, 0.12); color: #059669; }
+    .flat-badge-sky     { background: rgba(0, 181, 226, 0.16); color: #00205B; }
+    .flat-badge-emerald { background: rgba(128, 224, 167, 0.38); color: #00205B; }
     .flat-badge-amber   { background: rgba(217, 119, 6, 0.12); color: #d97706; }
     .flat-badge-rose    { background: rgba(224, 0, 77, 0.12);  color: #E0004D; }
     .flat-badge-purple  { background: rgba(92, 6, 140, 0.12); color: #5C068C; }
@@ -273,6 +280,345 @@
     .brand-info p {
       font-size: 13px;
       color: var(--text-muted);
+    }
+
+    /* ======================================================================
+       SLIM FLOATING ROUNDED SIDEBAR (SS1 Rightmost + Hover Flyout + Opsi A)
+       ====================================================================== */
+    .pos-sidebar {
+      position: fixed;
+      left: 14px;
+      top: 14px;
+      bottom: 14px;
+      width: 68px;
+      z-index: 120;
+      background: #FFFFFF;
+      border: 1px solid rgba(0, 32, 91, 0.12);
+      border-radius: 22px;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 14px 38px -10px rgba(0, 32, 91, 0.14), 0 2px 10px -2px rgba(0, 32, 91, 0.05);
+      overflow: visible;
+      transition: background-color 220ms ease, border-color 220ms ease;
+    }
+    :root.dark .pos-sidebar {
+      background: #162233;
+      border-color: rgba(197, 206, 219, 0.16);
+      box-shadow: 0 16px 42px -10px rgba(4, 9, 18, 0.72);
+    }
+
+    .sidebar-brand {
+      position: relative;
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #00205B 0%, #0033A0 68%, #00B5E2 100%);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 5px 15px rgba(0, 51, 160, 0.30);
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms ease;
+    }
+    .sidebar-brand::after,
+    .sidebar-item::after,
+    .sidebar-theme-pill::after {
+      content: '';
+      position: absolute;
+      left: 100%;
+      top: -4px;
+      width: 18px;
+      height: calc(100% + 8px);
+    }
+    .sidebar-brand:hover {
+      transform: scale(1.05);
+      box-shadow: 0 7px 20px rgba(0, 181, 226, 0.38);
+    }
+    .sidebar-brand:active { transform: scale(0.96); }
+    .sidebar-brand:focus-visible { outline: 2px solid #00B5E2; outline-offset: 2px; }
+    .sidebar-brand img {
+      width: 26px;
+      height: 26px;
+      object-fit: contain;
+      display: block;
+      filter: brightness(0) invert(1);
+    }
+
+    .sidebar-divider {
+      width: 28px;
+      height: 1px;
+      background: rgba(0, 32, 91, 0.10);
+      margin: 4px 0;
+      flex-shrink: 0;
+    }
+    :root.dark .sidebar-divider { background: rgba(197, 206, 219, 0.14); }
+
+    .sidebar-nav-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+    }
+    .sidebar-bottom-group {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      padding-top: 6px;
+    }
+
+    .sidebar-item {
+      position: relative;
+      width: 42px;
+      height: 42px;
+      min-height: 40px;
+      border-radius: 13px;
+      border: 1px solid rgba(0, 32, 91, 0.10);
+      background: rgba(0, 51, 160, 0.05);
+      color: #00205B;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      text-decoration: none;
+      padding: 0;
+      flex-shrink: 0;
+      transition: background-color 180ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms, color 180ms, transform 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms;
+    }
+    .sidebar-item svg.sidebar-svg {
+      width: 20px;
+      height: 20px;
+      display: block;
+      fill: currentColor;
+    }
+    .sidebar-item:hover {
+      background: rgba(0, 51, 160, 0.12);
+      border-color: rgba(0, 51, 160, 0.25);
+      color: #0033A0;
+      transform: translateY(-1px);
+    }
+    .sidebar-item:active { transform: scale(0.95); }
+    .sidebar-item:focus-visible { outline: 2px solid #00B5E2; outline-offset: 2px; }
+    .sidebar-item:disabled { opacity: 0.48; cursor: not-allowed; pointer-events: none; }
+
+    .sidebar-item-primary {
+      background: #0033A0;
+      color: #FFFFFF;
+      border-color: #0033A0;
+      box-shadow: 0 5px 14px -4px rgba(0, 51, 160, 0.45);
+    }
+    .sidebar-item-primary:hover {
+      background: #00205B;
+      border-color: #00205B;
+      color: #FFFFFF;
+    }
+    .sidebar-item-inventory {
+      background: rgba(0, 181, 226, 0.14);
+      color: #00205B;
+      border-color: rgba(0, 181, 226, 0.35);
+    }
+    .sidebar-item-inventory:hover {
+      background: #00B5E2;
+      color: #00205B;
+      border-color: #00B5E2;
+    }
+    .sidebar-item-green {
+      background: rgba(128, 224, 167, 0.34);
+      color: #00205B;
+      border-color: rgba(128, 224, 167, 0.90);
+    }
+    .sidebar-item-green:hover {
+      background: #80E0A7;
+      color: #00205B;
+      border-color: #80E0A7;
+    }
+    .sidebar-item-neutral {
+      background: rgba(0, 32, 91, 0.06);
+      color: #00205B;
+      border-color: rgba(0, 32, 91, 0.12);
+    }
+    .sidebar-item-neutral:hover {
+      background: rgba(0, 32, 91, 0.12);
+      color: #00205B;
+    }
+
+    :root.dark .sidebar-item {
+      background: rgba(197, 206, 219, 0.08);
+      border-color: rgba(197, 206, 219, 0.16);
+      color: #C5CEDB;
+    }
+    :root.dark .sidebar-item:hover {
+      background: rgba(55, 224, 208, 0.16);
+      border-color: rgba(55, 224, 208, 0.42);
+      color: #37E0D0;
+    }
+    :root.dark .sidebar-item-primary {
+      background: #37E0D0;
+      color: #0E1726;
+      border-color: #37E0D0;
+      box-shadow: 0 5px 16px -4px rgba(55, 224, 208, 0.45);
+    }
+    :root.dark .sidebar-item-primary:hover {
+      background: #5EECE0;
+      color: #0E1726;
+      border-color: #5EECE0;
+    }
+    :root.dark .sidebar-item-inventory {
+      background: rgba(55, 224, 208, 0.14);
+      color: #37E0D0;
+      border-color: rgba(55, 224, 208, 0.34);
+    }
+    :root.dark .sidebar-item-green {
+      background: rgba(16, 185, 129, 0.18);
+      color: #6EE7B7;
+      border-color: rgba(16, 185, 129, 0.36);
+    }
+
+    .sidebar-role-slot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sidebar-role-slot .flat-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      padding: 5px;
+    }
+    .sidebar-status-dot {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #80E0A7;
+      border: 1.5px solid #00205B;
+    }
+    :root.dark .sidebar-status-dot {
+      background: #37E0D0;
+      border-color: #162233;
+    }
+
+    /* Floating Hover Card Flyout (persis SS 1 paling kanan) */
+    .sidebar-flyout {
+      position: absolute;
+      left: calc(100% + 14px);
+      top: 50%;
+      transform: translateY(-50%) translateX(-6px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      z-index: 260;
+      white-space: nowrap;
+      min-width: 175px;
+      background: #FFFFFF;
+      color: #00205B;
+      border: 1px solid rgba(0, 32, 91, 0.14);
+      border-radius: 14px;
+      padding: 10px 14px;
+      box-shadow: 0 16px 36px -8px rgba(0, 32, 91, 0.22), 0 4px 12px -2px rgba(0, 32, 91, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      text-align: left;
+      transition: opacity 180ms cubic-bezier(0.16, 1, 0.3, 1), transform 180ms cubic-bezier(0.16, 1, 0.3, 1), visibility 180ms;
+    }
+    .sidebar-item:hover .sidebar-flyout,
+    .sidebar-item:focus-visible .sidebar-flyout,
+    .sidebar-brand:hover .sidebar-flyout,
+    .sidebar-brand:focus-visible .sidebar-flyout,
+    .sidebar-theme-pill:hover .sidebar-flyout,
+    .sidebar-theme-pill:focus-visible .sidebar-flyout {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(-50%) translateX(0);
+    }
+    .sidebar-flyout-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #00205B;
+      line-height: 1.25;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .sidebar-flyout-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: rgba(0, 32, 91, 0.62);
+      line-height: 1.25;
+    }
+    .sidebar-flyout-pill {
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: #FED141;
+      color: #00205B;
+    }
+    :root.dark .sidebar-flyout {
+      background: #162233;
+      border-color: rgba(197, 206, 219, 0.20);
+      color: #E3E9F2;
+      box-shadow: 0 18px 40px -8px rgba(4, 9, 18, 0.85);
+    }
+    :root.dark .sidebar-flyout-title { color: #F8FAFC; }
+    :root.dark .sidebar-flyout-sub { color: #919EB0; }
+    :root.dark .sidebar-flyout-pill { background: #37E0D0; color: #0E1726; }
+
+    /* Vertical Light/Dark Pill Switcher (persis bawah SS 1 paling kanan) */
+    .sidebar-theme-pill {
+      position: relative;
+      width: 42px;
+      padding: 4px;
+      border-radius: 15px;
+      border: 1px solid rgba(0, 32, 91, 0.12);
+      background: rgba(0, 51, 160, 0.06);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 180ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .sidebar-theme-pill:hover { border-color: rgba(0, 51, 160, 0.28); }
+    .sidebar-theme-pill:active { transform: scale(0.96); }
+    .sidebar-theme-pill:focus-visible { outline: 2px solid #00B5E2; outline-offset: 2px; }
+    .theme-pill-half {
+      width: 32px;
+      height: 30px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(0, 32, 91, 0.45);
+      transition: all 180ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    html:not(.dark) #themePillSun {
+      background: #FFFFFF;
+      color: #0033A0;
+      box-shadow: 0 2px 8px rgba(0, 32, 91, 0.14);
+    }
+    :root.dark .sidebar-theme-pill {
+      background: rgba(14, 23, 38, 0.85);
+      border-color: rgba(197, 206, 219, 0.18);
+    }
+    :root.dark .theme-pill-half { color: rgba(197, 206, 219, 0.55); }
+    :root.dark #themePillMoon {
+      background: #37E0D0;
+      color: #0E1726;
+      box-shadow: 0 2px 10px rgba(55, 224, 208, 0.38);
     }
 
     .header-controls {
@@ -2707,9 +3053,9 @@
     }
 
     .badge-growth.positive {
-      background: #ecfdf5;
-      color: #059669;
-      border: 1px solid #a7f3d0;
+      background: #80E0A7;
+      color: #00205B;
+      border: 1px solid rgba(0, 32, 91, 0.14);
     }
     :root.dark .badge-growth.positive {
       background: rgba(16, 185, 129, 0.15);
@@ -2718,9 +3064,9 @@
     }
 
     .badge-growth.negative {
-      background: #fef2f2;
-      color: #dc2626;
-      border: 1px solid #fecaca;
+      background: #F8485E;
+      color: #FFFFFF;
+      border: 1px solid #F8485E;
     }
     :root.dark .badge-growth.negative {
       background: rgba(239, 68, 68, 0.15);
@@ -3909,21 +4255,21 @@
       font-weight: 600;
     }
     .matrix-table tbody td.td-2025 {
-      background: rgba(37, 99, 235, 0.06);
+      background: rgba(0, 181, 226, 0.06);
       color: var(--text);
     }
     .matrix-table tbody td.td-growth-pos {
-      background: rgba(22, 163, 74, 0.11);
-      color: #15803d;
+      background: rgba(128, 224, 167, 0.34);
+      color: #00205B;
       font-weight: 700;
     }
     .matrix-table tbody td.td-growth-neg {
-      background: rgba(239, 68, 68, 0.10);
-      color: #dc2626;
+      background: rgba(248, 72, 94, 0.14);
+      color: #F8485E;
       font-weight: 700;
     }
     .matrix-table tbody td.td-growth-neutral {
-      background: rgba(148, 163, 184, 0.06);
+      background: rgba(0, 32, 91, 0.04);
       color: var(--text-muted);
       font-weight: 600;
     }
@@ -3944,15 +4290,15 @@
 
     /* Weekend Row Distinct Styling */
     .matrix-table tbody tr.matrix-row-weekend td.td-period {
-      background: rgba(245, 158, 11, 0.13);
-      border-left: 4px solid #f59e0b;
+      background: rgba(254, 209, 65, 0.22);
+      border-left: 4px solid #FED141;
       font-weight: 700;
     }
     .matrix-table tbody tr.matrix-row-weekend td.td-2026 {
-      background: rgba(245, 158, 11, 0.08);
+      background: rgba(254, 209, 65, 0.11);
     }
     .matrix-table tbody tr.matrix-row-weekend td.td-2025 {
-      background: rgba(245, 158, 11, 0.06);
+      background: rgba(254, 209, 65, 0.08);
     }
     :root.dark .matrix-table tbody tr.matrix-row-weekend td.td-period {
       background: rgba(245, 158, 11, 0.18);
@@ -4012,8 +4358,8 @@
       color: var(--text-muted);
     }
     .matrix-day-badge.weekend {
-      background: rgba(245, 158, 11, 0.2);
-      color: #b45309;
+      background: #FED141;
+      color: #00205B;
     }
     :root.dark .matrix-day-badge.weekend {
       background: rgba(251, 191, 36, 0.22);
@@ -4028,9 +4374,9 @@
       padding: 1px 6px;
       border-radius: 999px;
       margin-left: 5px;
-      background: rgba(224, 0, 77, 0.14);
-      color: #be123c;
-      border: 1px solid rgba(224, 0, 77, 0.3);
+      background: #F8485E;
+      color: #FFFFFF;
+      border: 1px solid #F8485E;
       cursor: help;
     }
     :root.dark .matrix-holiday-badge {
@@ -4039,9 +4385,9 @@
       border-color: rgba(244, 63, 94, 0.4);
     }
     .matrix-holiday-badge.yoy-2025 {
-      background: rgba(124, 58, 237, 0.12);
-      color: #6d28d9;
-      border-color: rgba(124, 58, 237, 0.3);
+      background: #F4A6D7;
+      color: #00205B;
+      border-color: rgba(0, 32, 91, 0.16);
     }
     :root.dark .matrix-holiday-badge.yoy-2025 {
       background: rgba(167, 139, 250, 0.2);
@@ -4835,8 +5181,48 @@
     }
 
     @media (max-width: 768px) {
-      .app-container { 
-        padding: 10px 12px 60px; 
+      .pos-sidebar {
+        left: 10px;
+        right: 10px;
+        top: auto;
+        bottom: 10px;
+        width: auto;
+        height: 58px;
+        flex-direction: row;
+        justify-content: space-between;
+        padding: 6px 10px;
+        border-radius: 18px;
+        gap: 6px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scrollbar-width: none;
+        z-index: 250;
+      }
+      .pos-sidebar::-webkit-scrollbar { display: none; }
+      .sidebar-divider { width: 1px; height: 24px; margin: 0 2px; }
+      .sidebar-nav-group,
+      .sidebar-bottom-group {
+        flex-direction: row;
+        width: auto;
+        margin-top: 0;
+        padding-top: 0;
+        gap: 6px;
+      }
+      .sidebar-theme-pill {
+        width: 68px;
+        height: 38px;
+        flex-direction: row;
+        padding: 3px;
+        border-radius: 12px;
+      }
+      .theme-pill-half { width: 28px; height: 30px; border-radius: 9px; }
+      .sidebar-flyout { display: none !important; }
+      .sidebar-item::after, .sidebar-brand::after, .sidebar-theme-pill::after { display: none; }
+
+      .app-container {
+        margin-left: 0;
+        margin-right: 0;
+        padding: 10px 12px 84px;
         width: 100%;
         max-width: 100%;
       }
@@ -5025,10 +5411,12 @@
         width: 40px;
         height: 40px;
         font-size: 16px;
+        bottom: 78px;
+        right: 12px;
         z-index: 1000;
       }
       .btn-ai-float {
-        bottom: 16px;
+        bottom: 78px;
         right: 62px;
         height: 40px;
         padding: 0 11px;
@@ -5055,8 +5443,8 @@
 
     @media print {
       body { background: white !important; color: black !important; font-size: 11pt; }
-      .header-controls, .filter-card, .tab-group, .table-search, .btn { display: none !important; }
-      .app-container { max-width: 100%; padding: 0; }
+      .pos-sidebar, .header-controls, .filter-card, .tab-group, .table-search, .btn { display: none !important; }
+      .app-container { max-width: 100%; width: 100%; margin: 0; padding: 0; }
       .chart-panel, .kpi-card, .insight-card, .table-section { box-shadow: none !important; border: 1px solid #ccc !important; }
     }
 
@@ -5607,6 +5995,7 @@
     body[data-role="operasional"] #aiDrawer,
     body[data-role="operasional"] #btnUploadNav,
     body[data-role="operasional"] #btnSyncGoogleSheets,
+    body[data-role="operasional"] #btnOpenGoogleSheets,
     body[data-role="operasional"] #btnGsheetSettings,
     body[data-role="operasional"] #periodComparisonSection {
       display: none !important;
@@ -5796,16 +6185,143 @@
   </style>
 </head>
 <body>
-<div class="app-container">
+<!-- Slim Always-Collapsed Floating Left Sidebar (SS1 Rightmost + Hover Flyout + Icon Fill Rounded) -->
+<aside id="posSidebar" class="pos-sidebar" aria-label="Navigasi Utama Ancol POS">
+  <!-- 1. Logo Ancol -->
+  <a href="#top" class="sidebar-brand" onclick="if (typeof scrollToTop === 'function') { event.preventDefault(); scrollToTop(); }" aria-label="Ancol Store Official Analytics">
+    <img src="/static/logo_A_saja.png" alt="Ancol Logo" loading="eager">
+    <span class="sidebar-flyout">
+      <span class="sidebar-flyout-title">Ancol Store BI <span class="sidebar-flyout-pill">POS</span></span>
+      <span class="sidebar-flyout-sub">Enterprise Analytics 2026 vs 2025</span>
+    </span>
+  </a>
 
-  <!-- Header -->
+  <div class="sidebar-divider" aria-hidden="true"></div>
+
+  <nav class="sidebar-nav-group" aria-label="Menu Utama">
+    <!-- 2. Mode (Role Switcher) -->
+    <button type="button" class="sidebar-item" id="btnRoleSwitch" onclick="openRoleModal()" aria-label="Ganti Profil Tampilan">
+      <span id="roleIcon" class="sidebar-role-slot">
+        <span class="flat-badge flat-badge-xs flat-badge-emerald">
+          <svg viewBox="0 0 24 24"><path d="M4 4h16a1 1 0 0 1 1 1v3.5a2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0V5a1 1 0 0 1 1-1zm-1 6.84A4.47 4.47 0 0 0 5.5 12c1.3 0 2.45-.55 3.25-1.42.8.87 1.95 1.42 3.25 1.42s2.45-.55 3.25-1.42A4.47 4.47 0 0 0 20.5 12c.4 0 .78-.06 1.15-.16V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-8.16zM9 15h6v4H9v-4z"/></svg>
+        </span>
+      </span>
+      <span class="sidebar-flyout">
+        <span class="sidebar-flyout-title" id="roleText">Mode: Operasional</span>
+        <span class="sidebar-flyout-sub">Klik untuk ubah profil tampilan</span>
+      </span>
+    </button>
+
+    <!-- 3. Upload & Input Pengunjung -->
+    <a href="/upload" id="btnUploadNav" class="sidebar-item sidebar-item-green" aria-label="Upload &amp; Input Pengunjung">
+      <svg class="sidebar-svg" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 2.5a1 1 0 0 1 .72.31l4.5 4.65a1 1 0 0 1-1.44 1.38L13 5.95V15a1 1 0 1 1-2 0V5.95L8.22 8.84a1 1 0 0 1-1.44-1.38l4.5-4.65A1 1 0 0 1 12 2.5zM4 15.5a1 1 0 0 1 1 1V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-2.5a1 1 0 1 1 2 0V19a3.5 3.5 0 0 1-3.5 3.5h-11A3.5 3.5 0 0 1 3 19v-2.5a1 1 0 0 1 1-1z"/>
+      </svg>
+      <span class="sidebar-flyout">
+        <span class="sidebar-flyout-title">Upload &amp; Input Pengunjung</span>
+        <span class="sidebar-flyout-sub">Impor Excel sales &amp; update data</span>
+      </span>
+    </a>
+
+    <!-- 4. Smart Inventory -->
+    <a href="/inventory" class="sidebar-item sidebar-item-inventory" aria-label="Smart Inventory">
+      <svg class="sidebar-svg" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 2.25a2.5 2.5 0 0 1 1.21.31l7 3.89A2.5 2.5 0 0 1 21.5 8.63v6.74a2.5 2.5 0 0 1-1.29 2.18l-7 3.89a2.5 2.5 0 0 1-2.42 0l-7-3.89A2.5 2.5 0 0 1 2.5 15.37V8.63a2.5 2.5 0 0 1 1.29-2.18l7-3.89A2.5 2.5 0 0 1 12 2.25zm0 2.08L5.32 8.04 12 11.75l6.68-3.71L12 4.33zM4.5 9.88v5.49a.5.5 0 0 0 .26.44L11 19.28v-5.73L4.5 9.88zM13 13.55v5.73l6.24-3.47a.5.5 0 0 0 .26-.44V9.88L13 13.55z"/>
+      </svg>
+      <span class="sidebar-flyout">
+        <span class="sidebar-flyout-title">Smart Inventory</span>
+        <span class="sidebar-flyout-sub">Balancing stok, ROP &amp; rekomendasi SKU</span>
+      </span>
+    </a>
+
+    <!-- 5. Download (Unduh Raw Pivot + Strict 6-Digit PIN Gate) -->
+    <button type="button" class="sidebar-item sidebar-item-primary" id="btnDownloadExcel" onclick="downloadRawPivotExcel()" aria-label="Unduh Raw Pivot Excel">
+      <svg class="sidebar-svg" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 2.5a1 1 0 0 1 1 1v9.55l2.78-2.89a1 1 0 1 1 1.44 1.38l-4.5 4.65a1 1 0 0 1-1.44 0l-4.5-4.65a1 1 0 1 1 1.44-1.38L11 13.05V3.5a1 1 0 0 1 1-1zM4 15.5a1 1 0 0 1 1 1V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-2.5a1 1 0 1 1 2 0V19a3.5 3.5 0 0 1-3.5 3.5h-11A3.5 3.5 0 0 1 3 19v-2.5a1 1 0 0 1 1-1z"/>
+      </svg>
+      <span class="sidebar-flyout">
+        <span class="sidebar-flyout-title"><span id="btnDownloadExcelText">Unduh Raw Pivot</span> <span class="sidebar-flyout-pill">PIN</span></span>
+        <span class="sidebar-flyout-sub">Detail 14-kolom .xlsx sesuai filter aktif</span>
+      </span>
+    </button>
+
+    <!-- 6. Sync Sheet -->
+    <button type="button" class="sidebar-item sidebar-item-green" id="btnSyncGoogleSheets" onclick="handleSyncGoogleSheets()" aria-label="Sync ke Google Sheets">
+      <span id="syncGSheetIcon" style="display:inline-flex; align-items:center; justify-content:center;">
+        <svg class="sidebar-svg" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3a9 9 0 0 1 7.64 4.24l1.11-1.11a.75.75 0 0 1 1.28.53V11a.75.75 0 0 1-.75.75h-4.34a.75.75 0 0 1-.53-1.28l1.4-1.4A6.5 6.5 0 0 0 5.56 11a1 1 0 1 1-1.97-.34A8.5 8.5 0 0 1 12 3zm6.44 10a1 1 0 0 1 1.97.34A8.5 8.5 0 0 1 4.36 16.76l-1.11 1.11A.75.75 0 0 1 1.97 17.34V13a.75.75 0 0 1 .75-.75h4.34a.75.75 0 0 1 .53 1.28l-1.4 1.4A6.5 6.5 0 0 0 18.44 13z"/>
+        </svg>
+      </span>
+      <span class="sidebar-flyout">
+        <span class="sidebar-flyout-title" id="syncGSheetText">Sync ke Google Sheets</span>
+        <span class="sidebar-flyout-sub">Kirim rekap aktif ke spreadsheet</span>
+      </span>
+    </button>
+
+    <!-- 7. Buka Sheet -->
+    <a id="btnOpenGoogleSheets" href="#" target="_blank" class="sidebar-item sidebar-item-green" style="display:none;" aria-label="Buka Google Sheet di Tab Baru">
+      <svg class="sidebar-svg" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M6 2.75A3.25 3.25 0 0 0 2.75 6v12A3.25 3.25 0 0 0 6 21.25h12A3.25 3.25 0 0 0 21.25 18v-4.5a1 1 0 1 0-2 0V18c0 .69-.56 1.25-1.25 1.25H6c-.69 0-1.25-.56-1.25-1.25V6c0-.69.56-1.25 1.25-1.25h4.5a1 1 0 1 0 0-2H6zm8.25 0a1 1 0 1 0 0 2h3.59l-6.55 6.54a1 1 0 1 0 1.42 1.42l6.54-6.55v3.59a1 1 0 1 0 2 0v-6a1 1 0 0 0-1-1h-6z"/>
+      </svg>
+      <span class="sidebar-flyout">
+        <span class="sidebar-flyout-title">Buka Sheet &#8599;</span>
+        <span class="sidebar-flyout-sub">Buka Google Spreadsheet di tab baru</span>
+      </span>
+    </a>
+
+    <!-- 8. Pengaturan Sheet -->
+    <button type="button" class="sidebar-item sidebar-item-neutral" id="btnGsheetSettings" onclick="openGsheetModal()" aria-label="Pengaturan Google Sheets">
+      <svg class="sidebar-svg" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M10.33 2.38a1.75 1.75 0 0 1 3.34 0l.34 1.15c.26.08.51.18.75.31l1.06-.58a1.75 1.75 0 0 1 2.36 2.36l-.58 1.06c.13.24.23.49.31.75l1.15.34a1.75 1.75 0 0 1 0 3.34l-1.15.34c-.08.26-.18.51-.31.75l.58 1.06a1.75 1.75 0 0 1-2.36 2.36l-1.06-.58c-.24.13-.49.23-.75.31l-.34 1.15a1.75 1.75 0 0 1-3.34 0l-.34-1.15a5.5 5.5 0 0 1-.75-.31l-1.06.58a1.75 1.75 0 0 1-2.36-2.36l.58-1.06a5.5 5.5 0 0 1-.31-.75l-1.15-.34a1.75 1.75 0 0 1 0-3.34l1.15-.34c.08-.26.18-.51.31-.75l-.58-1.06a1.75 1.75 0 0 1 2.36-2.36l1.06.58c.24-.13.49-.23.75-.31l.34-1.15zM12 8.75a3.25 3.25 0 1 0 0 6.5 3.25 3.25 0 0 0 0-6.5z"/>
+      </svg>
+      <span class="sidebar-flyout">
+        <span class="sidebar-flyout-title">Pengaturan Sheet</span>
+        <span class="sidebar-flyout-sub">Konfigurasi Webhook &amp; ID Sheet</span>
+      </span>
+    </button>
+  </nav>
+
+  <!-- Bawah Sidebar: Status Data + Vertical Light/Dark Switcher -->
+  <div class="sidebar-bottom-group">
+    <div class="sidebar-divider" aria-hidden="true"></div>
+
+    <div class="sidebar-item sidebar-item-neutral" tabindex="0" role="status" aria-label="Status Data POS">
+      <span class="sidebar-status-dot" aria-hidden="true"></span>
+      <svg class="sidebar-svg" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 3C7.03 3 3 4.57 3 6.5S7.03 10 12 10s9-1.57 9-3.5S16.97 3 12 3zM3 9.7v3.6c0 1.93 4.03 3.5 9 3.5s9-1.57 9-3.5V9.7c-1.88 1.25-5.22 1.9-9 1.9s-7.12-.65-9-1.9zm0 6.4v2.4C3 20.43 7.03 22 12 22s9-1.57 9-3.5v-2.4c-1.88 1.25-5.22 1.9-9 1.9s-7.12-.65-9-1.9z"/>
+      </svg>
+      <span class="sidebar-flyout">
+        <span class="sidebar-flyout-title" id="rowsCountBadge">{{ data.rows_read }} Baris Data Diolah</span>
+        <span class="sidebar-flyout-sub">Update s.d. {% if data.latest_date_label %}{{ data.latest_date_label }}{% else %}3 September 2026{% endif %}</span>
+      </span>
+    </div>
+
+    <button type="button" class="sidebar-theme-pill" id="themeToggle" aria-label="Ganti Tema Terang atau Gelap">
+      <span id="themePillSun" class="theme-pill-half" aria-hidden="true">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0-14.5a1 1 0 0 1 1 1V5a1 1 0 1 1-2 0V3.5a1 1 0 0 1 1-1zm0 16.5a1 1 0 0 1 1 1v1.5a1 1 0 1 1-2 0V20a1 1 0 0 1 1-1zm9.5-7a1 1 0 0 1-1 1H19a1 1 0 1 1 0-2h1.5a1 1 0 0 1 1 1zM6 12a1 1 0 0 1-1 1H3.5a1 1 0 1 1 0-2H5a1 1 0 0 1 1 1zm12.72-6.72a1 1 0 0 1 0 1.41l-1.06 1.06a1 1 0 1 1-1.41-1.41l1.06-1.06a1 1 0 0 1 1.41 0zM7.75 16.25a1 1 0 0 1 0 1.41l-1.06 1.06a1 1 0 1 1-1.41-1.41l1.06-1.06a1 1 0 0 1 1.41 0zm10.97 2.47a1 1 0 0 1-1.41 0l-1.06-1.06a1 1 0 1 1 1.41-1.41l1.06 1.06a1 1 0 0 1 0 1.41zM7.75 7.75a1 1 0 0 1-1.41 0L5.28 6.69a1 1 0 1 1 1.41-1.41l1.06 1.06a1 1 0 0 1 0 1.41z"/>
+        </svg>
+      </span>
+      <span id="themePillMoon" class="theme-pill-half" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12.06 2.5a.75.75 0 0 1 .56.96A7 7 0 0 0 20.54 11.4a.75.75 0 0 1 .95.95A9.5 9.5 0 1 1 11.1 2.02a.75.75 0 0 1 .96.48z"/>
+        </svg>
+      </span>
+      <span id="themeIcon" style="display:none;" aria-hidden="true"></span>
+      <span class="sidebar-flyout">
+        <span class="sidebar-flyout-title" id="themeText">Gelap</span>
+        <span class="sidebar-flyout-sub">Klik untuk ganti tema Terang / Gelap</span>
+      </span>
+    </button>
+  </div>
+</aside>
+
+<div class="app-container" id="top">
+
+  <!-- Header (Clean: logo kiri judul & bar tombol header sudah dipindah ke Sidebar) -->
   <header>
-    <!-- Baris Atas: Judul & Subtitle di Kiri, Logo Ancol Store di Pojok Kanan (Vertical Center) -->
     <div class="header-top-row">
       <div class="brand-section">
-        <div class="brand-logo" title="Ancol Store Official Analytics">
-          <img src="/static/logo_A_saja.png" alt="Ancol Logo" class="brand-logo-img" loading="eager">
-        </div>
         <div class="brand-info">
           <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 3px;">
             <span class="ancol-badge-pill">ANCOL RETAIL &amp; MERCHANDISE</span>
@@ -5816,11 +6332,11 @@
           
           <!-- Live Clock & Data Cut-Off Indicator -->
           <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 8px; font-size: 11.5px; font-weight: 500;">
-            <div style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 8px; background: rgba(0, 51, 160, 0.08); color: var(--brand); border: 1px solid rgba(0, 51, 160, 0.2);">
+            <div style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 8px; background: var(--brand-subtle); color: var(--brand); border: 1px solid var(--brand-border);">
               <svg class="svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
               <span id="liveClockWidget" style="font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-weight: 600;">Memuat waktu...</span>
             </div>
-            <div style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 8px; background: rgba(5, 150, 105, 0.08); color: #059669; border: 1px solid rgba(5, 150, 105, 0.2);">
+            <div style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 8px; background: var(--success-subtle); color: var(--success); border: 1px solid var(--success-border);">
               <svg class="svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"></rect><line x1="16" x2="16" y1="2" y2="6"></line><line x1="8" x2="8" y1="2" y2="6"></line><line x1="3" x2="21" y1="10" y2="10"></line></svg>
               <span>Data ini telah Update sampai dengan <strong>{% if data.latest_date_label %}{{ data.latest_date_label }}{% else %}3 September 2026{% endif %}</strong></span>
             </div>
@@ -5832,49 +6348,6 @@
       <div class="ancol-store-badge" title="Ancol Merchandise &amp; Store Official Analytics">
         <img src="/static/ancol_store_logo_opt.png" alt="Ancol Store" class="ancol-store-logo" loading="eager" decoding="async">
       </div>
-    </div>
-
-    <!-- Baris Bawah: Tombol Aksi & Kontrol Dashboard -->
-    <div class="header-controls">
-      <div class="status-badge">
-        <span class="status-dot"></span>
-        <span id="rowsCountBadge">{{ data.rows_read }} Baris Data Diolah</span>
-      </div>
-      <button type="button" class="btn btn-role-badge" id="btnRoleSwitch" onclick="openRoleModal()" title="Ganti Profil Tampilan (Operasional POS vs Management)">
-        <span id="roleIcon"><span class="flat-badge flat-badge-xs flat-badge-emerald"><svg viewBox="0 0 24 24"><path d="M4 4h16a1 1 0 0 1 1 1v3.5a2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0V5a1 1 0 0 1 1-1zm-1 6.84A4.47 4.47 0 0 0 5.5 12c1.3 0 2.45-.55 3.25-1.42.8.87 1.95 1.42 3.25 1.42s2.45-.55 3.25-1.42A4.47 4.47 0 0 0 20.5 12c.4 0 .78-.06 1.15-.16V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-8.16zM9 15h6v4H9v-4z"/></svg></span></span>
-        <span id="roleText">Mode: Operasional</span>
-        <span style="opacity:0.4; font-size:9.5px; margin-left:2px;">▼</span>
-      </button>
-      <button type="button" class="btn" id="themeToggle">
-        <span id="themeIcon">
-          <svg class="svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
-        </span> 
-        <span id="themeText">Tema</span>
-      </button>
-      <a href="/upload" id="btnUploadNav" class="btn" style="background:#059669; color:#ffffff; font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:6px; border:none;">
-        <svg class="svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-        <span>Upload &amp; Input Pengunjung</span>
-      </a>
-      <a href="/inventory" class="btn" style="background:var(--brand, #0033A0); color:#ffffff; font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:6px; border:none; box-shadow:0 2px 8px rgba(0,51,160,0.25);" title="Buka Smart Inventory &amp; Balancing Engine">
-        <svg class="svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
-        <span>Smart Inventory</span>
-      </a>
-      <button type="button" class="btn" id="btnDownloadExcel" onclick="downloadRawPivotExcel()" style="background:var(--brand, #0033A0); color:#ffffff; font-weight:700; display:inline-flex; align-items:center; gap:6px; border:none; box-shadow:0 2px 8px rgba(0,51,160,0.25); cursor:pointer; transition:all 0.2s ease;" title="Unduh Detail Raw Multi-Row (.xlsx) Siap Pivot Sesuai Filter Aktif">
-        <svg class="svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-        <span id="btnDownloadExcelText">Unduh Raw Pivot</span>
-      </button>
-      <button type="button" class="btn" id="btnSyncGoogleSheets" onclick="handleSyncGoogleSheets()" style="background:#0F9D58; color:#ffffff; font-weight:700; display:inline-flex; align-items:center; gap:8px; border:none; box-shadow:0 2px 8px rgba(15,157,88,0.25); cursor:pointer; transition:all 0.2s ease;">
-        <span id="syncGSheetIcon">
-          <svg class="svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path></svg>
-        </span> 
-        <span id="syncGSheetText">Sync ke Google Sheets</span>
-      </button>
-      <a id="btnOpenGoogleSheets" href="#" target="_blank" class="btn" style="display:none; background:#10b981; color:#ffffff; font-weight:700; text-decoration:none; align-items:center; gap:6px; border:none;" title="Buka Spreadsheet di Tab Baru">
-        <span>Buka Sheet ↗</span>
-      </a>
-      <button type="button" class="btn" id="btnGsheetSettings" onclick="openGsheetModal()" style="background:rgba(255,255,255,0.15); color:inherit; border:1px solid rgba(255,255,255,0.2); padding:8px 10px;" title="Pengaturan Google Sheets">
-        <svg class="svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-      </button>
     </div>
   </header>
 
@@ -8737,7 +9210,7 @@
     themeIcon.innerHTML = isDark 
       ? '<svg class="svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>'
       : '<svg class="svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>';
-    themeText.textContent = isDark ? 'Terang' : 'Gelap';
+    themeText.textContent = isDark ? 'Mode: Gelap' : 'Mode: Terang';
     setTimeout(redrawAllCharts, 50);
   }
 
@@ -14219,9 +14692,14 @@
       return;
     }
 
+    const _gsSvgSync = '<svg class="sidebar-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 1 7.64 4.24l1.11-1.11a.75.75 0 0 1 1.28.53V11a.75.75 0 0 1-.75.75h-4.34a.75.75 0 0 1-.53-1.28l1.4-1.4A6.5 6.5 0 0 0 5.56 11a1 1 0 1 1-1.97-.34A8.5 8.5 0 0 1 12 3zm6.44 10a1 1 0 0 1 1.97.34A8.5 8.5 0 0 1 4.36 16.76l-1.11 1.11A.75.75 0 0 1 1.97 17.34V13a.75.75 0 0 1 .75-.75h4.34a.75.75 0 0 1 .53 1.28l-1.4 1.4A6.5 6.5 0 0 0 18.44 13z"/></svg>';
+    const _gsSvgWait = '<svg class="sidebar-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.25a9.75 9.75 0 1 0 0 19.5 9.75 9.75 0 0 0 0-19.5zm0 4.5a1 1 0 0 1 1 1v4.06l2.62 1.75a1 1 0 1 1-1.1 1.66l-3.07-2.05A1 1 0 0 1 11 12.34V7.75a1 1 0 0 1 1-1z"/></svg>';
+    const _gsSvgDone = '<svg class="sidebar-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.25a9.75 9.75 0 1 0 0 19.5 9.75 9.75 0 0 0 0-19.5zm4.53 7.28-5.25 5.25a.75.75 0 0 1-1.06 0l-2.5-2.5a.75.75 0 1 1 1.06-1.06l1.97 1.97 4.72-4.72a.75.75 0 1 1 1.06 1.06z"/></svg>';
+    const _gsSvgWarn = '<svg class="sidebar-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.91 3.74a1.25 1.25 0 0 1 2.18 0l8.25 14.75a1.25 1.25 0 0 1-1.09 1.86H3.75a1.25 1.25 0 0 1-1.09-1.86l8.25-14.75zM12 9a1 1 0 0 0-1 1v3.5a1 1 0 1 0 2 0V10a1 1 0 0 0-1-1zm0 7.75a1.15 1.15 0 1 0 0 2.3 1.15 1.15 0 0 0 0-2.3z"/></svg>';
+
     // Set status loading
     if (btn) btn.disabled = true;
-    if (icon) icon.textContent = '⏳';
+    if (icon) icon.innerHTML = _gsSvgWait;
     if (txt) txt.textContent = 'Menyinkronkan...';
 
     try {
@@ -14246,7 +14724,7 @@
       const result = await res.json();
 
       if (result.success) {
-        if (icon) icon.textContent = '✅';
+        if (icon) icon.innerHTML = _gsSvgDone;
         if (txt) txt.textContent = 'Tersinkron!';
         const openBtn = document.getElementById('btnOpenGoogleSheets');
         if (openBtn && result.sheet_url) {
@@ -14254,7 +14732,7 @@
           openBtn.style.display = 'inline-flex';
         }
         setTimeout(() => {
-          if (icon) icon.textContent = '📊';
+          if (icon) icon.innerHTML = _gsSvgSync;
           if (txt) txt.textContent = 'Sync ke Google Sheets';
           if (btn) btn.disabled = false;
         }, 3000);
@@ -14263,7 +14741,7 @@
           window.open(result.sheet_url, '_blank');
         }
       } else {
-        if (icon) icon.textContent = '⚠️';
+        if (icon) icon.innerHTML = _gsSvgWarn;
         if (txt) txt.textContent = 'Sync Gagal';
         if (btn) btn.disabled = false;
         alert('Gagal Sinkronisasi:\n' + result.message);
@@ -14272,7 +14750,7 @@
         }
       }
     } catch (err) {
-      if (icon) icon.textContent = '⚠️';
+      if (icon) icon.innerHTML = _gsSvgWarn;
       if (txt) txt.textContent = 'Sync Gagal';
       if (btn) btn.disabled = false;
       alert('Kendala jaringan saat sinkronisasi: ' + err.message);
