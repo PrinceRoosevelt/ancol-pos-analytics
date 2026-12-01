@@ -392,6 +392,7 @@
       text-decoration: none;
       padding: 0;
       flex-shrink: 0;
+      font-family: inherit;
       transition:
         background-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
         border-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
@@ -514,6 +515,8 @@
       flex-direction: column;
       gap: 3px;
       text-align: left;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
       transition: opacity 180ms cubic-bezier(0.16, 1, 0.3, 1), transform 180ms cubic-bezier(0.16, 1, 0.3, 1), visibility 180ms;
     }
     .sidebar-item:hover .sidebar-flyout,
@@ -528,7 +531,9 @@
     }
     .sidebar-flyout-title {
       font-size: 12.5px;
-      font-weight: 800;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      font-variant-numeric: tabular-nums;
       color: #00205B;
       line-height: 1.25;
       display: flex;
@@ -537,8 +542,8 @@
     }
     .sidebar-flyout-sub {
       font-size: 11px;
-      font-weight: 600;
-      color: rgba(0, 32, 91, 0.62);
+      font-weight: 500;
+      color: rgba(0, 32, 91, 0.64);
       line-height: 1.25;
     }
     .sidebar-flyout-pill {
