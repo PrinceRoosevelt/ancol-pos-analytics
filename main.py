@@ -1731,23 +1731,7 @@ def build_raw_pivot_excel(
     filtered_rows: list[dict[str, Any]],
     compact_lk: dict[str, list[Any]],
 ) -> BytesIO:
-    """Bangun file Excel 1-sheet Raw Multi-Row (14 kolom) siap PivotTable via xlsxwriter constant_memory."""
-    import xlsxwriter
-
-    buffer = BytesIO()
-    wb = xlsxwriter.Workbook(
-        buffer,
-        {
-            "constant_memory": True,
-            "in_memory": True,
-            "strings_to_urls": False,
-            "default_date_format": "yyyy-mm-dd",
-        },
-    )
-    ws = wb.add_worksheet("Raw Data Pivot")
-    ws.hide_gridlines(0)
-    ws.freeze_panes(1, 0)
-
+    """Bangun file Excel 1-sheet Raw Multi-Row (14 kolom) siap PivotTable via xlsxwriter (fallback openpyxl)."""
     col_specs = [
         ("No Invoice", 22),
         ("Kode Barang", 15),
@@ -1764,58 +1748,38 @@ def build_raw_pivot_excel(
         ("Titik Konter", 24),
         ("Total RP Net", 18),
     ]
-    for col_idx, (_, col_w) in enumerate(col_specs):
-        ws.set_column(col_idx, col_idx, col_w)
-
-    header_fmt = wb.add_format(
-        {
-            "bold": True,
-            "font_name": "Segoe UI",
-            "font_size": 10,
-            "font_color": "#FFFFFF",
-            "bg_color": "#00205B",
-            "align": "center",
-            "valign": "vcenter",
-            "text_wrap": True,
-        }
-    )
-    ws.set_row(0, 24)
-    ws.write_row(0, 0, [title for title, _ in col_specs], header_fmt)
 
     date_cache: dict[str, Any] = {}
     lk_get = compact_lk.get
     strptime = datetime.strptime
-    write_row = ws.write_row
 
-    for row_idx, row in enumerate(filtered_rows, 1):
-        prod = row.get("product") or ""
-        meta = lk_get(prod)
-        if meta:
-            kode_barang = str(meta[0]) if meta[0] else ""
-            supplier_name = str(meta[1]) if meta[1] else "LAIN-LAIN"
-            kategori_name = str(meta[2]) if meta[2] else "LAIN-LAIN"
-            hpp_val = float(meta[4] or 0.0)
-            hj_val = float(meta[5] or 0.0)
-        else:
-            kode_barang = ""
-            supplier_name = "LAIN-LAIN"
-            kategori_name = "LAIN-LAIN"
-            hpp_val = 0.0
-            hj_val = 0.0
+    def _iter_pivot_rows():
+        for row in filtered_rows:
+            prod = row.get("product") or ""
+            meta = lk_get(prod)
+            if meta:
+                kode_barang = str(meta[0]) if meta[0] else ""
+                supplier_name = str(meta[1]) if meta[1] else "LAIN-LAIN"
+                kategori_name = str(meta[2]) if meta[2] else "LAIN-LAIN"
+                hpp_val = float(meta[4] or 0.0)
+                hj_val = float(meta[5] or 0.0)
+            else:
+                kode_barang = ""
+                supplier_name = "LAIN-LAIN"
+                kategori_name = "LAIN-LAIN"
+                hpp_val = 0.0
+                hj_val = 0.0
 
-        d_str = row.get("date") or ""
-        d_val = date_cache.get(d_str)
-        if d_val is None and d_str:
-            try:
-                d_val = strptime(d_str, "%Y-%m-%d").date()
-            except ValueError:
-                d_val = d_str
-            date_cache[d_str] = d_val
+            d_str = row.get("date") or ""
+            d_val = date_cache.get(d_str)
+            if d_val is None and d_str:
+                try:
+                    d_val = strptime(d_str, "%Y-%m-%d").date()
+                except ValueError:
+                    d_val = d_str
+                date_cache[d_str] = d_val
 
-        write_row(
-            row_idx,
-            0,
-            [
+            yield [
                 row.get("invoice") or "",
                 kode_barang,
                 prod,
@@ -1830,12 +1794,73 @@ def build_raw_pivot_excel(
                 int(row.get("year") or 0),
                 row.get("outlet") or "",
                 float(row.get("net_sales") or 0.0),
-            ],
-        )
+            ]
 
-    wb.close()
-    buffer.seek(0)
-    return buffer
+    buffer = BytesIO()
+    try:
+        import xlsxwriter
+
+        wb = xlsxwriter.Workbook(
+            buffer,
+            {
+                "constant_memory": True,
+                "in_memory": True,
+                "strings_to_urls": False,
+                "default_date_format": "yyyy-mm-dd",
+            },
+        )
+        ws = wb.add_worksheet("Raw Data Pivot")
+        ws.hide_gridlines(0)
+        ws.freeze_panes(1, 0)
+        for col_idx, (_, col_w) in enumerate(col_specs):
+            ws.set_column(col_idx, col_idx, col_w)
+
+        header_fmt = wb.add_format(
+            {
+                "bold": True,
+                "font_name": "Segoe UI",
+                "font_size": 10,
+                "font_color": "#FFFFFF",
+                "bg_color": "#00205B",
+                "align": "center",
+                "valign": "vcenter",
+                "text_wrap": True,
+            }
+        )
+        ws.set_row(0, 24)
+        ws.write_row(0, 0, [title for title, _ in col_specs], header_fmt)
+        write_row = ws.write_row
+        for row_idx, row_vals in enumerate(_iter_pivot_rows(), 1):
+            write_row(row_idx, 0, row_vals)
+        wb.close()
+        buffer.seek(0)
+        return buffer
+    except ImportError:
+        from openpyxl.cell import WriteOnlyCell
+
+        wb = Workbook(write_only=True)
+        ws = wb.create_sheet(title="Raw Data Pivot")
+        ws.views.sheetView[0].showGridLines = True
+        ws.freeze_panes = "A2"
+        for idx, (_, col_w) in enumerate(col_specs, 1):
+            ws.column_dimensions[get_column_letter(idx)].width = col_w
+
+        header_fill = PatternFill(start_color="00205B", end_color="00205B", fill_type="solid")
+        header_font = Font(name="Segoe UI", size=10, bold=True, color="FFFFFF")
+        header_align = Alignment(horizontal="center", vertical="center", wrap_text=True)
+        header_cells = []
+        for title, _ in col_specs:
+            c = WriteOnlyCell(ws, value=title)
+            c.fill = header_fill
+            c.font = header_font
+            c.alignment = header_align
+            header_cells.append(c)
+        ws.append(header_cells)
+        for row_vals in _iter_pivot_rows():
+            ws.append(row_vals)
+        wb.save(buffer)
+        buffer.seek(0)
+        return buffer
 
 
 def write_report(html: str) -> None:
@@ -2113,8 +2138,14 @@ def download_excel():
 
     file_name = f"Raw_Pivot_Ancol_POS_{'_'.join(filter_parts) if filter_parts else 'Semua_Data'}.xlsx"
 
-    excel_buffer = build_raw_pivot_excel(filtered_rows, compact_lk)
-    xlsx_bytes = excel_buffer.getvalue()
+    try:
+        excel_buffer = build_raw_pivot_excel(filtered_rows, compact_lk)
+        xlsx_bytes = excel_buffer.getvalue()
+    except Exception as exc:
+        return jsonify({
+            "ok": False,
+            "error": f"Gagal menyusun file Excel di server: {exc}",
+        }), 500
     with _raw_export_cache_lock:
         _raw_export_cache[cache_key] = (file_name, xlsx_bytes)
         _raw_export_cache.move_to_end(cache_key)

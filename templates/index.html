@@ -14990,14 +14990,22 @@
 
       if (!resp.ok) {
         const errBody = await resp.json().catch(() => ({}));
-        const errMsg = errBody.error || (resp.status === 429
-          ? 'Terlalu banyak percobaan PIN salah. Tunggu 1 menit.'
-          : 'PIN salah. Akses Unduh Raw Pivot ditolak.');
         isRawExportDownloading = false;
         if (cancelBtn) cancelBtn.disabled = false;
         if (submitTxt) submitTxt.textContent = 'Verifikasi & Unduh';
-        resetRawPinInputs(true);
-        showRawPinError(errMsg);
+
+        if (resp.status === 401 || resp.status === 429) {
+          const errMsg = errBody.error || (resp.status === 429
+            ? 'Terlalu banyak percobaan PIN salah. Tunggu 1 menit.'
+            : 'PIN 6 digit tidak valid.');
+          resetRawPinInputs(true);
+          showRawPinError(errMsg);
+        } else {
+          inputs.forEach(el => { el.disabled = false; });
+          syncRawPinBoxState();
+          const srvMsg = errBody.error || ('Gagal mengekspor data (HTTP ' + resp.status + '). Restart server bila baru update.');
+          showRawPinError(srvMsg);
+        }
         return;
       }
 
