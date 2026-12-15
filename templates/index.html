@@ -5672,21 +5672,150 @@
       gap: 8px;
     }
     .product-outlet-row {
-      padding: 8px 12px;
+      width: 100%;
+      text-align: left;
+      font-family: inherit;
+      color: inherit;
+      cursor: pointer;
+      min-height: 44px;
+      padding: 9px 12px;
       background: rgba(0, 51, 160, 0.025);
-      border: 1px solid rgba(0, 51, 160, 0.06);
+      border: 1px solid rgba(0, 51, 160, 0.08);
       border-radius: 10px;
-      transition: background 0.15s ease;
+      transition: background 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+                  border-color 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+                  box-shadow 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+                  opacity 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.14s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .product-outlet-row:hover {
-      background: rgba(0, 51, 160, 0.06);
+      background: rgba(0, 51, 160, 0.065);
+      border-color: rgba(0, 51, 160, 0.2);
+      opacity: 1;
+    }
+    .product-outlet-row:active {
+      transform: scale(0.988);
+    }
+    .product-outlet-row:focus-visible {
+      outline: 2px solid #0033A0;
+      outline-offset: 2px;
+    }
+    .product-outlet-row.is-selected {
+      background: rgba(0, 51, 160, 0.09);
+      border-color: rgba(0, 51, 160, 0.42);
+      box-shadow: 0 4px 12px rgba(0, 51, 160, 0.10);
+      opacity: 1;
+    }
+    .product-outlet-row.is-dimmed {
+      opacity: 0.62;
     }
     :root.dark .product-outlet-row {
       background: rgba(255, 255, 255, 0.03);
-      border-color: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.08);
     }
     :root.dark .product-outlet-row:hover {
-      background: rgba(255, 255, 255, 0.07);
+      background: rgba(255, 255, 255, 0.075);
+      border-color: rgba(55, 224, 208, 0.25);
+      opacity: 1;
+    }
+    :root.dark .product-outlet-row:focus-visible {
+      outline-color: #37E0D0;
+    }
+    :root.dark .product-outlet-row.is-selected {
+      background: rgba(55, 224, 208, 0.12);
+      border-color: rgba(55, 224, 208, 0.48);
+      box-shadow: 0 4px 14px rgba(55, 224, 208, 0.14);
+      opacity: 1;
+    }
+    .pm-filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      background: rgba(0, 51, 160, 0.08);
+      color: #00205B;
+      border: 1px solid rgba(0, 51, 160, 0.16);
+    }
+    :root.dark .pm-filter-chip {
+      background: rgba(55, 224, 208, 0.12);
+      color: #37E0D0;
+      border-color: rgba(55, 224, 208, 0.28);
+    }
+    .pm-outlet-active-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      background: #0033A0;
+      color: #ffffff;
+    }
+    :root.dark .pm-outlet-active-badge {
+      background: #37E0D0;
+      color: #0E1726;
+    }
+    .pm-outlet-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(0, 51, 160, 0.06);
+      border: 1px solid rgba(0, 51, 160, 0.18);
+      font-size: 12.5px;
+    }
+    :root.dark .pm-outlet-banner {
+      background: rgba(55, 224, 208, 0.09);
+      border-color: rgba(55, 224, 208, 0.26);
+    }
+    .pm-outlet-reset-btn {
+      min-height: 38px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(0, 51, 160, 0.24);
+      background: #ffffff;
+      color: #0033A0;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+                  border-color 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.14s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .pm-outlet-reset-btn:hover {
+      background: rgba(0, 51, 160, 0.07);
+      border-color: rgba(0, 51, 160, 0.42);
+    }
+    .pm-outlet-reset-btn:active {
+      transform: scale(0.98);
+    }
+    .pm-outlet-reset-btn:focus-visible {
+      outline: 2px solid #0033A0;
+      outline-offset: 2px;
+    }
+    :root.dark .pm-outlet-reset-btn {
+      background: rgba(14, 23, 38, 0.9);
+      color: #37E0D0;
+      border-color: rgba(55, 224, 208, 0.35);
+    }
+    :root.dark .pm-outlet-reset-btn:hover {
+      background: rgba(55, 224, 208, 0.15);
+    }
+    :root.dark .pm-outlet-reset-btn:focus-visible {
+      outline-color: #37E0D0;
     }
     .product-row-clickable {
       cursor: pointer;
@@ -6853,6 +6982,10 @@
                 <span>•</span>
                 <span style="color:var(--text-muted); font-size:11.5px;">HPP Kasir: <strong id="pmHppVal" style="color:var(--text); font-variant-numeric:tabular-nums;">Rp 0</strong></span>
               </span>
+              <span id="pmActiveFilterChipWrap" style="display:none; align-items:center; gap:6px;">
+                <span>•</span>
+                <span class="pm-filter-chip" id="pmActiveFilterChip">Semua Bulan (YTD)</span>
+              </span>
             </div>
           </div>
         </div>
@@ -6863,6 +6996,14 @@
 
       <!-- Body -->
       <div class="product-modal-body">
+        <div id="pmOutletFilterBanner" class="pm-outlet-banner" role="region" aria-label="Filter Konter Aktif">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span class="pm-outlet-active-badge">Fokus Konter</span>
+            <strong id="pmOutletBannerName" style="color:var(--text); font-size:13px;"></strong>
+            <span id="pmOutletBannerMeta" style="color:var(--text-muted); font-size:12px; font-variant-numeric:tabular-nums;"></span>
+          </div>
+          <button type="button" class="pm-outlet-reset-btn" onclick="setProductDetailOutlet(null)" title="Tampilkan gabungan semua konter">✕ Reset Semua Konter</button>
+        </div>
         <!-- 4 Quick Glanceable Metric Strips -->
         <div class="product-metrics-grid">
           <div class="product-metric-card">
@@ -6886,7 +7027,7 @@
           <div class="product-metric-card">
             <div class="product-metric-header">
               <span class="flat-badge flat-badge-sm flat-badge-amber"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 7.4h7.6l-6.2 4.5 2.4 7.4L12 16.8 5.8 21.3l2.4-7.4L2 9.4h7.6z"/></svg></span>
-              <span class="product-metric-label">Bulan Puncak (Peak)</span>
+              <span class="product-metric-label" id="pmStatPeakLabel">Bulan Puncak (Peak)</span>
             </div>
             <div class="product-metric-val" id="pmStatPeakMonth">-</div>
             <div class="product-metric-sub" id="pmStatPeakQty">Rekor: 0 pcs</div>
@@ -6895,7 +7036,7 @@
           <div class="product-metric-card">
             <div class="product-metric-header">
               <span class="flat-badge flat-badge-sm flat-badge-purple"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg></span>
-              <span class="product-metric-label">Konter Terlaris</span>
+              <span class="product-metric-label" id="pmStatTopOutletLabel">Konter Terlaris</span>
             </div>
             <div class="product-metric-val" id="pmStatTopOutlet" style="font-size:15.5px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">-</div>
             <div class="product-metric-sub" id="pmStatTopOutletShare">Kontribusi: 0%</div>
@@ -6910,9 +7051,9 @@
               <div>
                 <h3 class="product-chart-title">
                   <span class="flat-badge flat-badge-xs flat-badge-brand"><svg viewBox="0 0 24 24"><path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z"/></svg></span>
-                  Tren Penjualan Bulanan (Qty Pcs)
+                  <span id="pmChartTitleText">Tren Penjualan Bulanan (Qty Pcs)</span>
                 </h3>
-                <span class="product-chart-sub">Volume barang terjual per bulan: 2026 vs 2025</span>
+                <span class="product-chart-sub" id="pmChartSubText">Volume barang terjual per bulan: 2026 vs 2025</span>
               </div>
               <div class="chart-legend" style="margin:0;">
                 <div class="legend-item"><span class="legend-dot" style="background:var(--brand);"></span> 2026</div>
@@ -6933,7 +7074,7 @@
                   <span class="flat-badge flat-badge-xs flat-badge-teal"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zm10 0h7v7h-7zM4 14h7v7H4zm10 0h7v7h-7z"/></svg></span>
                   Distribusi Penjualan per Konter
                 </h3>
-                <span class="product-chart-sub">Persebaran lokasi di mana barang ini paling laku terjual</span>
+                <span class="product-chart-sub" id="pmOutletSubText">Persebaran lokasi di mana barang ini paling laku terjual (klik untuk filter)</span>
               </div>
               <span id="pmOutletCountBadge" class="flat-badge flat-badge-xs flat-badge-slate" style="font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px;">0 Konter</span>
             </div>
@@ -13610,12 +13751,14 @@
   // GLASSMORPHISM PRODUCT INTELLIGENCE MODAL & DUAL CHART LOGIC
   // ==========================================================================
   let currentProductDetailName = null;
+  let currentProductDetailOutlet = null;
 
   function closeProductDetailModal() {
     const modal = document.getElementById('productDetailModal');
     if (modal) modal.style.display = 'none';
     document.body.style.overflow = '';
     currentProductDetailName = null;
+    currentProductDetailOutlet = null;
   }
 
   function closeProductDetailModalOnBackdrop(e) {
@@ -13624,17 +13767,221 @@
     }
   }
 
+  function setProductDetailOutlet(outletName) {
+    currentProductDetailOutlet = outletName || null;
+    if (currentProductDetailName) {
+      renderProductDetailModal();
+    }
+  }
+
+  function toggleProductDetailOutlet(encodedOutletName) {
+    let oName = encodedOutletName;
+    try {
+      if (typeof encodedOutletName === 'string' && encodedOutletName.includes('%')) {
+        oName = decodeURIComponent(encodedOutletName);
+      }
+    } catch (err) {
+      oName = encodedOutletName;
+    }
+    if (!oName) return;
+    currentProductDetailOutlet = (currentProductDetailOutlet === oName) ? null : oName;
+    if (currentProductDetailName) {
+      renderProductDetailModal();
+    }
+  }
+
+  function getProductDetailFilterContext() {
+    const f = (typeof currentFilter !== 'undefined' && currentFilter) ? currentFilter : {};
+    const selMonth = f.month || '';
+    const startDate = f.startDate || '';
+    const endDate = f.endDate || '';
+    const startDm = startDate ? startDate.substring(5) : '';
+    const endDm = endDate ? endDate.substring(5) : '';
+    const area = f.area || '';
+    const outlet = f.outlet || '';
+    const wkndOnly = Boolean(f.weekendOnly);
+    const isCompact = (typeof _IS_COMPACT_SALES !== 'undefined') ? Boolean(_IS_COMPACT_SALES) : false;
+
+    const totalOutletCbs = (typeof getOutletCheckboxes === 'function')
+      ? getOutletCheckboxes().length
+      : (isCompact && typeof _SD_OUTLETS !== 'undefined' ? _SD_OUTLETS.length : 0);
+    const hasSelSet = (typeof window.selectedOutlets !== 'undefined' && window.selectedOutlets instanceof Set);
+    const isNoOutletSelected = (outlet === '__NONE__') || (hasSelSet && window.selectedOutlets.size === 0 && totalOutletCbs > 0);
+    const isMultiOutletActive = !isNoOutletSelected && hasSelSet && window.selectedOutlets.size > 0 && (totalOutletCbs === 0 || window.selectedOutlets.size < totalOutletCbs);
+
+    let periodHas26Data = false;
+    if (typeof GLOBAL_ACTIVE_26_DM !== 'undefined' && GLOBAL_ACTIVE_26_DM) {
+      GLOBAL_ACTIVE_26_DM.forEach(dm => {
+        if (startDate || endDate) {
+          if (startDm && dm < startDm) return;
+          if (endDm && dm > endDm) return;
+          periodHas26Data = true;
+        } else if (selMonth) {
+          if (dm.substring(0, 2) === selMonth) periodHas26Data = true;
+        } else {
+          periodHas26Data = true;
+        }
+      });
+    }
+
+    const _datePass = isCompact && typeof _SD_DATES !== 'undefined' ? new Uint8Array(_SD_DATES.length) : null;
+    const _outletPass = isCompact && typeof _SD_OUTLETS !== 'undefined' ? new Uint8Array(_SD_OUTLETS.length) : null;
+    if (isCompact && _datePass) {
+      for (let di = 0, dLen = _SD_DATES.length; di < dLen; di++) {
+        const dDm = _SD_DATE_DM[di];
+        if (startDate || endDate) {
+          if (startDm && dDm < startDm) continue;
+          if (endDm && dDm > endDm) continue;
+        } else if (selMonth) {
+          if (_SD_DATE_MK[di] !== selMonth) continue;
+        }
+        if (wkndOnly && !_SD_DATE_WKND[di]) continue;
+        _datePass[di] = 1;
+      }
+    }
+    if (isCompact && _outletPass && !isNoOutletSelected) {
+      for (let oi = 0, oLen = _SD_OUTLETS.length; oi < oLen; oi++) {
+        const oName = _SD_OUTLETS[oi];
+        if (isMultiOutletActive) {
+          if (!window.selectedOutlets.has(oName)) continue;
+        } else if (outlet && outlet !== '__NONE__' && oName !== outlet) {
+          continue;
+        }
+        _outletPass[oi] = 1;
+      }
+    }
+
+    const monthShort = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    const monthFull = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+    function buildDailyBuckets(sDmStr, eDmStr) {
+      const sParts = (sDmStr || '01-01').split('-');
+      const eParts = (eDmStr || '12-31').split('-');
+      const sD = new Date(2026, Math.max(0, (parseInt(sParts[0], 10) || 1) - 1), parseInt(sParts[1], 10) || 1);
+      const eD = new Date(2026, Math.max(0, (parseInt(eParts[0], 10) || 12) - 1), parseInt(eParts[1], 10) || 31);
+      if (isNaN(sD.getTime()) || isNaN(eD.getTime()) || sD > eD) return null;
+      const spanDays = Math.round((eD - sD) / 86400000) + 1;
+      if (spanDays < 1 || spanDays > 45) return null;
+
+      const multiMonth = (sD.getMonth() !== eD.getMonth());
+      const list = [];
+      for (let idx = 0; idx < spanDays; idx++) {
+        const d = new Date(sD.getFullYear(), sD.getMonth(), sD.getDate() + idx);
+        const mmNum = d.getMonth() + 1;
+        const ddNum = d.getDate();
+        const dmKey = String(mmNum).padStart(2, '0') + '-' + String(ddNum).padStart(2, '0');
+        const has26Ref = (typeof GLOBAL_ACTIVE_26_DM !== 'undefined' && GLOBAL_ACTIVE_26_DM)
+          ? GLOBAL_ACTIVE_26_DM.has(dmKey) : true;
+        list.push({
+          key: dmKey,
+          shortLabel: multiMonth ? (ddNum + ' ' + monthShort[mmNum - 1]) : String(ddNum),
+          fullLabel: ddNum + ' ' + monthShort[mmNum - 1],
+          tooltipLabel: ddNum + ' ' + monthFull[mmNum - 1],
+          has26Ref,
+          q26: 0, s26: 0, q25: 0, s25: 0
+        });
+      }
+      return list;
+    }
+
+    let isDailyMode = false;
+    let buckets = null;
+    let rangeDesc = 'Januari–Desember';
+
+    if (startDate || endDate) {
+      const sUse = startDm || '01-01';
+      const eUse = endDm || '12-31';
+      buckets = buildDailyBuckets(sUse, eUse);
+      if (buckets) {
+        isDailyMode = true;
+        rangeDesc = buckets.length === 1
+          ? buckets[0].tooltipLabel
+          : `${buckets[0].fullLabel} – ${buckets[buckets.length - 1].fullLabel}`;
+      } else {
+        rangeDesc = `${sUse} s.d. ${eUse}`;
+      }
+    } else if (selMonth) {
+      const mNum = parseInt(selMonth, 10);
+      if (mNum >= 1 && mNum <= 12) {
+        const daysInMonth = new Date(2026, mNum, 0).getDate();
+        buckets = buildDailyBuckets(selMonth + '-01', selMonth + '-' + String(daysInMonth).padStart(2, '0'));
+        if (buckets) {
+          isDailyMode = true;
+          rangeDesc = monthFull[mNum - 1];
+        }
+      }
+    }
+
+    if (!buckets) {
+      isDailyMode = false;
+      buckets = [];
+      for (let m = 0; m < 12; m++) {
+        const mStr = String(m + 1).padStart(2, '0');
+        let has26Ref = true;
+        if (typeof GLOBAL_ACTIVE_26_DM !== 'undefined' && GLOBAL_ACTIVE_26_DM) {
+          has26Ref = false;
+          GLOBAL_ACTIVE_26_DM.forEach(dm => {
+            if (dm.substring(0, 2) === mStr) has26Ref = true;
+          });
+        }
+        buckets.push({
+          key: mStr,
+          shortLabel: monthShort[m],
+          fullLabel: monthFull[m],
+          tooltipLabel: monthFull[m],
+          has26Ref,
+          q26: 0, s26: 0, q25: 0, s25: 0
+        });
+      }
+    }
+
+    const bucketIndex = {};
+    for (let i = 0; i < buckets.length; i++) {
+      bucketIndex[buckets[i].key] = i;
+    }
+
+    const scopeParts = [];
+    if (startDate || endDate) {
+      scopeParts.push(rangeDesc);
+    } else if (selMonth) {
+      const mNum = parseInt(selMonth, 10);
+      scopeParts.push((mNum >= 1 && mNum <= 12) ? monthFull[mNum - 1] : selMonth);
+    } else {
+      scopeParts.push('Semua Bulan (YTD)');
+    }
+    if (wkndOnly) scopeParts.push('Weekend Only');
+    if (area) scopeParts.push(area);
+    if (isNoOutletSelected) scopeParts.push('0 Outlet');
+    else if (isMultiOutletActive) scopeParts.push(`${window.selectedOutlets.size} Konter`);
+    else if (outlet) scopeParts.push(outlet);
+
+    return {
+      selMonth, startDate, endDate, startDm, endDm, area, outlet, wkndOnly,
+      isCompact, isNoOutletSelected, isMultiOutletActive,
+      periodHas26Data, _datePass, _outletPass,
+      isDailyMode, buckets, bucketIndex, rangeDesc,
+      filterSummary: 'Filter: ' + scopeParts.join(' • ')
+    };
+  }
+
   function openProductDetailModal(encodedOrRawName) {
     let prodName = encodedOrRawName;
     try {
       if (typeof encodedOrRawName === 'string' && encodedOrRawName.includes('%')) {
         prodName = decodeURIComponent(encodedOrRawName);
       }
-    } catch(err) {
+    } catch (err) {
       prodName = encodedOrRawName;
     }
     if (!prodName) return;
     currentProductDetailName = prodName;
+    currentProductDetailOutlet = null;
+    renderProductDetailModal();
+  }
+
+  function renderProductDetailModal() {
+    const prodName = currentProductDetailName;
+    if (!prodName) return;
 
     const modal = document.getElementById('productDetailModal');
     if (!modal) return;
@@ -13663,103 +14010,120 @@
       if (typeof _SD_PROD_HPP !== 'undefined' && _SD_PROD_HPP[pi] > 0) hppVal = _SD_PROD_HPP[pi];
     }
 
-    // 2. Scan RAW_SALES for Monthly Aggregates & Outlet Breakdown
-    const monthly26Qty = new Float64Array(12);
-    const monthly26Sales = new Float64Array(12);
-    const monthly25Qty = new Float64Array(12);
-    const monthly25Sales = new Float64Array(12);
-    const outletMap = {}; // outletName -> { name, qty26, sales26, qty25, sales25 }
+    // 2. Scan RAW_SALES Respecting Active Global Filters + Focused Outlet
+    const fCtx = getProductDetailFilterContext();
+    const outletMap = {};
+    const focusedOutlet = currentProductDetailOutlet;
 
+    let globalQty26 = 0;
     let totalQty26 = 0;
     let totalSales26 = 0;
     let totalQty25 = 0;
     let totalSales25 = 0;
+    const txSet26 = new Set();
+    const activeDays26 = new Set();
+    const hourQty26 = new Float64Array(24);
 
     const rawList = (typeof RAW_SALES !== 'undefined' && Array.isArray(RAW_SALES)) ? RAW_SALES : [];
-    const isCompact = (typeof _IS_COMPACT_SALES !== 'undefined') ? _IS_COMPACT_SALES : false;
+    const hasGlobal26Dm = (typeof GLOBAL_ACTIVE_26_DM !== 'undefined' && GLOBAL_ACTIVE_26_DM);
 
-    if (isCompact && pi >= 0) {
-      for (let i = 0, len = rawList.length; i < len; i++) {
-        const r = rawList[i];
-        if (r[4] !== pi) continue;
+    for (let i = 0, len = rawList.length; i < len; i++) {
+      const r = rawList[i];
+      let yr, rDm, mKey, oName, rArea, hrStr, qty, sales, txId, isMatched25;
 
+      if (fCtx.isCompact) {
+        if (pi >= 0) {
+          if (r[4] !== pi) continue;
+        } else if ((_SD_PRODS[r[4]] || '') !== prodName) {
+          continue;
+        }
         const di = r[0];
-        const yr = _SD_DATE_YEAR[di];
-        const mk = parseInt(_SD_DATE_MK[di], 10) - 1; // 0..11
+        if (fCtx._datePass && !fCtx._datePass[di]) continue;
         const oi = r[2];
-        const oName = _SD_OUTLETS[oi] || 'Outlet Lain';
-        const qty = r[5] || 0;
-        const sales = r[6] || 0;
+        if (fCtx._outletPass && !fCtx._outletPass[oi]) continue;
+        rArea = _SD_AREAS[r[3]];
+        if (fCtx.area && rArea !== fCtx.area) continue;
 
-        if (!outletMap[oName]) {
-          outletMap[oName] = { name: oName, qty26: 0, sales26: 0, qty25: 0, sales25: 0 };
+        yr = _SD_DATE_YEAR[di];
+        rDm = _SD_DATE_DM[di];
+        mKey = _SD_DATE_MK[di];
+        oName = _SD_OUTLETS[oi] || 'Outlet Lain';
+        hrStr = (typeof _SD_HOURS !== 'undefined' && _SD_HOURS[r[1]]) ? _SD_HOURS[r[1]] : '';
+        qty = r[5] || 0;
+        sales = r[6] || 0;
+        txId = r[7];
+        isMatched25 = (!fCtx.periodHas26Data || _SD_DATE_HAS26DM[di] === 1);
+      } else {
+        if (r[5] !== prodName) continue;
+        const rDate = String(r[1] || '');
+        rDm = rDate.substring(5);
+        mKey = rDate.substring(5, 7);
+        if (fCtx.startDate || fCtx.endDate) {
+          if (fCtx.startDm && rDm < fCtx.startDm) continue;
+          if (fCtx.endDm && rDm > fCtx.endDm) continue;
+        } else if (fCtx.selMonth) {
+          if (mKey !== fCtx.selMonth) continue;
         }
+        if (fCtx.wkndOnly && typeof isWeekendDate === 'function' && !isWeekendDate(rDate)) continue;
+        oName = r[3] || 'Outlet Lain';
+        if (fCtx.isNoOutletSelected) continue;
+        if (fCtx.isMultiOutletActive && !window.selectedOutlets.has(oName)) continue;
+        if (!fCtx.isMultiOutletActive && fCtx.outlet && fCtx.outlet !== '__NONE__' && oName !== fCtx.outlet) continue;
+        rArea = r[4] || '';
+        if (fCtx.area && rArea !== fCtx.area) continue;
 
-        if (yr === 2026) {
-          totalQty26 += qty;
-          totalSales26 += sales;
-          if (mk >= 0 && mk < 12) {
-            monthly26Qty[mk] += qty;
-            monthly26Sales[mk] += sales;
-          }
-          outletMap[oName].qty26 += qty;
-          outletMap[oName].sales26 += sales;
-        } else if (yr === 2025) {
+        yr = r[0];
+        hrStr = String(r[2] || '');
+        qty = r[6] || 0;
+        sales = r[7] || 0;
+        txId = r[8];
+        isMatched25 = (!fCtx.periodHas26Data || (hasGlobal26Dm && GLOBAL_ACTIVE_26_DM.has(rDm)));
+      }
+
+      if (!outletMap[oName]) {
+        outletMap[oName] = { name: oName, qty26: 0, sales26: 0, qty25: 0, sales25: 0 };
+      }
+
+      if (yr === 2026) {
+        globalQty26 += qty;
+        outletMap[oName].qty26 += qty;
+        outletMap[oName].sales26 += sales;
+      } else if (yr === 2025 && isMatched25) {
+        outletMap[oName].qty25 += qty;
+        outletMap[oName].sales25 += sales;
+      }
+
+      if (focusedOutlet && oName !== focusedOutlet) continue;
+
+      const bKey = fCtx.isDailyMode ? rDm : mKey;
+      const bIdx = fCtx.bucketIndex[bKey];
+
+      if (yr === 2026) {
+        totalQty26 += qty;
+        totalSales26 += sales;
+        activeDays26.add(rDm);
+        if (txId !== undefined && txId !== null && txId !== '') txSet26.add(txId);
+        const hrInt = parseInt(hrStr, 10);
+        if (!isNaN(hrInt) && hrInt >= 0 && hrInt < 24) hourQty26[hrInt] += qty;
+        if (bIdx !== undefined) {
+          fCtx.buckets[bIdx].q26 += qty;
+          fCtx.buckets[bIdx].s26 += sales;
+        }
+      } else if (yr === 2025) {
+        if (isMatched25) {
           totalQty25 += qty;
           totalSales25 += sales;
-          if (mk >= 0 && mk < 12) {
-            monthly25Qty[mk] += qty;
-            monthly25Sales[mk] += sales;
-          }
-          outletMap[oName].qty25 += qty;
-          outletMap[oName].sales25 += sales;
+        }
+        if (bIdx !== undefined) {
+          fCtx.buckets[bIdx].q25 += qty;
+          fCtx.buckets[bIdx].s25 += sales;
         }
       }
-    } else {
-      // Fallback if not compact or index not matched directly
-      for (let i = 0, len = rawList.length; i < len; i++) {
-        const r = rawList[i];
-        const itemProd = isCompact ? (_SD_PRODS[r[4]] || '') : r[4];
-        if (itemProd !== prodName) continue;
+    }
 
-        let yr, mk, oName;
-        if (isCompact) {
-          const di = r[0];
-          yr = _SD_DATE_YEAR[di];
-          mk = parseInt(_SD_DATE_MK[di], 10) - 1;
-          oName = _SD_OUTLETS[r[2]] || 'Outlet Lain';
-        } else {
-          yr = r[0];
-          mk = parseInt(String(r[1]).substring(5, 7), 10) - 1;
-          oName = r[2] || 'Outlet Lain';
-        }
-        const qty = r[5] || 0;
-        const sales = r[6] || 0;
-
-        if (!outletMap[oName]) {
-          outletMap[oName] = { name: oName, qty26: 0, sales26: 0, qty25: 0, sales25: 0 };
-        }
-
-        if (yr === 2026) {
-          totalQty26 += qty;
-          totalSales26 += sales;
-          if (mk >= 0 && mk < 12) {
-            monthly26Qty[mk] += qty;
-            monthly26Sales[mk] += sales;
-          }
-          outletMap[oName].qty26 += qty;
-          outletMap[oName].sales26 += sales;
-        } else if (yr === 2025) {
-          totalQty25 += qty;
-          totalSales25 += sales;
-          if (mk >= 0 && mk < 12) {
-            monthly25Qty[mk] += qty;
-            monthly25Sales[mk] += sales;
-          }
-          outletMap[oName].qty25 += qty;
-          outletMap[oName].sales25 += sales;
-        }
-      }
+    if (focusedOutlet && !outletMap[focusedOutlet]) {
+      currentProductDetailOutlet = null;
+      return renderProductDetailModal();
     }
 
     // 3. Fallback unit price if lookup had 0
@@ -13767,23 +14131,31 @@
       hjVal = Math.round((totalSales26 / totalQty26) * 1.11);
     }
 
-    // 4. Peak Month
-    const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-    let peakIdx = -1;
+    // 4. Peak Bucket (Month or Date) & Peak Hour
+    let peakBucket = null;
     let peakQty = 0;
-    for (let m = 0; m < 12; m++) {
-      if (monthly26Qty[m] > peakQty) {
-        peakQty = monthly26Qty[m];
-        peakIdx = m;
+    for (let i = 0; i < fCtx.buckets.length; i++) {
+      const b = fCtx.buckets[i];
+      if (b.q26 > peakQty) {
+        peakQty = b.q26;
+        peakBucket = b;
       }
     }
-    const peakMonthName = peakIdx >= 0 ? monthNames[peakIdx] : '-';
+
+    let peakHourStr = '';
+    let maxHourQty = 0;
+    for (let h = 0; h < 24; h++) {
+      if (hourQty26[h] > maxHourQty) {
+        maxHourQty = hourQty26[h];
+        peakHourStr = String(h).padStart(2, '0') + ':00';
+      }
+    }
 
     // 5. Sorted Outlets (Distribution)
-    const sortedOutlets = Object.values(outletMap).sort((a, b) => b.qty26 - a.qty26);
+    const sortedOutlets = Object.values(outletMap).sort((a, b) => (b.qty26 - a.qty26) || (b.sales26 - a.sales26));
     const topOutlet = sortedOutlets.length ? sortedOutlets[0] : null;
     const topOutletName = topOutlet ? topOutlet.name : '-';
-    const topOutletShare = (topOutlet && totalQty26 > 0) ? (topOutlet.qty26 / totalQty26 * 100).toFixed(1) : '0';
+    const topOutletShare = (topOutlet && globalQty26 > 0) ? (topOutlet.qty26 / globalQty26 * 100).toFixed(1) : '0';
 
     // 6. Margin / Laba Kotor Calculation
     let labaSubText = 'Laba Kotor: -';
@@ -13802,7 +14174,7 @@
       }
     }
 
-    // 7. Render Header Elements
+    // 7. Render Header Elements & Active Filter Chip + Focused Outlet Banner
     const elName = document.getElementById('pmProductName');
     const elPrice = document.getElementById('pmPriceTag');
     const elJenis = document.getElementById('pmJenisBadge');
@@ -13810,6 +14182,11 @@
     const elCat = document.getElementById('pmCategoryText');
     const elHppWrap = document.getElementById('pmHppWrap');
     const elHppVal = document.getElementById('pmHppVal');
+    const elFilterWrap = document.getElementById('pmActiveFilterChipWrap');
+    const elFilterChip = document.getElementById('pmActiveFilterChip');
+    const elBanner = document.getElementById('pmOutletFilterBanner');
+    const elBannerName = document.getElementById('pmOutletBannerName');
+    const elBannerMeta = document.getElementById('pmOutletBannerMeta');
 
     if (elName) elName.textContent = prodName;
     if (elPrice) {
@@ -13830,14 +14207,33 @@
         elHppWrap.style.display = 'none';
       }
     }
+    if (elFilterWrap && elFilterChip) {
+      elFilterWrap.style.display = 'inline-flex';
+      elFilterChip.textContent = fCtx.filterSummary;
+    }
+    if (elBanner) {
+      if (focusedOutlet) {
+        const selOutObj = outletMap[focusedOutlet];
+        const selSharePct = (selOutObj && globalQty26 > 0) ? (selOutObj.qty26 / globalQty26 * 100).toFixed(1) : '0';
+        elBanner.style.display = 'flex';
+        if (elBannerName) elBannerName.textContent = focusedOutlet;
+        if (elBannerMeta) {
+          elBannerMeta.textContent = `${formatNum(totalQty26)} pcs (${selSharePct}%) • ${formatRp(totalSales26)} • ${formatNum(txSet26.size)} Struk${peakHourStr ? ' • Peak Jam ' + peakHourStr : ''}`;
+        }
+      } else {
+        elBanner.style.display = 'none';
+      }
+    }
 
     // 8. Render 4 Quick Metric Cards
     const elQ26 = document.getElementById('pmStatQty26');
     const elQYoY = document.getElementById('pmStatQtyYoY');
     const elS26 = document.getElementById('pmStatSales26');
     const elLaba = document.getElementById('pmStatLabaEst');
+    const elPeakLabel = document.getElementById('pmStatPeakLabel');
     const elPeakM = document.getElementById('pmStatPeakMonth');
     const elPeakQ = document.getElementById('pmStatPeakQty');
+    const elTopLabel = document.getElementById('pmStatTopOutletLabel');
     const elTopOut = document.getElementById('pmStatTopOutlet');
     const elTopShare = document.getElementById('pmStatTopOutletShare');
 
@@ -13849,22 +14245,56 @@
         const color = growth >= 0 ? '#10b981' : '#f43f5e';
         elQYoY.innerHTML = `<span style="color:${color}; font-weight:700;">${sign}${growth.toFixed(1)}%</span> vs '25 (${formatNum(totalQty25)} pcs)`;
       } else {
-        elQYoY.textContent = "Histori '25: 0 pcs (Produk Baru)";
+        elQYoY.textContent = totalQty26 > 0 ? "Histori '25: 0 pcs (Produk Baru)" : "Belum ada penjualan di filter ini";
       }
     }
     if (elS26) elS26.textContent = formatRp(totalSales26);
     if (elLaba) elLaba.textContent = labaSubText;
-    if (elPeakM) elPeakM.textContent = peakIdx >= 0 ? `${peakMonthName} (Peak)` : '-';
-    if (elPeakQ) elPeakQ.textContent = `Rekor: ${formatNum(peakQty)} pcs`;
+    if (elPeakLabel) elPeakLabel.textContent = fCtx.isDailyMode ? 'Tanggal Puncak (Peak)' : 'Bulan Puncak (Peak)';
+    if (elPeakM) elPeakM.textContent = peakBucket ? `${peakBucket.fullLabel} (Peak)` : '-';
+    if (elPeakQ) {
+      if (peakBucket && fCtx.isDailyMode && activeDays26.size > 0) {
+        const avgDaily = Math.max(1, Math.round(totalQty26 / activeDays26.size));
+        elPeakQ.textContent = `Rekor: ${formatNum(peakQty)} pcs • Avg ${formatNum(avgDaily)}/hari`;
+      } else {
+        elPeakQ.textContent = `Rekor: ${formatNum(peakQty)} pcs`;
+      }
+    }
+    if (elTopLabel) elTopLabel.textContent = focusedOutlet ? 'Fokus Konter Terpilih' : 'Konter Terlaris';
     if (elTopOut) {
-      elTopOut.textContent = topOutletName;
-      elTopOut.title = topOutletName;
+      const displayOutlet = focusedOutlet || topOutletName;
+      elTopOut.textContent = displayOutlet;
+      elTopOut.title = displayOutlet;
     }
     if (elTopShare) {
-      elTopShare.textContent = topOutlet ? `Kontribusi: ${topOutletShare}% (${formatNum(topOutlet.qty26)} pcs)` : 'Kontribusi: 0%';
+      if (focusedOutlet) {
+        const selOutObj = outletMap[focusedOutlet];
+        const selShare = (selOutObj && globalQty26 > 0) ? (selOutObj.qty26 / globalQty26 * 100).toFixed(1) : '0';
+        elTopShare.textContent = `Kontribusi: ${selShare}% • ${formatNum(txSet26.size)} Struk${peakHourStr ? ' • Peak ' + peakHourStr : ''}`;
+      } else {
+        elTopShare.textContent = topOutlet ? `Kontribusi: ${topOutletShare}% (${formatNum(topOutlet.qty26)} pcs)` : 'Kontribusi: 0%';
+      }
     }
 
-    // 9. Render Chart 2: Outlet Distribution Ranking
+    // Dynamic Chart Headings
+    const elChartTitle = document.getElementById('pmChartTitleText');
+    const elChartSub = document.getElementById('pmChartSubText');
+    const elOutletSub = document.getElementById('pmOutletSubText');
+    if (elChartTitle) {
+      const baseTitle = fCtx.isDailyMode ? 'Tren Penjualan Harian (Qty Pcs)' : 'Tren Penjualan Bulanan (Qty Pcs)';
+      elChartTitle.textContent = focusedOutlet ? `${baseTitle} — ${focusedOutlet}` : baseTitle;
+    }
+    if (elChartSub) {
+      const scopeMode = fCtx.isDailyMode ? `per tanggal (${fCtx.rangeDesc})` : 'per bulan';
+      elChartSub.textContent = `Volume barang terjual ${scopeMode}: 2026 vs 2025${focusedOutlet ? ' • Filter 1 Konter' : ''}`;
+    }
+    if (elOutletSub) {
+      elOutletSub.textContent = focusedOutlet
+        ? 'Klik konter lain untuk bandingkan, atau klik ulang untuk reset'
+        : 'Persebaran lokasi terjual (klik konter untuk detail lengkap)';
+    }
+
+    // 9. Render Chart 2: Interactive Outlet Distribution Ranking
     const outletListEl = document.getElementById('productOutletList');
     const outletCountBadge = document.getElementById('pmOutletCountBadge');
     if (outletCountBadge) {
@@ -13872,18 +14302,21 @@
     }
 
     if (outletListEl) {
-      if (!sortedOutlets.length || totalQty26 === 0) {
+      if (!sortedOutlets.length || (globalQty26 === 0 && totalQty25 === 0)) {
         outletListEl.innerHTML = `
           <div style="padding:24px 12px; text-align:center; color:var(--text-muted); font-size:12px;">
-            Belum ada catatan transaksi konter untuk produk ini pada periode 2026.
+            Belum ada catatan transaksi konter untuk produk ini pada filter aktif.
           </div>`;
       } else {
-        const maxOutletQty = sortedOutlets[0].qty26 || 1;
+        const maxOutletQty = Math.max(sortedOutlets[0].qty26 || 0, 1);
         let outHtml = '';
         sortedOutlets.forEach((o, idx) => {
           const rank = idx + 1;
-          const sharePct = (totalQty26 > 0 ? (o.qty26 / totalQty26 * 100).toFixed(1) : 0);
-          const barWidth = Math.max((o.qty26 / maxOutletQty * 100), 2).toFixed(1);
+          const sharePct = (globalQty26 > 0 ? (o.qty26 / globalQty26 * 100).toFixed(1) : '0.0');
+          const barWidth = o.qty26 > 0 ? Math.max((o.qty26 / maxOutletQty * 100), 2).toFixed(1) : '0';
+          const isSel = (focusedOutlet === o.name);
+          const rowCls = isSel ? ' is-selected' : (focusedOutlet ? ' is-dimmed' : '');
+          const safeOut = encodeURIComponent(o.name);
 
           const unitName = (typeof OUTLET_TO_VISITOR_MAP !== 'undefined') ? (OUTLET_TO_VISITOR_MAP[o.name] || '') : '';
           let unitBadgeHtml = '';
@@ -13898,47 +14331,49 @@
 
             unitBadgeHtml = `<span style="font-size:10px; font-weight:700; padding:1px 6px; border-radius:4px; background:${badgeBg}; color:${badgeColor}; flex-shrink:0;">${unitName}</span>`;
           }
+          const activeChip = isSel ? `<span class="pm-outlet-active-badge">AKTIF</span>` : '';
 
           outHtml += `
-            <div class="product-outlet-row">
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; gap:8px;">
-                <div style="display:flex; align-items:center; gap:6px; min-width:0; flex:1;">
-                  <span style="font-size:11px; font-weight:800; color:var(--text-muted); width:20px; flex-shrink:0;">#${rank}</span>
+            <button type="button" class="product-outlet-row${rowCls}" onclick="toggleProductDetailOutlet('${safeOut}')" aria-pressed="${isSel ? 'true' : 'false'}" title="Klik untuk fokus analitik ${o.name}">
+              <span style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; gap:8px; width:100%;">
+                <span style="display:flex; align-items:center; gap:6px; min-width:0; flex:1;">
+                  <span style="font-size:11px; font-weight:800; color:var(--text-muted); width:22px; flex-shrink:0;">#${rank}</span>
                   <span style="font-weight:700; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${o.name}">${o.name}</span>
                   ${unitBadgeHtml}
-                </div>
-                <div style="text-align:right; flex-shrink:0;">
+                  ${activeChip}
+                </span>
+                <span style="text-align:right; flex-shrink:0;">
                   <strong style="font-size:13px; font-variant-numeric:tabular-nums; color:var(--text);">${formatNum(o.qty26)} pcs</strong>
-                </div>
-              </div>
-              <div style="display:flex; align-items:center; gap:10px;">
-                <div style="flex:1; height:7px; background:rgba(0, 51, 160, 0.08); border-radius:999px; overflow:hidden;">
-                  <div style="height:100%; width:${barWidth}%; background:linear-gradient(90deg, #0033A0, #00B5E2); border-radius:999px;"></div>
-                </div>
+                </span>
+              </span>
+              <span style="display:flex; align-items:center; gap:10px; width:100%;">
+                <span style="flex:1; height:7px; background:rgba(0, 51, 160, 0.08); border-radius:999px; overflow:hidden; display:block;">
+                  <span style="display:block; height:100%; width:${barWidth}%; background:linear-gradient(90deg, #0033A0, #00B5E2); border-radius:999px;"></span>
+                </span>
                 <span style="font-size:11.5px; font-variant-numeric:tabular-nums; color:var(--text-muted); white-space:nowrap; text-align:right; flex-shrink:0;">
                   ${formatRp(o.sales26)} <span style="color:var(--text); font-weight:600;">(${sharePct}%)</span>
                 </span>
-              </div>
-            </div>`;
+              </span>
+            </button>`;
         });
         outletListEl.innerHTML = outHtml;
       }
     }
 
-    // 10. Display Modal & Draw Chart 1
+    // 10. Display Modal & Draw Chart 1 (Monthly or Daily)
     modal.style.display = 'flex';
     document.body.style.overflow = 'hidden';
 
-    // Request animation frame so container widths are calculated accurately
     requestAnimationFrame(() => {
-      drawProductMonthlyChart(monthly26Qty, monthly25Qty, monthly26Sales, prodName);
+      drawProductTrendChart(fCtx.buckets, fCtx.isDailyMode, prodName, focusedOutlet);
     });
   }
 
-  function drawProductMonthlyChart(monthly26Qty, monthly25Qty, monthly26Sales, prodName) {
+  function drawProductTrendChart(buckets, isDailyMode, prodName, focusedOutlet) {
     const canvas = document.getElementById('productMonthlyCanvas');
     const tooltip = document.getElementById('productMonthlyTooltip');
     if (!canvas) return;
+    if (tooltip) tooltip.style.display = 'none';
 
     const wrap = canvas.parentElement;
     const width = wrap.clientWidth || 500;
@@ -13951,7 +14386,8 @@
     canvas.style.width = width + 'px';
 
     const ctx = canvas.getContext('2d');
-    ctx.scale(ratio, ratio);
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.clearRect(0, 0, width, height);
 
     const isDark = document.documentElement.classList.contains('dark');
     const gridColor = isDark ? 'rgba(197, 206, 219, 0.11)' : 'rgba(0, 0, 0, 0.06)';
@@ -13960,21 +14396,26 @@
     const bar25Color = isDark ? 'rgba(197, 206, 219, 0.35)' : '#cbd5e1';
 
     const left = 48, right = 16, top = 20, bottom = 30;
-    const plotW = width - left - right;
+    const plotW = Math.max(width - left - right, 100);
     const plotH = height - top - bottom;
 
-    let maxVal = Math.max(...monthly26Qty, ...monthly25Qty, 10);
-    // Nice ceiling round
-    const order = Math.pow(10, Math.floor(Math.log10(maxVal)));
-    const factor = maxVal / order;
+    const list = Array.isArray(buckets) ? buckets : [];
+    let rawMax = 10;
+    for (let i = 0; i < list.length; i++) {
+      if (list[i].q26 > rawMax) rawMax = list[i].q26;
+      if (list[i].q25 > rawMax) rawMax = list[i].q25;
+    }
+
+    const order = Math.pow(10, Math.floor(Math.log10(rawMax)));
+    const factor = rawMax / order;
     let mult = 10;
     if (factor <= 1.2) mult = 1.2;
     else if (factor <= 2.5) mult = 2.5;
     else if (factor <= 5) mult = 5;
-    maxVal = Math.ceil(mult * order);
+    let maxVal = Math.ceil(mult * order);
     if (maxVal < 10) maxVal = 10;
 
-    // Horizontal Grid Lines
+    // Horizontal Grid Lines & Y-axis labels
     ctx.font = '10.5px Plus Jakarta Sans, sans-serif';
     ctx.fillStyle = textColor;
     ctx.strokeStyle = gridColor;
@@ -13995,11 +14436,12 @@
       ctx.fillText(label, left - 6, y + 3.5);
     }
 
-    // 12 Months Grouped Bars
-    const monthLabels = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-    const monthColW = plotW / 12;
-    const barW = Math.max(Math.min((monthColW - 8) / 2, 15), 4);
-    const barGap = 2;
+    const count = Math.max(list.length, 1);
+    const colW = plotW / count;
+    const barGap = count > 20 ? 1 : 2;
+    const colPad = count > 24 ? 3 : (count > 14 ? 5 : 8);
+    const barW = Math.max(Math.min((colW - colPad - barGap) / 2, 16), 2.5);
+    const barRadius = barW >= 6 ? 3 : 1.5;
 
     const hitAreas = [];
 
@@ -14017,10 +14459,20 @@
       ctx.fill();
     }
 
-    for (let m = 0; m < 12; m++) {
-      const cx = left + m * monthColW + monthColW / 2;
-      const q26 = monthly26Qty[m] || 0;
-      const q25 = monthly25Qty[m] || 0;
+    // Determine clean X-axis tick interval so daily labels never collide
+    ctx.font = '10.5px Plus Jakarta Sans, sans-serif';
+    let sampleW = 24;
+    for (let i = 0; i < list.length; i++) {
+      const lw = ctx.measureText(list[i].shortLabel).width;
+      if (lw > sampleW) sampleW = lw;
+    }
+    const labelStep = isDailyMode ? Math.max(1, Math.ceil((count * (sampleW + 8)) / plotW)) : 1;
+
+    for (let idx = 0; idx < list.length; idx++) {
+      const b = list[idx];
+      const cx = left + idx * colW + colW / 2;
+      const q26 = b.q26 || 0;
+      const q25 = b.q25 || 0;
 
       const h26 = (q26 / maxVal) * plotH;
       const h25 = (q25 / maxVal) * plotH;
@@ -14031,32 +14483,32 @@
       const x26 = cx + (barGap / 2);
       const y26 = top + (plotH - h26);
 
-      // 2025 Bar
       if (q25 > 0) {
         ctx.fillStyle = bar25Color;
-        fillBar(x25, y25, barW, h25, 3);
+        fillBar(x25, y25, barW, h25, barRadius);
       }
 
-      // 2026 Bar
       if (q26 > 0) {
         ctx.fillStyle = bar26Color;
-        fillBar(x26, y26, barW, h26, 3);
+        fillBar(x26, y26, barW, h26, barRadius);
       }
 
-      // Month Label on X-axis
-      ctx.textAlign = 'center';
-      ctx.fillStyle = textColor;
-      ctx.font = '10.5px Plus Jakarta Sans, sans-serif';
-      ctx.fillText(monthLabels[m], cx, height - 10);
+      if (!isDailyMode || (idx % labelStep === 0) || (idx === list.length - 1 && (list.length - 1) % labelStep >= Math.ceil(labelStep * 0.6))) {
+        ctx.textAlign = 'center';
+        ctx.fillStyle = textColor;
+        ctx.font = '10.5px Plus Jakarta Sans, sans-serif';
+        ctx.fillText(b.shortLabel, cx, height - 10);
+      }
 
       hitAreas.push({
-        monthIdx: m,
-        left: left + m * monthColW,
-        right: left + (m + 1) * monthColW,
-        q26: q26,
-        q25: q25,
-        s26: monthly26Sales[m] || 0,
-        cx: cx
+        tooltipLabel: b.tooltipLabel,
+        has26Ref: b.has26Ref,
+        left: left + idx * colW,
+        right: left + (idx + 1) * colW,
+        q26,
+        q25,
+        s26: b.s26 || 0,
+        cx
       });
     }
 
@@ -14068,29 +14520,44 @@
         const hit = hitAreas.find(a => mx >= a.left && mx < a.right);
 
         if (hit && (hit.q26 > 0 || hit.q25 > 0)) {
-          const fullMonths = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-          const growthStr = hit.q25 > 0 ? (((hit.q26 - hit.q25) / hit.q25) * 100).toFixed(1) + '%' : '-';
+          let yoyRowHtml = '';
+          if (hit.q25 > 0 && (hit.has26Ref || hit.q26 > 0)) {
+            const growthStr = (((hit.q26 - hit.q25) / hit.q25) * 100).toFixed(1) + '%';
+            yoyRowHtml = `
+              <div style="display:flex; justify-content:space-between; gap:12px; font-size:11px; margin-top:4px; padding-top:3px; border-top:1px solid rgba(255,255,255,0.1);">
+                <span style="color:#94a3b8;">YoY Growth:</span>
+                <span style="font-weight:700; color:${hit.q26 >= hit.q25 ? '#34d399' : '#fb7185'};">${hit.q26 >= hit.q25 ? '+' : ''}${growthStr}</span>
+              </div>`;
+          } else if (hit.q25 > 0 && !hit.has26Ref && hit.q26 === 0) {
+            yoyRowHtml = `
+              <div style="display:flex; justify-content:space-between; gap:12px; font-size:10.5px; margin-top:4px; padding-top:3px; border-top:1px solid rgba(255,255,255,0.1); color:#cbd5e1;">
+                <span>Status:</span>
+                <span>Histori '25 (Belum data '26)</span>
+              </div>`;
+          } else if (hit.q26 > 0 && hit.q25 === 0) {
+            yoyRowHtml = `
+              <div style="display:flex; justify-content:space-between; gap:12px; font-size:10.5px; margin-top:4px; padding-top:3px; border-top:1px solid rgba(255,255,255,0.1); color:#34d399;">
+                <span>YoY '25:</span>
+                <span style="font-weight:700;">Histori '25: 0 pcs</span>
+              </div>`;
+          }
 
           tooltip.style.display = 'block';
           tooltip.innerHTML = `
-            <div style="font-weight:700; margin-bottom:4px; font-size:12px; border-bottom:1px solid rgba(255,255,255,0.15); padding-bottom:3px; color:#f8fafc;">${fullMonths[hit.monthIdx]}</div>
+            <div style="font-weight:700; margin-bottom:4px; font-size:12px; border-bottom:1px solid rgba(255,255,255,0.15); padding-bottom:3px; color:#f8fafc;">${hit.tooltipLabel}</div>
             <div style="display:flex; justify-content:space-between; gap:12px; font-size:11.5px; margin:2px 0;">
               <span style="color:#38bdf8; font-weight:700;">● 2026 Qty:</span>
-              <strong style="color:#ffffff;">${formatNum(hit.q26)} pcs</strong>
+              <strong style="color:#ffffff; font-variant-numeric:tabular-nums;">${formatNum(hit.q26)} pcs</strong>
             </div>
             <div style="display:flex; justify-content:space-between; gap:12px; font-size:11px; margin:2px 0; color:#cbd5e1;">
               <span>Omset '26:</span>
-              <span>${formatRp(hit.s26)}</span>
+              <span style="font-variant-numeric:tabular-nums;">${formatRp(hit.s26)}</span>
             </div>
             <div style="display:flex; justify-content:space-between; gap:12px; font-size:11.5px; margin:2px 0;">
               <span style="color:#94a3b8;">○ 2025 Qty:</span>
-              <span style="color:#e2e8f0;">${formatNum(hit.q25)} pcs</span>
+              <span style="color:#e2e8f0; font-variant-numeric:tabular-nums;">${formatNum(hit.q25)} pcs</span>
             </div>
-            ${hit.q25 > 0 ? `
-            <div style="display:flex; justify-content:space-between; gap:12px; font-size:11px; margin-top:4px; padding-top:3px; border-top:1px solid rgba(255,255,255,0.1);">
-              <span style="color:#94a3b8;">YoY Growth:</span>
-              <span style="font-weight:700; color:${hit.q26 >= hit.q25 ? '#34d399' : '#fb7185'};">${hit.q26 >= hit.q25 ? '+' : ''}${growthStr}</span>
-            </div>` : ''}
+            ${yoyRowHtml}
           `;
 
           let ttX = hit.cx - (tooltip.offsetWidth / 2);
@@ -14110,11 +14577,11 @@
     }
   }
 
-  // Window resize re-draws chart if modal is currently open
+  // Window resize re-draws chart if modal is currently open (preserving focused counter)
   window.addEventListener('resize', () => {
     const modal = document.getElementById('productDetailModal');
     if (modal && modal.style.display === 'flex' && currentProductDetailName) {
-      openProductDetailModal(currentProductDetailName);
+      renderProductDetailModal();
     }
   });
 
