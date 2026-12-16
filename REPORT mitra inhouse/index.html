@@ -81,6 +81,32 @@
       -webkit-font-smoothing: antialiased;
     }
 
+    body {
+      position: relative;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: url('./image/hero_bg_drone.webp') center center / cover no-repeat;
+      opacity: 0.085;
+      filter: saturate(1.05) contrast(1.02);
+    }
+
+    [data-theme="dark"] body::before {
+      opacity: 0.09;
+      filter: saturate(0.95) brightness(0.9);
+    }
+
+    header.topbar,
+    main.main-stage {
+      position: relative;
+      z-index: 1;
+    }
+
     .tabular {
       font-variant-numeric: tabular-nums;
     }
@@ -1765,7 +1791,9 @@
     }
 
     .partner-card {
-      background: var(--surface-solid);
+      background: var(--surface);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       border: 1px solid var(--border);
       border-radius: 18px;
       overflow: hidden;
