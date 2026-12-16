@@ -2343,13 +2343,18 @@
 
     .contract-pin-boxes {
       display: grid;
-      grid-template-columns: repeat(6, 1fr);
+      grid-template-columns: repeat(6, minmax(0, 1fr));
       gap: 8px;
+      width: 100%;
       margin: 14px 0;
     }
 
     .contract-pin-box {
-      height: 46px;
+      width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+      height: 48px;
+      padding: 0;
       text-align: center;
       font-size: 18px;
       font-weight: 800;
