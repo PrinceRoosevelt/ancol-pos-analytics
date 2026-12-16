@@ -2651,7 +2651,12 @@
             });
             const res = await resp.json().catch(() => ({}));
             if (!resp.ok || !res.ok) {
-              showToast(res.error || 'Gagal mengunggah foto resto.');
+              const errMsg = res.error || (resp.status === 404
+                ? 'Endpoint upload belum aktif (HTTP 404). Restart JALANKAN_DASHBOARD.bat.'
+                : resp.status === 401
+                  ? 'Sesi PIN berakhir. Buka ulang /mitra dari sidebar Dashboard.'
+                  : `Gagal mengunggah foto resto (HTTP ${resp.status}).`);
+              showToast(errMsg);
               return;
             }
             serverPhotos[mitraId] = res.version || Date.now();
