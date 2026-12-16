@@ -2225,6 +2225,144 @@
         transition: none !important;
       }
     }
+
+    /* =====================================================================
+       MITRA CONTRACTS CRUD CARD & PIN MODAL
+       ===================================================================== */
+    .contract-card {
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin: 14px 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .contract-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .contract-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .contract-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      min-width: 760px;
+    }
+
+    .contract-table th {
+      background: var(--surface-soft);
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .contract-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+      vertical-align: middle;
+    }
+
+    .contract-table tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .contract-form-box {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border-strong);
+    }
+
+    .contract-form-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 900px) {
+      .contract-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 540px) {
+      .contract-form-grid { grid-template-columns: 1fr; }
+    }
+
+    .contract-field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .contract-field input {
+      width: 100%;
+      min-height: 36px;
+      padding: 0 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-solid);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .contract-pin-backdrop {
+      z-index: 110;
+    }
+
+    .contract-pin-card {
+      max-width: 410px;
+      width: 94%;
+      padding: 22px;
+      border-radius: 22px;
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .contract-pin-boxes {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .contract-pin-box {
+      height: 46px;
+      text-align: center;
+      font-size: 18px;
+      font-weight: 800;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-soft);
+      color: var(--text);
+    }
+
+    .contract-pin-box:focus {
+      outline: 2px solid var(--brand-sky);
+      border-color: var(--brand);
+    }
   </style>
 </head>
 <body>
@@ -2543,6 +2681,32 @@
 
   <div class="toast" id="toastEl" role="status" aria-live="polite"></div>
 
+  <!-- Contract Edit PIN Modal -->
+  <div class="modal-backdrop contract-pin-backdrop" id="contractPinModalOverlay" role="dialog" aria-modal="true" aria-labelledby="contractPinTitle">
+    <div class="contract-pin-card" onclick="event.stopPropagation()">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
+        <div>
+          <h3 id="contractPinTitle" style="margin:0;font-size:16px;font-weight:800;color:var(--text);">Otorisasi Edit Detail Mitra</h3>
+          <p id="contractPinSub" style="margin:4px 0 0;font-size:12px;color:var(--muted);">Masukkan 6 digit PIN keamanan. Wajib PIN setiap kali selesai simpan.</p>
+        </div>
+        <button type="button" class="btn btn-icon" id="closeContractPinBtn" aria-label="Tutup PIN">✕</button>
+      </div>
+      <div class="contract-pin-boxes" id="contractPinBoxes">
+        <input class="contract-pin-box" type="password" inputmode="numeric" maxlength="1" data-cpin="0" aria-label="PIN digit 1" />
+        <input class="contract-pin-box" type="password" inputmode="numeric" maxlength="1" data-cpin="1" aria-label="PIN digit 2" />
+        <input class="contract-pin-box" type="password" inputmode="numeric" maxlength="1" data-cpin="2" aria-label="PIN digit 3" />
+        <input class="contract-pin-box" type="password" inputmode="numeric" maxlength="1" data-cpin="3" aria-label="PIN digit 4" />
+        <input class="contract-pin-box" type="password" inputmode="numeric" maxlength="1" data-cpin="4" aria-label="PIN digit 5" />
+        <input class="contract-pin-box" type="password" inputmode="numeric" maxlength="1" data-cpin="5" aria-label="PIN digit 6" />
+      </div>
+      <div id="contractPinErr" style="min-height:18px;font-size:12px;font-weight:700;color:var(--danger);margin-bottom:10px;"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" class="btn" id="cancelContractPinBtn">Batal</button>
+        <button type="button" class="btn btn-primary" id="submitContractPinBtn">Verifikasi PIN</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       'use strict';
@@ -2739,13 +2903,62 @@
         return rep;
       }
 
+      let mitraContractsMap = {};
+      let contractEditUnlockedPin = null;
+      let contractFormMode = null; // null | 'new' | row_id
+      let contractPendingAction = null; // 'unlock' | { type: 'delete', rowId }
+
+      async function fetchMitraContracts() {
+        if (!window.location.protocol.startsWith('http')) return;
+        try {
+          const resp = await fetch('/mitra/api/contracts', { credentials: 'same-origin' });
+          if (!resp.ok) return;
+          const data = await resp.json();
+          if (data && data.ok && data.contracts) {
+            mitraContractsMap = data.contracts;
+            renderAll();
+            if (detailModal && detailModal.classList.contains('open') && state.selectedMitraId) {
+              renderMitraModal();
+            }
+          }
+        } catch (err) {}
+      }
+
+      function resolveContractForPeriod(mitraId, periodKey) {
+        const list = mitraContractsMap[mitraId];
+        if (!list || !list.length) return null;
+        const pStart = periodKey + '-01';
+        const pParts = periodKey.split('-');
+        const lastDay = new Date(parseInt(pParts[0], 10), parseInt(pParts[1], 10), 0).getDate();
+        const pEnd = periodKey + '-' + String(lastDay).padStart(2, '0');
+        const matches = list.filter(c => c.tgl_awal <= pEnd && c.tgl_akhir >= pStart);
+        return matches.length ? matches[0] : null;
+      }
+
       function getReportForMitraPeriod(mitraId, periodKey) {
         const real = REAL_REPORTS[`${mitraId}|${periodKey}`];
-        if (real) return real;
-        if (state.simMode && parseInt(periodKey.split('-')[1], 10) <= 9) {
-          return getSimulatedReport(mitraId, periodKey);
+        if (real && real.isReal) return real;
+
+        let rep = real || null;
+        if (!rep && state.simMode && parseInt(periodKey.split('-')[1], 10) <= 9) {
+          rep = getSimulatedReport(mitraId, periodKey);
         }
-        return null;
+        if (!rep) return null;
+
+        // Forward-only schema rule: apply active contract percentages only to non-locked/future periods
+        const activeContract = resolveContractForPeriod(mitraId, periodKey);
+        if (activeContract) {
+          const aPct = Number(activeContract.rev_share_ancol);
+          const mPct = Number(activeContract.rev_share_mitra);
+          if (!isNaN(aPct) && !isNaN(mPct) && (aPct !== rep.ancolPct || mPct !== rep.mitraPct)) {
+            const newDays = rep.days.map(d => {
+              const ancolVal = Math.round(d.rev * (aPct / 100));
+              return { ...d, ancol: ancolVal, mitra: d.rev - ancolVal };
+            });
+            return { ...rep, ancolPct: aPct, mitraPct: mPct, days: newDays, contractApplied: activeContract };
+          }
+        }
+        return rep;
       }
 
       function computeReportStats(rep) {
@@ -3309,7 +3522,323 @@
       function closeMitraModal() {
         detailModal.classList.remove('open');
         document.body.style.overflow = '';
+        contractEditUnlockedPin = null;
+        contractFormMode = null;
       }
+
+      function renderContractsSectionHtml(m, rep) {
+        const rows = mitraContractsMap[m.id] || [];
+        const isUnlocked = Boolean(contractEditUnlockedPin);
+        const activeContract = resolveContractForPeriod(m.id, state.period);
+        const pParts = state.period.split('-');
+        const pEnd = state.period + '-' + String(new Date(parseInt(pParts[0], 10), parseInt(pParts[1], 10), 0).getDate()).padStart(2, '0');
+
+        let tableRowsHtml = '';
+        if (!rows.length) {
+          tableRowsHtml = `
+            <tr>
+              <td colspan="${isUnlocked ? 9 : 8}" style="text-align:center;padding:18px;color:var(--muted);">
+                Belum ada data detail kontrak tercatat. Klik <strong>Edit Detail Mitra</strong> untuk menambahkan baris kontrak.
+              </td>
+            </tr>`;
+        } else {
+          rows.forEach((c) => {
+            let statusChip = '<span class="badge-chip chip-sky">HISTORICAL</span>';
+            if (activeContract && activeContract.id === c.id) {
+              statusChip = (rep && rep.isReal)
+                ? '<span class="badge-chip chip-green" title="Periode ini memakai data resmi PDF Finance (Historical terjaga)">AKTIF • PDF TERKUNCI</span>'
+                : '<span class="badge-chip chip-green">SKEMA AKTIF</span>';
+            } else if (c.tgl_awal > pEnd) {
+              statusChip = '<span class="badge-chip chip-amber">AKAN BERLAKU</span>';
+            }
+            tableRowsHtml += `
+              <tr>
+                <td><strong>${c.no_surat}</strong></td>
+                <td>${c.luasan}</td>
+                <td class="tabular">${c.tgl_awal}</td>
+                <td class="tabular">${c.tgl_akhir}</td>
+                <td class="tabular"><strong>${c.rev_share_ancol}%</strong></td>
+                <td class="tabular">${c.rev_share_mitra}%</td>
+                <td class="tabular">${rp(c.min_payment)}</td>
+                <td>${statusChip}</td>
+                ${isUnlocked ? `
+                  <td style="white-space:nowrap;">
+                    <button type="button" class="btn" style="min-height:28px;padding:0 9px;font-size:11px;" data-edit-contract="${c.id}">Edit</button>
+                    <button type="button" class="btn" style="min-height:28px;padding:0 9px;font-size:11px;color:var(--danger);" data-del-contract="${c.id}">Hapus</button>
+                  </td>` : ''}
+              </tr>`;
+          });
+        }
+
+        let formHtml = '';
+        if (isUnlocked && contractFormMode !== null) {
+          const editRow = contractFormMode === 'new' ? null : rows.find(r => r.id === contractFormMode);
+          const defAncol = editRow ? editRow.rev_share_ancol : m.ancolPct;
+          const defMitra = editRow ? editRow.rev_share_mitra : m.mitraPct;
+          formHtml = `
+            <div class="contract-form-box" id="contractFormBox">
+              <div style="font-weight:800;font-size:13px;margin-bottom:10px;color:var(--text);">
+                ${editRow ? 'Edit Baris Kontrak #' + editRow.id : 'Tambah Baris Kontrak Baru'}
+              </div>
+              <div class="contract-form-grid">
+                <div class="contract-field">
+                  <label for="cfNoSurat">No Surat</label>
+                  <input id="cfNoSurat" type="text" placeholder="045/PKS-ANCOL/2026" value="${editRow ? editRow.no_surat : ''}" />
+                </div>
+                <div class="contract-field">
+                  <label for="cfLuasan">Luasan</label>
+                  <input id="cfLuasan" type="text" placeholder="180 m²" value="${editRow ? editRow.luasan : ''}" />
+                </div>
+                <div class="contract-field">
+                  <label for="cfTglAwal">Tanggal Kerja Awal Sama</label>
+                  <input id="cfTglAwal" type="date" value="${editRow ? editRow.tgl_awal : (state.period + '-01')}" />
+                </div>
+                <div class="contract-field">
+                  <label for="cfTglAkhir">Tanggal Akhir Kerja Sama</label>
+                  <input id="cfTglAkhir" type="date" value="${editRow ? editRow.tgl_akhir : '2027-12-31'}" />
+                </div>
+                <div class="contract-field">
+                  <label for="cfAncolPct">Revenue Sharing Ancol (%)</label>
+                  <input id="cfAncolPct" type="number" step="0.1" min="0" max="100" value="${defAncol}" />
+                </div>
+                <div class="contract-field">
+                  <label for="cfMitraPct">Revenue Sharing Mitra (%)</label>
+                  <input id="cfMitraPct" type="number" step="0.1" min="0" max="100" value="${defMitra}" />
+                </div>
+                <div class="contract-field">
+                  <label for="cfMinPay">Minimum Payment (Rp)</label>
+                  <input id="cfMinPay" type="number" step="1000" min="0" value="${editRow ? editRow.min_payment : 0}" />
+                </div>
+              </div>
+              <div id="cfFormErr" style="min-height:18px;font-size:11.5px;font-weight:700;color:var(--danger);margin-top:8px;"></div>
+              <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;">
+                <button type="button" class="btn" id="cfCancelBtn">Batal</button>
+                <button type="button" class="btn btn-primary" id="cfSaveBtn">Simpan Kontrak</button>
+              </div>
+            </div>`;
+        }
+
+        return `
+          <section class="contract-card" id="mitraContractsCard" aria-label="Detail Kontrak dan Skema Bagi Hasil Mitra">
+            <div class="contract-card-head">
+              <div>
+                <h3 class="chart-title" style="margin:0;">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0033A0" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                  <span>Detail Kontrak &amp; Skema Bagi Hasil</span>
+                </h3>
+                <p class="chart-sub" style="margin:2px 0 0;">Skema kontrak baru hanya berlaku untuk periode ke depan; data historis terdahulu tetap terkunci.</p>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                ${isUnlocked
+                  ? `<span class="badge-chip chip-green">Mode Edit Aktif (1x Simpan)</span>
+                     <button type="button" class="btn btn-primary" id="btnAddContractRow" style="min-height:34px;font-size:12px;">+ Tambah Baris</button>`
+                  : `<button type="button" class="btn" id="btnUnlockContractEdit" style="min-height:34px;font-size:12px;">
+                       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                       Edit Detail Mitra
+                     </button>`}
+              </div>
+            </div>
+
+            <div class="contract-table-wrap">
+              <table class="contract-table">
+                <thead>
+                  <tr>
+                    <th>No Surat</th>
+                    <th>Luasan</th>
+                    <th>Tanggal Kerja Awal Sama</th>
+                    <th>Tanggal Akhir Kerja Sama</th>
+                    <th>Revenue Sharing Ancol</th>
+                    <th>Revenue Sharing Mitra</th>
+                    <th>Minimum Payment</th>
+                    <th>Status</th>
+                    ${isUnlocked ? '<th>Aksi</th>' : ''}
+                  </tr>
+                </thead>
+                <tbody>${tableRowsHtml}</tbody>
+              </table>
+            </div>
+            ${formHtml}
+          </section>`;
+      }
+
+      function wireContractsSectionEvents(m) {
+        const unlockBtn = document.getElementById('btnUnlockContractEdit');
+        if (unlockBtn) unlockBtn.addEventListener('click', () => openContractPinModal('unlock'));
+
+        const addBtn = document.getElementById('btnAddContractRow');
+        if (addBtn) {
+          addBtn.addEventListener('click', () => {
+            contractFormMode = 'new';
+            renderMitraModal();
+          });
+        }
+        document.querySelectorAll('[data-edit-contract]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            contractFormMode = parseInt(btn.getAttribute('data-edit-contract'), 10);
+            renderMitraModal();
+          });
+        });
+        document.querySelectorAll('[data-del-contract]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const rowId = parseInt(btn.getAttribute('data-del-contract'), 10);
+            if (!contractEditUnlockedPin) {
+              openContractPinModal({ type: 'delete', rowId });
+              return;
+            }
+            if (!confirm('Hapus baris kontrak ini secara permanen?')) return;
+            await executeDeleteContract(m.id, rowId, contractEditUnlockedPin);
+          });
+        });
+
+        const cfAncol = document.getElementById('cfAncolPct');
+        const cfMitra = document.getElementById('cfMitraPct');
+        if (cfAncol && cfMitra) {
+          cfAncol.addEventListener('input', () => {
+            const v = parseFloat(cfAncol.value);
+            if (!isNaN(v) && v >= 0 && v <= 100) cfMitra.value = +(100 - v).toFixed(2);
+          });
+          cfMitra.addEventListener('input', () => {
+            const v = parseFloat(cfMitra.value);
+            if (!isNaN(v) && v >= 0 && v <= 100) cfAncol.value = +(100 - v).toFixed(2);
+          });
+        }
+
+        document.getElementById('cfCancelBtn')?.addEventListener('click', () => {
+          contractFormMode = null;
+          renderMitraModal();
+        });
+        document.getElementById('cfSaveBtn')?.addEventListener('click', () => submitContractForm(m.id));
+      }
+
+      async function submitContractForm(mitraId) {
+        const errEl = document.getElementById('cfFormErr');
+        if (errEl) errEl.textContent = '';
+        if (!contractEditUnlockedPin) {
+          openContractPinModal('unlock');
+          return;
+        }
+        const payload = {
+          pin: contractEditUnlockedPin,
+          no_surat: (document.getElementById('cfNoSurat')?.value || '').trim(),
+          luasan: (document.getElementById('cfLuasan')?.value || '').trim(),
+          tgl_awal: (document.getElementById('cfTglAwal')?.value || '').trim(),
+          tgl_akhir: (document.getElementById('cfTglAkhir')?.value || '').trim(),
+          rev_share_ancol: parseFloat(document.getElementById('cfAncolPct')?.value || '0'),
+          rev_share_mitra: parseFloat(document.getElementById('cfMitraPct')?.value || '0'),
+          min_payment: parseFloat(document.getElementById('cfMinPay')?.value || '0')
+        };
+
+        const isEdit = (typeof contractFormMode === 'number');
+        const url = isEdit ? `/mitra/api/contracts/${mitraId}/${contractFormMode}` : `/mitra/api/contracts/${mitraId}`;
+        const method = isEdit ? 'PUT' : 'POST';
+
+        try {
+          const resp = await fetch(url, {
+            method,
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify(payload)
+          });
+          const res = await resp.json().catch(() => ({}));
+          if (!resp.ok || !res.ok) {
+            if (errEl) errEl.textContent = res.error || `Gagal menyimpan kontrak (HTTP ${resp.status}).`;
+            return;
+          }
+          // Strict per-save PIN re-lock
+          contractEditUnlockedPin = null;
+          contractFormMode = null;
+          await fetchMitraContracts();
+          showToast('Detail kontrak tersimpan! Mode edit dikunci kembali.');
+        } catch (err) {
+          if (errEl) errEl.textContent = 'Koneksi gagal saat menyimpan kontrak.';
+        }
+      }
+
+      async function executeDeleteContract(mitraId, rowId, pin) {
+        try {
+          const resp = await fetch(`/mitra/api/contracts/${mitraId}/${rowId}`, {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify({ pin })
+          });
+          const res = await resp.json().catch(() => ({}));
+          if (!resp.ok || !res.ok) {
+            showToast(res.error || 'Gagal menghapus baris kontrak.');
+            return;
+          }
+          contractEditUnlockedPin = null;
+          contractFormMode = null;
+          await fetchMitraContracts();
+          showToast('Baris kontrak dihapus! Mode edit dikunci kembali.');
+        } catch (err) {
+          showToast('Koneksi gagal saat menghapus kontrak.');
+        }
+      }
+
+      const cPinOverlay = document.getElementById('contractPinModalOverlay');
+      const cPinBoxes = Array.from(document.querySelectorAll('.contract-pin-box'));
+      cPinBoxes.forEach((box, idx) => {
+        box.addEventListener('input', (e) => {
+          const v = (e.target.value || '').replace(/\D/g, '');
+          e.target.value = v.slice(-1);
+          if (v && idx < 5) cPinBoxes[idx + 1].focus();
+        });
+        box.addEventListener('keydown', (e) => {
+          if (e.key === 'Backspace' && !box.value && idx > 0) cPinBoxes[idx - 1].focus();
+          if (e.key === 'Enter') document.getElementById('submitContractPinBtn')?.click();
+        });
+      });
+
+      function openContractPinModal(action) {
+        contractPendingAction = action || 'unlock';
+        const errEl = document.getElementById('contractPinErr');
+        if (errEl) errEl.textContent = '';
+        cPinBoxes.forEach(b => { b.value = ''; });
+        if (cPinOverlay) cPinOverlay.classList.add('open');
+        setTimeout(() => cPinBoxes[0]?.focus(), 40);
+      }
+
+      function closeContractPinModal() {
+        if (cPinOverlay) cPinOverlay.classList.remove('open');
+        cPinBoxes.forEach(b => { b.value = ''; });
+      }
+
+      document.getElementById('closeContractPinBtn')?.addEventListener('click', closeContractPinModal);
+      document.getElementById('cancelContractPinBtn')?.addEventListener('click', closeContractPinModal);
+      document.getElementById('submitContractPinBtn')?.addEventListener('click', async () => {
+        const pin = cPinBoxes.map(b => b.value).join('');
+        const errEl = document.getElementById('contractPinErr');
+        if (!/^\d{6}$/.test(pin)) {
+          if (errEl) errEl.textContent = 'Masukkan lengkap 6 digit PIN.';
+          return;
+        }
+        try {
+          const resp = await fetch('/mitra/api/contracts/verify-pin', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify({ pin })
+          });
+          const res = await resp.json().catch(() => ({}));
+          if (!resp.ok || !res.ok) {
+            if (errEl) errEl.textContent = res.error || 'PIN 6 digit tidak valid.';
+            cPinBoxes.forEach(b => { b.value = ''; });
+            cPinBoxes[0]?.focus();
+            return;
+          }
+          closeContractPinModal();
+          contractEditUnlockedPin = pin;
+          if (contractPendingAction && typeof contractPendingAction === 'object' && contractPendingAction.type === 'delete') {
+            await executeDeleteContract(state.selectedMitraId, contractPendingAction.rowId, pin);
+          } else {
+            renderMitraModal();
+            showToast('Mode Edit Detail Mitra aktif (berlaku 1x simpan).');
+          }
+        } catch (err) {
+          if (errEl) errEl.textContent = 'Gagal memverifikasi PIN ke server.';
+        }
+      });
 
       document.getElementById('closeDetailModalBtn').addEventListener('click', closeMitraModal);
       detailModal.addEventListener('click', (e) => {
@@ -3364,6 +3893,7 @@
 
         if (!stats) {
           body.innerHTML = `
+            ${renderContractsSectionHtml(m, rep)}
             <div class="empty-card">
               <div class="brand-badge" style="width:50px;height:50px;border-radius:50%;">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -3381,6 +3911,7 @@
               </div>
             </div>
           `;
+          wireContractsSectionEvents(m);
 
           document.getElementById('modalOpenUploadBtn').addEventListener('click', () => {
             closeMitraModal();
@@ -3434,6 +3965,8 @@
               <div class="kpi-foot tabular">Rekor: <strong>${rp(stats.peakDay.rev)}</strong> (${((stats.peakDay.rev / stats.totalRev) * 100).toFixed(1)}% bulan)</div>
             </div>
           </div>
+
+          ${renderContractsSectionHtml(m, rep)}
 
           <div class="charts-grid">
             <div class="chart-card" id="chart1Card">
@@ -3502,7 +4035,8 @@
           btn.addEventListener('click', () => {
             state.modalTab = btn.dataset.tab;
             body.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
-            renderModalTabTable(rep, stats);
+            wireContractsSectionEvents(m);
+        renderModalTabTable(rep, stats);
           });
         });
 
@@ -3511,6 +4045,7 @@
           openUploadModal(m.id);
         });
 
+        wireContractsSectionEvents(m);
         renderModalTabTable(rep, stats);
 
         requestAnimationFrame(() => {
@@ -4179,6 +4714,7 @@
 
       // Initial render + deep-link query support (?sim=1&mitra=aw)
       fetchServerPhotos();
+      fetchMitraContracts();
       try {
         const params = new URLSearchParams(window.location.search);
         if (params.get('sim') === '1') setSimMode(true);

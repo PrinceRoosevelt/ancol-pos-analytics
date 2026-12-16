@@ -6,6 +6,7 @@ import math
 import os
 import re
 import secrets
+import sqlite3
 import sys
 import time
 from collections import OrderedDict, defaultdict
@@ -5007,6 +5008,260 @@ def upload_mitra_photo():
         })
     except Exception as exc:
         return jsonify({"ok": False, "error": f"Gagal memproses gambar: {exc}"}), 400
+
+
+MITRA_CONTRACTS_DB = Path(__file__).resolve().parent / "data" / "mitra_contracts.db"
+_mitra_contracts_lock = Lock()
+
+
+def _get_mitra_contracts_conn() -> sqlite3.Connection:
+    MITRA_CONTRACTS_DB.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(str(MITRA_CONTRACTS_DB), timeout=10)
+    conn.row_factory = sqlite3.Row
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS mitra_contracts (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            mitra_id TEXT NOT NULL,
+            no_surat TEXT NOT NULL,
+            luasan TEXT NOT NULL,
+            tgl_awal TEXT NOT NULL,
+            tgl_akhir TEXT NOT NULL,
+            rev_share_ancol REAL NOT NULL,
+            rev_share_mitra REAL NOT NULL,
+            min_payment REAL NOT NULL DEFAULT 0,
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+        )
+        """
+    )
+    conn.execute(
+        "CREATE INDEX IF NOT EXISTS idx_mitra_contracts_mid ON mitra_contracts (mitra_id, tgl_awal DESC, id DESC)"
+    )
+    conn.commit()
+    return conn
+
+
+def _verify_mitra_pin_strict(submitted_pin: str) -> tuple[bool, int, str]:
+    """Validate 6-digit PIN with rate limiting for contract edit/save actions."""
+    client_ip = _get_client_ip()
+    now = time.time()
+    with _mitra_rate_lock:
+        recent_fails = [
+            ts for ts in _mitra_failed_attempts.get(client_ip, [])
+            if now - ts < _MITRA_WINDOW_SECONDS
+        ]
+        _mitra_failed_attempts[client_ip] = recent_fails
+        if len(recent_fails) >= _MITRA_MAX_ATTEMPTS:
+            wait_sec = max(1, int(_MITRA_WINDOW_SECONDS - (now - recent_fails[0])))
+            return False, 429, f"Terlalu banyak percobaan PIN salah. Coba lagi dalam {wait_sec} detik."
+
+    if not submitted_pin or not hmac.compare_digest(submitted_pin, MITRA_PIN):
+        with _mitra_rate_lock:
+            _mitra_failed_attempts.setdefault(client_ip, []).append(now)
+            remaining = max(0, _MITRA_MAX_ATTEMPTS - len(_mitra_failed_attempts[client_ip]))
+        msg = (
+            f"PIN 6 digit tidak valid. Sisa percobaan sebelum jeda: {remaining}x."
+            if remaining > 0
+            else "Terlalu banyak percobaan PIN salah. Coba lagi dalam 60 detik."
+        )
+        return False, 401, msg
+
+    with _mitra_rate_lock:
+        _mitra_failed_attempts.pop(client_ip, None)
+    return True, 200, ""
+
+
+def _parse_contract_payload(data: dict[str, Any]) -> tuple[dict[str, Any] | None, str]:
+    no_surat = str(data.get("no_surat") or "").strip()
+    luasan = str(data.get("luasan") or "").strip()
+    tgl_awal = str(data.get("tgl_awal") or "").strip()
+    tgl_akhir = str(data.get("tgl_akhir") or "").strip()
+    if not no_surat:
+        return None, "No Surat wajib diisi."
+    if not luasan:
+        return None, "Luasan wajib diisi."
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", tgl_awal) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", tgl_akhir):
+        return None, "Format Tanggal Awal dan Akhir wajib YYYY-MM-DD."
+    if tgl_akhir < tgl_awal:
+        return None, "Tanggal Akhir tidak boleh lebih awal dari Tanggal Awal."
+    try:
+        ancol_pct = round(float(data.get("rev_share_ancol", 0)), 2)
+        mitra_pct = round(float(data.get("rev_share_mitra", 0)), 2)
+        min_pay = round(float(data.get("min_payment", 0) or 0), 2)
+    except (TypeError, ValueError):
+        return None, "Persentase Revenue Sharing dan Minimum Payment harus berupa angka."
+    if ancol_pct < 0 or ancol_pct > 100 or mitra_pct < 0 or mitra_pct > 100:
+        return None, "Persentase Revenue Sharing harus berada di antara 0% sampai 100%."
+    if abs((ancol_pct + mitra_pct) - 100.0) > 0.05:
+        return None, "Total Revenue Sharing Ancol + Mitra harus berjumlah 100%."
+    if min_pay < 0:
+        return None, "Minimum Payment tidak boleh bernilai negatif."
+    return {
+        "no_surat": no_surat,
+        "luasan": luasan,
+        "tgl_awal": tgl_awal,
+        "tgl_akhir": tgl_akhir,
+        "rev_share_ancol": ancol_pct,
+        "rev_share_mitra": mitra_pct,
+        "min_payment": min_pay,
+    }, ""
+
+
+def _row_to_contract_dict(r: sqlite3.Row) -> dict[str, Any]:
+    return {
+        "id": r["id"],
+        "mitra_id": r["mitra_id"],
+        "no_surat": r["no_surat"],
+        "luasan": r["luasan"],
+        "tgl_awal": r["tgl_awal"],
+        "tgl_akhir": r["tgl_akhir"],
+        "rev_share_ancol": r["rev_share_ancol"],
+        "rev_share_mitra": r["rev_share_mitra"],
+        "min_payment": r["min_payment"],
+        "created_at": r["created_at"],
+        "updated_at": r["updated_at"],
+    }
+
+
+@app.route("/mitra/api/contracts", methods=["GET"])
+def get_all_mitra_contracts():
+    """Return all saved mitra contracts grouped by mitra_id."""
+    if not _is_mitra_authorized():
+        return jsonify({"ok": False, "error": "Unauthorized"}), 401
+    with _mitra_contracts_lock:
+        conn = _get_mitra_contracts_conn()
+        try:
+            rows = conn.execute(
+                "SELECT * FROM mitra_contracts ORDER BY mitra_id ASC, tgl_awal DESC, id DESC"
+            ).fetchall()
+        finally:
+            conn.close()
+    grouped: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for r in rows:
+        grouped[r["mitra_id"]].append(_row_to_contract_dict(r))
+    return jsonify({"ok": True, "contracts": dict(grouped)})
+
+
+@app.route("/mitra/api/contracts/verify-pin", methods=["POST"])
+def verify_mitra_contract_pin():
+    """Verify 6-digit PIN before unlocking contract CRUD form."""
+    if not _is_mitra_authorized():
+        return jsonify({"ok": False, "error": "Unauthorized"}), 401
+    req_data = request.get_json(silent=True) or {}
+    pin = str(req_data.get("pin") or "").strip()
+    ok, status, err = _verify_mitra_pin_strict(pin)
+    if not ok:
+        return jsonify({"ok": False, "error": err}), status
+    return jsonify({"ok": True})
+
+
+@app.route("/mitra/api/contracts/<mitra_id>", methods=["POST"])
+def create_mitra_contract(mitra_id: str):
+    """Create a contract row (PIN verified per save)."""
+    if not _is_mitra_authorized():
+        return jsonify({"ok": False, "error": "Unauthorized"}), 401
+    mitra_id = mitra_id.strip().lower()
+    if not re.fullmatch(r"[a-z0-9_]{1,40}", mitra_id):
+        return jsonify({"ok": False, "error": "ID mitra tidak valid."}), 400
+    req_data = request.get_json(silent=True) or {}
+    ok, status, err = _verify_mitra_pin_strict(str(req_data.get("pin") or "").strip())
+    if not ok:
+        return jsonify({"ok": False, "error": err}), status
+
+    parsed, val_err = _parse_contract_payload(req_data)
+    if not parsed:
+        return jsonify({"ok": False, "error": val_err}), 400
+
+    now_iso = datetime.now().isoformat(timespec="seconds")
+    with _mitra_contracts_lock:
+        conn = _get_mitra_contracts_conn()
+        try:
+            cur = conn.execute(
+                """
+                INSERT INTO mitra_contracts
+                (mitra_id, no_surat, luasan, tgl_awal, tgl_akhir, rev_share_ancol, rev_share_mitra, min_payment, created_at, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    mitra_id,
+                    parsed["no_surat"],
+                    parsed["luasan"],
+                    parsed["tgl_awal"],
+                    parsed["tgl_akhir"],
+                    parsed["rev_share_ancol"],
+                    parsed["rev_share_mitra"],
+                    parsed["min_payment"],
+                    now_iso,
+                    now_iso,
+                ),
+            )
+            conn.commit()
+            row = conn.execute("SELECT * FROM mitra_contracts WHERE id = ?", (cur.lastrowid,)).fetchone()
+        finally:
+            conn.close()
+    return jsonify({"ok": True, "row": _row_to_contract_dict(row)})
+
+
+@app.route("/mitra/api/contracts/<mitra_id>/<int:row_id>", methods=["PUT", "DELETE"])
+def modify_mitra_contract(mitra_id: str, row_id: int):
+    """Update or delete a contract row (PIN verified per action)."""
+    if not _is_mitra_authorized():
+        return jsonify({"ok": False, "error": "Unauthorized"}), 401
+    mitra_id = mitra_id.strip().lower()
+    if not re.fullmatch(r"[a-z0-9_]{1,40}", mitra_id):
+        return jsonify({"ok": False, "error": "ID mitra tidak valid."}), 400
+
+    req_data = request.get_json(silent=True) or {}
+    ok, status, err = _verify_mitra_pin_strict(str(req_data.get("pin") or "").strip())
+    if not ok:
+        return jsonify({"ok": False, "error": err}), status
+
+    with _mitra_contracts_lock:
+        conn = _get_mitra_contracts_conn()
+        try:
+            existing = conn.execute(
+                "SELECT * FROM mitra_contracts WHERE id = ? AND mitra_id = ?",
+                (row_id, mitra_id),
+            ).fetchone()
+            if not existing:
+                return jsonify({"ok": False, "error": "Data kontrak tidak ditemukan."}), 404
+
+            if request.method == "DELETE":
+                conn.execute("DELETE FROM mitra_contracts WHERE id = ? AND mitra_id = ?", (row_id, mitra_id))
+                conn.commit()
+                return jsonify({"ok": True, "deleted_id": row_id})
+
+            parsed, val_err = _parse_contract_payload(req_data)
+            if not parsed:
+                return jsonify({"ok": False, "error": val_err}), 400
+
+            now_iso = datetime.now().isoformat(timespec="seconds")
+            conn.execute(
+                """
+                UPDATE mitra_contracts
+                SET no_surat = ?, luasan = ?, tgl_awal = ?, tgl_akhir = ?,
+                    rev_share_ancol = ?, rev_share_mitra = ?, min_payment = ?, updated_at = ?
+                WHERE id = ? AND mitra_id = ?
+                """,
+                (
+                    parsed["no_surat"],
+                    parsed["luasan"],
+                    parsed["tgl_awal"],
+                    parsed["tgl_akhir"],
+                    parsed["rev_share_ancol"],
+                    parsed["rev_share_mitra"],
+                    parsed["min_payment"],
+                    now_iso,
+                    row_id,
+                    mitra_id,
+                ),
+            )
+            conn.commit()
+            row = conn.execute("SELECT * FROM mitra_contracts WHERE id = ?", (row_id,)).fetchone()
+            return jsonify({"ok": True, "row": _row_to_contract_dict(row)})
+        finally:
+            conn.close()
 
 
 if __name__ == "__main__":
