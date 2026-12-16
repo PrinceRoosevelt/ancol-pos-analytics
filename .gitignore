@@ -24,3 +24,7 @@ Porto/docs/photography/*
 sales_data.db
 scratch/
 *.zip
+# Arsip PDF & master gambar mentah Mitra Inhouse (hanya lokal, tidak di-push ke GitHub)
+REPORT mitra inhouse/report/
+REPORT mitra inhouse/image/MAP ANCOL.jpg
+REPORT mitra inhouse/image/Gemini_Generated_Image_*.png

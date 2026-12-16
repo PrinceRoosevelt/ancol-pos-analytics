@@ -6407,6 +6407,17 @@
         <span class="sidebar-flyout-sub">Konfigurasi Webhook &amp; ID Sheet</span>
       </span>
     </button>
+
+    <!-- 9. Peta Mitra Inhouse (PIN Protected) -->
+    <button type="button" class="sidebar-item" id="btnMitraMap" onclick="openMitraPinModal()" aria-label="Peta Mitra Inhouse">
+      <svg class="sidebar-svg" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/>
+      </svg>
+      <span class="sidebar-flyout">
+        <span class="sidebar-flyout-title">Peta Mitra Inhouse &#8599;</span>
+        <span class="sidebar-flyout-sub">Buka portal kinerja mitra (PIN)</span>
+      </span>
+    </button>
   </nav>
 
   <!-- Bawah Sidebar: Status Data + Vertical Light/Dark Switcher -->
@@ -6913,7 +6924,7 @@
           </div>
           <div>
             <h3 id="pinModalTitle" class="pin-modal-title">Otorisasi Unduh Raw Pivot</h3>
-            <p class="pin-modal-subtitle">Masukkan 6 digit PIN keamanan untuk mengekspor seluruh detail transaksi (.xlsx).</p>
+            <p id="pinModalSubtitle" class="pin-modal-subtitle">Masukkan 6 digit PIN keamanan untuk mengekspor seluruh detail transaksi (.xlsx).</p>
           </div>
         </div>
         <button type="button" class="pin-modal-close" aria-label="Tutup dialog PIN" onclick="closeRawExportPinModal()">
@@ -6928,7 +6939,7 @@
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
           <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
         </svg>
-        <span>Filter aktif:</span>
+        <span id="pinScopePrefix">Filter aktif:</span>
         <strong id="pinExportScopeLabel">Semua Data</strong>
       </div>
 
@@ -6953,7 +6964,7 @@
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
           </svg>
-          Wajib PIN tiap unduh
+          <span id="pinStrictNoteText">Wajib PIN tiap unduh</span>
         </span>
       </div>
 
@@ -15419,24 +15430,68 @@
     return label || 'Semua Data';
   }
 
+  let pinModalMode = 'raw_export'; // 'raw_export' | 'mitra'
+
+  function configurePinModalCopy(mode) {
+    pinModalMode = mode;
+    const titleEl = document.getElementById('pinModalTitle');
+    const subEl = document.getElementById('pinModalSubtitle');
+    const prefixEl = document.getElementById('pinScopePrefix');
+    const scopeEl = document.getElementById('pinExportScopeLabel');
+    const noteEl = document.getElementById('pinStrictNoteText');
+    const submitTxt = document.getElementById('btnSubmitRawPinText');
+
+    if (mode === 'mitra') {
+      if (titleEl) titleEl.textContent = 'Akses Peta Mitra Inhouse';
+      if (subEl) subEl.textContent = 'Masukkan 6 digit PIN otorisasi untuk membuka Peta Kinerja Mitra di tab baru.';
+      if (prefixEl) prefixEl.textContent = 'Tujuan:';
+      if (scopeEl) scopeEl.textContent = 'Portal Peta Mitra Inhouse (/mitra)';
+      if (noteEl) noteEl.textContent = 'Wajib PIN tiap akses';
+      if (submitTxt) submitTxt.textContent = 'Verifikasi & Buka';
+    } else {
+      if (titleEl) titleEl.textContent = 'Otorisasi Unduh Raw Pivot';
+      if (subEl) subEl.textContent = 'Masukkan 6 digit PIN keamanan untuk mengekspor seluruh detail transaksi (.xlsx).';
+      if (prefixEl) prefixEl.textContent = 'Filter aktif:';
+      if (scopeEl) scopeEl.textContent = getRawExportScopeSummary();
+      if (noteEl) noteEl.textContent = 'Wajib PIN tiap unduh';
+      if (submitTxt) submitTxt.textContent = 'Verifikasi & Unduh';
+    }
+  }
+
   function openRawExportPinModal() {
     const overlay = document.getElementById('rawExportPinModalOverlay');
     if (!overlay) return;
     initRawPinInputs();
     isRawExportDownloading = false;
-
-    const scopeEl = document.getElementById('pinExportScopeLabel');
-    if (scopeEl) scopeEl.textContent = getRawExportScopeSummary();
+    configurePinModalCopy('raw_export');
 
     const cancelBtn = document.getElementById('btnCancelRawPin');
     const submitBtn = document.getElementById('btnSubmitRawPin');
-    const submitTxt = document.getElementById('btnSubmitRawPinText');
     if (cancelBtn) cancelBtn.disabled = false;
     if (submitBtn) submitBtn.disabled = true;
-    if (submitTxt) submitTxt.textContent = 'Verifikasi & Unduh';
 
     overlay.style.display = 'flex';
     // Strict mode: always clear every PIN box and reset mask on every open
+    resetRawPinInputs(true);
+  }
+
+  function openMitraPinModal() {
+    if (!window.location.protocol.startsWith('http')) {
+      alert('Portal Peta Mitra Inhouse membutuhkan server POS aktif.');
+      return;
+    }
+    const overlay = document.getElementById('rawExportPinModalOverlay');
+    if (!overlay) return;
+    initRawPinInputs();
+    isRawExportDownloading = false;
+    configurePinModalCopy('mitra');
+
+    const cancelBtn = document.getElementById('btnCancelRawPin');
+    const submitBtn = document.getElementById('btnSubmitRawPin');
+    if (cancelBtn) cancelBtn.disabled = false;
+    if (submitBtn) submitBtn.disabled = true;
+
+    overlay.style.display = 'flex';
     resetRawPinInputs(true);
   }
 
@@ -15479,6 +15534,7 @@
     }
 
     isRawExportDownloading = true;
+    const isMitraMode = (pinModalMode === 'mitra');
     const inputs = getRawPinInputs();
     const cancelBtn = document.getElementById('btnCancelRawPin');
     const submitBtn = document.getElementById('btnSubmitRawPin');
@@ -15490,8 +15546,8 @@
     inputs.forEach(el => { el.disabled = true; });
     if (cancelBtn) cancelBtn.disabled = true;
     if (submitBtn) submitBtn.disabled = true;
-    if (submitTxt) submitTxt.textContent = 'Memverifikasi & Mengunduh...';
-    if (mainBtnText && mainBtnEl) {
+    if (submitTxt) submitTxt.textContent = isMitraMode ? 'Memverifikasi Akses...' : 'Memverifikasi & Mengunduh...';
+    if (!isMitraMode && mainBtnText && mainBtnEl) {
       mainBtnText.textContent = 'Menyiapkan...';
       mainBtnEl.disabled = true;
       mainBtnEl.style.opacity = '0.72';
@@ -15499,6 +15555,38 @@
     }
 
     try {
+      if (isMitraMode) {
+        const resp = await fetch('/api/mitra/auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({ pin })
+        });
+        const resData = await resp.json().catch(() => ({}));
+        if (!resp.ok || !resData.ok) {
+          isRawExportDownloading = false;
+          if (cancelBtn) cancelBtn.disabled = false;
+          if (submitTxt) submitTxt.textContent = 'Verifikasi & Buka';
+          if (resp.status === 401 || resp.status === 429) {
+            resetRawPinInputs(true);
+            showRawPinError(resData.error || 'PIN 6 digit tidak valid.');
+          } else {
+            inputs.forEach(el => { el.disabled = false; });
+            syncRawPinBoxState();
+            showRawPinError(resData.error || ('Gagal verifikasi akses (HTTP ' + resp.status + ').'));
+          }
+          return;
+        }
+        isRawExportDownloading = false;
+        closeRawExportPinModal(null, true);
+        const mitraUrl = resData.redirect || '/mitra';
+        const openedTab = window.open(mitraUrl, '_blank');
+        if (!openedTab && typeof showFilterToast === 'function') {
+          showFilterToast('Akses disetujui! Izinkan pop-up browser atau buka /mitra di tab baru.');
+        }
+        return;
+      }
+
       const resp = await fetch('/download', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

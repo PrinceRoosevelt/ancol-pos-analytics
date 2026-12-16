@@ -1,9 +1,11 @@
 import gzip
+import hashlib
 import hmac
 import json
 import math
 import os
 import re
+import secrets
 import sys
 import time
 from collections import OrderedDict, defaultdict
@@ -18,7 +20,7 @@ if sys.platform == 'win32':
     sys.stdout.reconfigure(encoding='utf-8', errors='replace')
     sys.stderr.reconfigure(encoding='utf-8', errors='replace')
 
-from flask import Flask, Response, jsonify, render_template, request, send_file
+from flask import Flask, Response, jsonify, make_response, render_template, request, send_file, send_from_directory
 from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
@@ -4815,6 +4817,144 @@ def api_sync_google_sheets():
         }), 500
 
 
+
+
+# ==========================================================================
+# PORTAL PETA MITRA INHOUSE (TERISOLASI & DIPROTEKSI PIN + SIGNED SESSION)
+# ==========================================================================
+MITRA_PIN = os.environ.get("MITRA_PIN", "125250")
+MITRA_DIR = Path(__file__).resolve().parent / "REPORT mitra inhouse"
+MITRA_IMAGE_DIR = MITRA_DIR / "image"
+_MITRA_COOKIE_NAME = "ancol_mitra_session"
+_MITRA_SESSION_TTL = 1800  # 30 menit
+_MITRA_SIGNING_KEY = (
+    os.environ.get("MITRA_SESSION_SECRET", "").encode("utf-8")
+    or secrets.token_bytes(32)
+)
+_mitra_rate_lock = Lock()
+_mitra_failed_attempts: dict[str, list[float]] = {}
+_MITRA_MAX_ATTEMPTS = 5
+_MITRA_WINDOW_SECONDS = 60
+
+
+def _make_mitra_token() -> str:
+    """Create an HMAC-SHA256 signed expiry token for /mitra access."""
+    exp = str(int(time.time()) + _MITRA_SESSION_TTL)
+    sig = hmac.new(_MITRA_SIGNING_KEY, exp.encode("ascii"), hashlib.sha256).hexdigest()
+    return f"{exp}.{sig}"
+
+
+def _is_mitra_authorized() -> bool:
+    """Verify signed session cookie for /mitra and /mitra/image/*."""
+    token = request.cookies.get(_MITRA_COOKIE_NAME, "")
+    if not token or "." not in token:
+        return False
+    exp_str, sig = token.split(".", 1)
+    if not exp_str.isdigit():
+        return False
+    if int(exp_str) < int(time.time()):
+        return False
+    expected = hmac.new(_MITRA_SIGNING_KEY, exp_str.encode("ascii"), hashlib.sha256).hexdigest()
+    return hmac.compare_digest(sig, expected)
+
+
+@app.route("/api/mitra/auth", methods=["POST"])
+def auth_mitra_portal():
+    """Validate 6-digit PIN and issue HttpOnly signed session cookie for /mitra."""
+    req_data = request.get_json(silent=True) or {}
+    submitted_pin = str(
+        req_data.get("pin")
+        or request.form.get("pin")
+        or ""
+    ).strip()
+
+    client_ip = _get_client_ip()
+    now = time.time()
+    with _mitra_rate_lock:
+        recent_fails = [
+            ts for ts in _mitra_failed_attempts.get(client_ip, [])
+            if now - ts < _MITRA_WINDOW_SECONDS
+        ]
+        _mitra_failed_attempts[client_ip] = recent_fails
+        if len(recent_fails) >= _MITRA_MAX_ATTEMPTS:
+            wait_sec = max(1, int(_MITRA_WINDOW_SECONDS - (now - recent_fails[0])))
+            return jsonify({
+                "ok": False,
+                "error": f"Terlalu banyak percobaan PIN salah. Coba lagi dalam {wait_sec} detik.",
+            }), 429
+
+    if not submitted_pin or not hmac.compare_digest(submitted_pin, MITRA_PIN):
+        with _mitra_rate_lock:
+            _mitra_failed_attempts.setdefault(client_ip, []).append(now)
+            remaining = max(0, _MITRA_MAX_ATTEMPTS - len(_mitra_failed_attempts[client_ip]))
+        return jsonify({
+            "ok": False,
+            "error": (
+                f"PIN 6 digit tidak valid. Sisa percobaan sebelum jeda: {remaining}x."
+                if remaining > 0
+                else "Terlalu banyak percobaan PIN salah. Coba lagi dalam 60 detik."
+            ),
+        }), 401
+
+    with _mitra_rate_lock:
+        _mitra_failed_attempts.pop(client_ip, None)
+
+    is_https = request.is_secure or request.headers.get("X-Forwarded-Proto", "").lower() == "https"
+    resp = make_response(jsonify({"ok": True, "redirect": "/mitra"}))
+    resp.set_cookie(
+        _MITRA_COOKIE_NAME,
+        _make_mitra_token(),
+        max_age=_MITRA_SESSION_TTL,
+        httponly=True,
+        samesite="Lax",
+        secure=is_https,
+        path="/mitra",
+    )
+    return resp
+
+
+@app.route("/mitra")
+@app.route("/mitra/")
+def serve_mitra_portal():
+    """Serve Peta Mitra Inhouse only to authenticated PIN sessions."""
+    if not _is_mitra_authorized():
+        locked_html = """<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Akses Terkunci — Peta Mitra Inhouse</title>
+<style>
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:#f4f7fc;color:#00205B;padding:20px;}
+  .card{max-width:420px;width:100%;background:#fff;border:1px solid rgba(0,32,91,.12);border-radius:18px;padding:28px;box-shadow:0 14px 36px rgba(0,32,91,.10);text-align:center;}
+  h1{font-size:18px;margin:0 0 8px;font-weight:800;} p{font-size:13.5px;color:#5c7094;line-height:1.55;margin:0 0 20px;}
+  a{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 18px;border-radius:10px;background:#0033A0;color:#fff;text-decoration:none;font-weight:700;font-size:13px;}
+</style></head><body><div class="card"><h1>Akses Terkunci (PIN Diperlukan)</h1>
+<p>Portal <strong>Peta Mitra Inhouse</strong> hanya dapat dibuka setelah otorisasi PIN 6 digit melalui sidebar Dashboard Utama Ancol POS.</p>
+<a href="/">Kembali ke Dashboard Utama</a></div></body></html>"""
+        resp = make_response(locked_html, 401)
+        resp.headers["Cache-Control"] = "no-store, private"
+        return resp
+
+    index_path = MITRA_DIR / "index.html"
+    if not index_path.is_file():
+        return jsonify({"ok": False, "error": "File portal Peta Mitra Inhouse tidak ditemukan."}), 404
+
+    html_content = index_path.read_text(encoding="utf-8", errors="replace")
+    if "<base " not in html_content.lower():
+        html_content = html_content.replace("<head>", '<head>\n  <base href="/mitra/">', 1)
+
+    resp = make_response(html_content, 200)
+    resp.headers["Content-Type"] = "text/html; charset=utf-8"
+    resp.headers["Cache-Control"] = "no-store, private"
+    return resp
+
+
+@app.route("/mitra/image/<path:filename>")
+def serve_mitra_image(filename: str):
+    """Serve only web assets inside REPORT mitra inhouse/image for valid sessions."""
+    if not _is_mitra_authorized():
+        return jsonify({"ok": False, "error": "Unauthorized"}), 401
+    resp = send_from_directory(MITRA_IMAGE_DIR, filename)
+    resp.headers["Cache-Control"] = "private, max-age=1800"
+    return resp
 
 
 if __name__ == "__main__":
