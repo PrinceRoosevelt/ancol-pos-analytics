@@ -2090,6 +2090,141 @@
         gap: 12px;
       }
     }
+
+    /* =====================================================================
+       ANCOL FROST MICRO-INTERACTIONS & BUTTON PHYSICS
+       ===================================================================== */
+    @keyframes frostCardIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.985); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .partner-card {
+      animation: frostCardIn 380ms var(--ease) both;
+    }
+
+    .partner-banner-img {
+      transition: transform 420ms var(--ease);
+    }
+
+    .partner-card:hover .partner-banner-img {
+      transform: scale(1.05);
+    }
+
+    .partner-avatar {
+      transition: transform 280ms var(--ease), box-shadow 280ms var(--ease);
+    }
+
+    .partner-card:hover .partner-avatar {
+      transform: translateY(-3px) scale(1.04);
+      box-shadow: 0 10px 22px rgba(0, 51, 160, 0.20);
+    }
+
+    .partner-cta,
+    .hero-btn-primary,
+    .btn-primary {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .partner-cta::after,
+    .hero-btn-primary::after,
+    .btn-primary::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.34) 50%, transparent 80%);
+      transition: left 520ms var(--ease);
+      pointer-events: none;
+    }
+
+    .partner-cta:hover::after,
+    .partner-card:hover .partner-cta::after,
+    .hero-btn-primary:hover::after,
+    .btn-primary:hover::after {
+      left: 140%;
+    }
+
+    .partner-cta .cta-arrow {
+      display: inline-block;
+      transition: transform 220ms var(--ease);
+    }
+
+    .partner-card:hover .partner-cta .cta-arrow,
+    .partner-cta:hover .cta-arrow {
+      transform: translateX(4px);
+    }
+
+    .partner-cta:active,
+    .hero-btn-primary:active,
+    .hero-btn-ghost:active,
+    .zone-pill:active,
+    .btn:active:not(:disabled) {
+      transform: scale(0.96) !important;
+    }
+
+    .zone-pills {
+      background: rgba(255, 255, 255, 0.52);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      padding: 4px;
+      border-radius: 999px;
+      box-shadow: inset 0 1px 2px rgba(0, 32, 91, 0.04);
+    }
+
+    [data-theme="dark"] .zone-pills {
+      background: rgba(22, 34, 51, 0.72);
+      border-color: rgba(197, 206, 219, 0.16);
+    }
+
+    .zone-pill {
+      transition: background 200ms var(--ease), color 200ms var(--ease), box-shadow 200ms var(--ease), transform 140ms var(--ease);
+    }
+
+    .zone-pill.active {
+      box-shadow: 0 4px 12px rgba(0, 51, 160, 0.24);
+    }
+
+    #themeToggleBtn svg,
+    #toggleAdminPhotoBtn svg {
+      transition: transform 340ms var(--ease);
+    }
+
+    #themeToggleBtn:hover svg {
+      transform: rotate(24deg) scale(1.1);
+    }
+
+    #toggleAdminPhotoBtn:hover svg {
+      transform: scale(1.1) rotate(-6deg);
+    }
+
+    .board-row {
+      border-radius: 12px;
+      transition: background 180ms var(--ease), transform 180ms var(--ease), box-shadow 180ms var(--ease);
+    }
+
+    .board-row:hover {
+      background: rgba(255, 255, 255, 0.88);
+      transform: translateX(3px);
+      box-shadow: 0 4px 12px rgba(0, 32, 91, 0.06);
+    }
+
+    [data-theme="dark"] .board-row:hover {
+      background: rgba(34, 50, 74, 0.85);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .partner-card, .partner-cta::after, .hero-btn-primary::after, .btn-primary::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -2840,6 +2975,7 @@
           const statusText = rep ? (rep.isReal ? 'REAL PDF' : 'SIMULASI') : 'NO PDF';
           const card = document.createElement('article');
           card.className = 'partner-card';
+          card.style.animationDelay = `${Math.min(idx * 28, 320)}ms`;
           card.innerHTML = `
             <div class="partner-banner zone-${m.zone}">
               ${getPartnerBannerMedia(m, 'partner-banner-img')}
@@ -2857,7 +2993,7 @@
               <div class="partner-meta" title="${m.zoneLabel} • ${m.category}">${m.zoneLabel}</div>
               <div class="partner-rev">${st ? shortRp(st.totalRev) : 'Menunggu PDF'}</div>
               <div class="partner-split-sub">${st ? ('Dept. Retail ' + m.ancolPct + '%: ' + shortRp(st.totalAncol)) : (m.category + ' • Bagi Hasil ' + m.mitraPct + '/' + m.ancolPct)}</div>
-              <button type="button" class="partner-cta" data-open-detail="${m.id}">Lihat Detail</button>
+              <button type="button" class="partner-cta" data-open-detail="${m.id}">Lihat Detail <span class="cta-arrow" aria-hidden="true">→</span></button>
             </div>`;
 
           card.querySelector('[data-open-detail]').addEventListener('click', () => openMitraModal(m.id));
