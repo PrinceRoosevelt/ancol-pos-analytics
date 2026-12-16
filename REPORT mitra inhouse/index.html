@@ -2368,6 +2368,227 @@
       outline: 2px solid var(--brand-sky);
       border-color: var(--brand);
     }
+
+    /* =====================================================================
+       SLIDE-OVER RENT & MITRA SWITCH SIMULATOR DRAWER
+       ===================================================================== */
+    .rent-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(0, 20, 60, 0.36);
+      backdrop-filter: blur(4px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 240ms var(--ease);
+    }
+
+    .rent-drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .rent-drawer-panel {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      bottom: 12px;
+      width: min(740px, calc(100vw - 24px));
+      z-index: 121;
+      border-radius: 26px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(22px) saturate(165%);
+      -webkit-backdrop-filter: blur(22px) saturate(165%);
+      border: 1.5px solid rgba(255, 255, 255, 0.96);
+      box-shadow: -16px 0 48px rgba(0, 20, 60, 0.24);
+      transform: translateX(108%);
+      transition: transform 320ms var(--ease);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    [data-theme="dark"] .rent-drawer-panel {
+      background: rgba(18, 30, 48, 0.96);
+      border-color: rgba(197, 206, 219, 0.22);
+      color: var(--text);
+    }
+
+    .rent-drawer-panel.open {
+      transform: translateX(0);
+    }
+
+    .rent-drawer-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .rent-drawer-body {
+      padding: 18px 20px 24px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .rent-sim-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .rent-tax-toggle {
+      display: inline-flex;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .rent-tax-btn {
+      min-height: 34px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 180ms var(--ease);
+    }
+
+    .rent-tax-btn.active {
+      background: #0033A0;
+      color: #ffffff;
+      box-shadow: 0 4px 10px rgba(0, 51, 160, 0.22);
+    }
+
+    .rent-input-box {
+      width: 100%;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-solid);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rent-status-headline {
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      margin: 12px 0 4px;
+      line-height: 1.1;
+    }
+
+    .rent-formula-card {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--text);
+    }
+
+    .rent-gauge-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .rent-gauge-stack {
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(0, 32, 91, 0.12);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .rent-tier {
+      position: relative;
+      padding: 14px 36px 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 800;
+      transition: filter 180ms var(--ease), transform 180ms var(--ease);
+      opacity: 0.78;
+    }
+
+    .rent-tier.is-active {
+      opacity: 1;
+      filter: saturate(1.15);
+      box-shadow: inset 0 0 0 2.5px rgba(0, 32, 91, 0.85);
+      z-index: 2;
+    }
+
+    .rent-tier-arrow {
+      position: absolute;
+      right: 10px;
+      font-size: 18px;
+      opacity: 0;
+      transform: translateX(6px);
+      transition: opacity 200ms var(--ease), transform 200ms var(--ease);
+    }
+
+    .rent-tier.is-active .rent-tier-arrow {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .rent-tier.t-toohigh { background: #e1004c; color: #ffffff; }
+    .rent-tier.t-quitehigh { background: #fda4af; color: #4c0519; }
+    .rent-tier.t-wise { background: #65c466; color: #052e16; }
+    .rent-tier.t-under { background: #cbd5e1; color: #0f172a; }
+
+    .rent-wise-card {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(5, 150, 105, 0.08);
+      border: 1px solid rgba(5, 150, 105, 0.25);
+      text-align: center;
+    }
+
+    .rent-wise-title {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.22em;
+      color: #0d9488;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .rent-wise-val {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    @media (max-width: 720px) {
+      .rent-drawer-panel {
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: 100vw;
+        border-radius: 0;
+      }
+      .rent-sim-grid {
+        grid-template-columns: 1fr;
+      }
+    }
   </style>
 </head>
 <body>
@@ -2395,6 +2616,19 @@
           <button type="button" class="sim-toggle" id="simToggleBtn" title="Tampilkan estimasi simulasi untuk semua 17 mitra">
             <span class="switch-track"><span class="switch-thumb"></span></span>
             <span>Mode Simulasi 17 Mitra</span>
+          </button>
+
+          <button type="button" class="btn" id="openRentSimTopBtn" title="Buka Simulasi Sewa & Ganti Mitra">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+              <line x1="8" y1="6" x2="16" y2="6"></line>
+              <line x1="8" y1="10" x2="10" y2="10"></line>
+              <line x1="12" y1="10" x2="14" y2="10"></line>
+              <line x1="8" y1="14" x2="10" y2="14"></line>
+              <line x1="12" y1="14" x2="16" y2="14"></line>
+              <line x1="8" y1="18" x2="16" y2="18"></line>
+            </svg>
+            <span>Simulasi Sewa</span>
           </button>
 
           <button type="button" class="btn" id="toggleAdminPhotoBtn" title="Aktifkan mode edit foto banner masing-masing resto (Admin)">
@@ -2599,6 +2833,15 @@
 
         <div class="modal-header-actions">
           <select class="period-select" id="modalPeriodSelect" aria-label="Pilih bulan detail mitra"></select>
+          <button type="button" class="btn" id="openRentSimModalBtn" title="Buka slide-over simulasi harga sewa / ganti mitra">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+              <line x1="8" y1="6" x2="16" y2="6"></line>
+              <line x1="8" y1="14" x2="16" y2="14"></line>
+              <line x1="8" y1="18" x2="16" y2="18"></line>
+            </svg>
+            <span>Simulasi Sewa / Mitra</span>
+          </button>
           <button type="button" class="btn" id="copyWaBtn" title="Salin ringkasan eksekutif untuk WhatsApp">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -2711,6 +2954,71 @@
       </div>
     </div>
   </div>
+
+  <!-- Slide-Over Rent & Mitra Replacement Simulator Drawer -->
+  <div class="rent-drawer-backdrop" id="rentSimBackdrop"></div>
+  <aside class="rent-drawer-panel" id="rentSimDrawer" role="dialog" aria-modal="true" aria-labelledby="rentSimTitle">
+    <div class="rent-drawer-head">
+      <div>
+        <h3 id="rentSimTitle" style="margin:0;font-size:16.5px;font-weight:800;color:var(--text);">Simulasi Pengajuan Sewa &amp; Ganti Mitra</h3>
+        <div id="rentSimSubtitle" style="font-size:12px;color:var(--muted);margin-top:2px;">Evaluasi kelayakan nominal pengajuan terhadap omset titik existing (Pajak 11%).</div>
+      </div>
+      <button type="button" class="btn btn-icon" id="closeRentSimBtn" aria-label="Tutup simulasi sewa">✕</button>
+    </div>
+
+    <div class="rent-drawer-body">
+      <div class="rent-sim-grid">
+        <div>
+          <div class="rent-tax-toggle" role="group" aria-label="Status Pajak Pengajuan">
+            <button type="button" class="rent-tax-btn active" id="rentTaxExcludeBtn" data-tax="exclude">Exclude Pajak</button>
+            <button type="button" class="rent-tax-btn" id="rentTaxIncludeBtn" data-tax="include">Include Pajak</button>
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <label for="rentNominalInput" style="display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:5px;">Masukkan Pengajuan Nominal (Rp)</label>
+            <input type="text" inputmode="numeric" id="rentNominalInput" class="rent-input-box" value="Rp 8.000.000" placeholder="Rp 0" />
+          </div>
+
+          <div style="margin-bottom:8px;">
+            <label for="rentOmsetInput" style="display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:5px;">Omset Acuan / Bulan (Titik / Estimasi Mitra Baru)</label>
+            <input type="text" inputmode="numeric" id="rentOmsetInput" class="rent-input-box" value="Rp 15.000.000" placeholder="Rp 0" />
+          </div>
+
+          <div id="rentStatusHeadline" class="rent-status-headline" style="color:#e1004c;">TOO HIGH</div>
+          <div id="rentShareSummary" style="font-size:12.5px;font-weight:700;color:var(--muted);">Rasio Beban Sewa: 59.2% dari Omset</div>
+
+          <div class="rent-formula-card" id="rentFormulaCard"></div>
+        </div>
+
+        <div class="rent-gauge-wrap">
+          <div class="rent-gauge-stack" aria-label="Indikator Kelayakan Sewa">
+            <div class="rent-tier t-toohigh" id="tierTooHigh">
+              <div><div style="font-size:16px;">TOO HIGH</div><div style="font-size:11px;font-weight:600;opacity:0.9;">&gt; 50% dari omset</div></div>
+              <span class="rent-tier-arrow">◀</span>
+            </div>
+            <div class="rent-tier t-quitehigh" id="tierQuiteHigh">
+              <div><div style="font-size:16px;">QUITE HIGH</div><div style="font-size:11px;font-weight:600;opacity:0.85;">31% – 50% dari omset</div></div>
+              <span class="rent-tier-arrow">◀</span>
+            </div>
+            <div class="rent-tier t-wise" id="tierWise">
+              <div><div style="font-size:16px;">WISE</div><div style="font-size:11px;font-weight:600;opacity:0.85;">15% – 30% dari omset</div></div>
+              <span class="rent-tier-arrow">◀</span>
+            </div>
+            <div class="rent-tier t-under" id="tierUnder">
+              <div><div style="font-size:16px;">UNDER PRICE</div><div style="font-size:11px;font-weight:600;opacity:0.85;">&lt; 15% dari omset</div></div>
+              <span class="rent-tier-arrow">◀</span>
+            </div>
+          </div>
+
+          <div class="rent-wise-card">
+            <div class="rent-wise-title">WISE RANGE (15% – 30%)</div>
+            <div class="rent-wise-val" id="rentWiseRangeInc">Rp 2.250.000 – Rp 4.500.000</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:4px;" id="rentWiseRangeExc">Exclude Pajak: Rp 2.027.027 – Rp 4.054.054</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
 
   <script>
     (function () {
@@ -4706,8 +5014,144 @@
         renderAll();
       });
 
+      // =========================================================================
+      // 10. SLIDE-OVER RENT & MITRA SWITCH SIMULATOR LOGIC
+      // =========================================================================
+      const rentBackdrop = document.getElementById('rentSimBackdrop');
+      const rentDrawer = document.getElementById('rentSimDrawer');
+      const rentNominalEl = document.getElementById('rentNominalInput');
+      const rentOmsetEl = document.getElementById('rentOmsetInput');
+      let rentTaxMode = 'exclude'; // 'exclude' | 'include'
+
+      function parseDigitsVal(str) {
+        const d = String(str || '').replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+        return d ? parseInt(d, 10) : 0;
+      }
+
+      function bindRupiahLiveInput(inputEl, onChangeFn) {
+        if (!inputEl) return;
+        inputEl.addEventListener('input', () => {
+          const digits = String(inputEl.value || '').replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+          inputEl.value = digits ? ('Rp ' + fmtIDR.format(parseInt(digits, 10))) : '';
+          onChangeFn();
+        });
+        inputEl.addEventListener('blur', () => {
+          if (!inputEl.value.trim()) inputEl.value = 'Rp 0';
+          onChangeFn();
+        });
+      }
+
+      function recalcRentSimulator() {
+        const nominal = parseDigitsVal(rentNominalEl?.value);
+        const omset = parseDigitsVal(rentOmsetEl?.value);
+        const includeVal = (rentTaxMode === 'exclude') ? Math.round(nominal * 1.11) : nominal;
+        const pct = omset > 0 ? (includeVal / omset) * 100 : (includeVal > 0 ? 100 : 0);
+
+        let status = 'UNDER PRICE';
+        let color = '#64748b';
+        let activeTierId = 'tierUnder';
+        if (pct > 50) {
+          status = 'TOO HIGH';
+          color = '#e1004c';
+          activeTierId = 'tierTooHigh';
+        } else if (pct > 30) {
+          status = 'QUITE HIGH';
+          color = '#e11d48';
+          activeTierId = 'tierQuiteHigh';
+        } else if (pct >= 15) {
+          status = 'WISE';
+          color = '#059669';
+          activeTierId = 'tierWise';
+        }
+
+        const headlineEl = document.getElementById('rentStatusHeadline');
+        const shareEl = document.getElementById('rentShareSummary');
+        const formulaEl = document.getElementById('rentFormulaCard');
+        const wiseIncEl = document.getElementById('rentWiseRangeInc');
+        const wiseExcEl = document.getElementById('rentWiseRangeExc');
+
+        if (headlineEl) {
+          headlineEl.textContent = status;
+          headlineEl.style.color = color;
+        }
+        if (shareEl) {
+          shareEl.textContent = omset > 0
+            ? `Rasio Beban Sewa: ${pct.toFixed(1)}% dari Omset (${rp(omset)})`
+            : 'Masukkan Omset Acuan / Bulan untuk menghitung rasio.';
+        }
+
+        ['tierTooHigh', 'tierQuiteHigh', 'tierWise', 'tierUnder'].forEach(id => {
+          document.getElementById(id)?.classList.toggle('is-active', id === activeTierId);
+        });
+
+        const wiseMinInc = Math.round(omset * 0.15);
+        const wiseMaxInc = Math.round(omset * 0.30);
+        const wiseMinExc = Math.round(wiseMinInc / 1.11);
+        const wiseMaxExc = Math.round(wiseMaxInc / 1.11);
+        if (wiseIncEl) wiseIncEl.textContent = `${rp(wiseMinInc)} – ${rp(wiseMaxInc)}`;
+        if (wiseExcEl) wiseExcEl.textContent = `Exclude Pajak: ${rp(wiseMinExc)} – ${rp(wiseMaxExc)}`;
+
+        if (formulaEl) {
+          formulaEl.innerHTML = `
+            <div style="font-weight:800;margin-bottom:4px;">Rincian Perhitungan:</div>
+            <div>1. Status Pengajuan: <strong>${rentTaxMode === 'exclude' ? 'Exclude Pajak (× 111%)' : 'Include Pajak'}</strong></div>
+            <div>Nominal Input: <strong class="tabular">${rp(nominal)}</strong></div>
+            <div>Nilai Include (111%): <strong class="tabular" style="color:var(--brand);">${rp(includeVal)}</strong></div>
+            <div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--border);font-size:11.5px;color:var(--muted);">
+              • <strong>Too High</strong>: &gt; 50% omset<br/>
+              • <strong>Quite High</strong>: 31% – 50% omset<br/>
+              • <strong>Wise</strong>: 15% – 30% omset<br/>
+              • <strong>Under Price</strong>: &lt; 15% omset
+            </div>`;
+        }
+      }
+
+      function openRentSimDrawer(mitraIdOpt) {
+        const targetId = mitraIdOpt || state.selectedMitraId;
+        const m = targetId ? MITRA_LIST.find(x => x.id === targetId) : null;
+        const rep = m ? getReportForMitraPeriod(m.id, state.period) : null;
+        const stats = computeReportStats(rep);
+        const subEl = document.getElementById('rentSimSubtitle');
+
+        if (m && stats && stats.totalRev > 0) {
+          if (rentOmsetEl) rentOmsetEl.value = 'Rp ' + fmtIDR.format(Math.round(stats.totalRev));
+          if (subEl) subEl.textContent = `Acuan titik: ${m.name} (${state.period}) • Bisa diubah untuk simulasi ganti mitra.`;
+        } else if (m) {
+          const estRev = Math.round((m.baseDaily || 10) * 1000000 * 30);
+          if (rentOmsetEl) rentOmsetEl.value = 'Rp ' + fmtIDR.format(estRev);
+          if (subEl) subEl.textContent = `Acuan titik: ${m.name} (Estimasi) • Bisa disesuaikan manual.`;
+        } else {
+          if (subEl) subEl.textContent = 'Simulasi bebas untuk titik baru atau penggantian mitra.';
+        }
+
+        recalcRentSimulator();
+        rentBackdrop?.classList.add('open');
+        rentDrawer?.classList.add('open');
+      }
+
+      function closeRentSimDrawer() {
+        rentBackdrop?.classList.remove('open');
+        rentDrawer?.classList.remove('open');
+      }
+
+      document.getElementById('openRentSimTopBtn')?.addEventListener('click', () => openRentSimDrawer(null));
+      document.getElementById('openRentSimModalBtn')?.addEventListener('click', () => openRentSimDrawer(state.selectedMitraId));
+      document.getElementById('closeRentSimBtn')?.addEventListener('click', closeRentSimDrawer);
+      rentBackdrop?.addEventListener('click', closeRentSimDrawer);
+
+      document.querySelectorAll('.rent-tax-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          rentTaxMode = btn.getAttribute('data-tax') || 'exclude';
+          document.querySelectorAll('.rent-tax-btn').forEach(b => b.classList.toggle('active', b === btn));
+          recalcRentSimulator();
+        });
+      });
+      bindRupiahLiveInput(rentNominalEl, recalcRentSimulator);
+      bindRupiahLiveInput(rentOmsetEl, recalcRentSimulator);
+
       window.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
+          if (rentDrawer && rentDrawer.classList.contains('open')) { closeRentSimDrawer(); return; }
           if (detailModal.classList.contains('open')) closeMitraModal();
           if (uploadModal.classList.contains('open')) closeUploadModal();
         }
