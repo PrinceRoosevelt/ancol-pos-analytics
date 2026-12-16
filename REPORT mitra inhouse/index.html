@@ -1458,6 +1458,550 @@
       opacity: 1;
       transform: translate(-50%, 0);
     }
+
+    /* =====================================================================
+       MODERN LANDING PAGE REDESIGN (HERO + PARTNER CARDS + ANALYTICS SPLIT)
+       ===================================================================== */
+    .main-stage {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 18px 20px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .hero-showcase {
+      position: relative;
+      overflow: hidden;
+      border-radius: 26px;
+      padding: 32px 34px;
+      background: linear-gradient(135deg, #0033A0 0%, #006EB3 52%, #00B5E2 100%);
+      color: #ffffff;
+      box-shadow: 0 20px 44px -12px rgba(0, 32, 91, 0.28);
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .hero-showcase::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 82% 18%, rgba(255, 255, 255, 0.22) 0%, transparent 45%),
+                  radial-gradient(circle at 10% 90%, rgba(0, 32, 91, 0.35) 0%, transparent 50%);
+      pointer-events: none;
+    }
+
+    .hero-showcase::after {
+      content: "";
+      position: absolute;
+      left: -5%;
+      right: -5%;
+      bottom: -48px;
+      height: 92px;
+      background: var(--bg);
+      transform: rotate(-2.2deg);
+      pointer-events: none;
+      opacity: 0.14;
+    }
+
+    .hero-left {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .hero-title {
+      font-size: clamp(24px, 3vw, 36px);
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    .hero-desc {
+      font-size: 14px;
+      line-height: 1.55;
+      color: rgba(255, 255, 255, 0.88);
+      max-width: 560px;
+      margin: 0;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .hero-btn-primary {
+      min-height: 40px;
+      padding: 0 18px;
+      border-radius: 999px;
+      border: none;
+      background: #ffffff;
+      color: #00205B;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 8px 20px rgba(0, 20, 60, 0.18);
+      transition: transform 180ms var(--ease), box-shadow 180ms var(--ease);
+    }
+
+    .hero-btn-primary:hover { transform: translateY(-1px); }
+    .hero-btn-primary:active { transform: scale(0.98); }
+
+    .hero-btn-ghost {
+      min-height: 40px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.36);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background 180ms var(--ease), transform 180ms var(--ease);
+    }
+
+    .hero-btn-ghost:hover { background: rgba(255, 255, 255, 0.22); }
+    .hero-btn-ghost:active { transform: scale(0.98); }
+
+    .hero-metrics-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 6px;
+      max-width: 560px;
+    }
+
+    .hero-metric-box {
+      padding: 11px 14px;
+      border-radius: 16px;
+      background: rgba(0, 20, 60, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.20);
+      backdrop-filter: blur(8px);
+    }
+
+    .hero-metric-label {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: rgba(255, 255, 255, 0.78);
+      margin-bottom: 3px;
+    }
+
+    .hero-metric-val {
+      display: block;
+      font-size: 16px;
+      font-weight: 800;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hero-featured-card {
+      position: relative;
+      z-index: 1;
+      background: var(--surface-solid);
+      color: var(--text);
+      border-radius: 22px;
+      padding: 14px;
+      box-shadow: 0 22px 48px rgba(0, 20, 60, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      cursor: pointer;
+      transition: transform 200ms var(--ease), box-shadow 200ms var(--ease);
+    }
+
+    .hero-featured-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 28px 56px rgba(0, 20, 60, 0.34);
+    }
+
+    .hero-featured-media {
+      position: relative;
+      height: 184px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #dbeafe, #bae6fd);
+    }
+
+    .hero-featured-media img.hero-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .hero-featured-rank {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(0, 32, 91, 0.84);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      backdrop-filter: blur(6px);
+    }
+
+    .hero-featured-foot {
+      padding: 14px 6px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .hero-featured-id {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .hero-featured-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      object-fit: contain;
+      background: #ffffff;
+      padding: 4px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+    }
+
+    /* Section Headers */
+    .section-block {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .section-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-icon-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #00205B;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    [data-theme="dark"] .section-icon-dot {
+      background: #37E0D0;
+      color: #0E1726;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+
+    .section-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-left: 6px;
+    }
+
+    /* Partner Cards Grid ("The Best Artists" style) */
+    .partner-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(236px, 1fr));
+      gap: 16px;
+    }
+
+    .partner-card {
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      transition: transform 200ms var(--ease), box-shadow 200ms var(--ease), border-color 200ms var(--ease);
+    }
+
+    .partner-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-strong);
+    }
+
+    .partner-banner {
+      position: relative;
+      height: 124px;
+      background: linear-gradient(135deg, #dbeafe 0%, #e0f2fe 100%);
+      overflow: hidden;
+    }
+
+    .partner-banner.zone-barat { background: linear-gradient(135deg, #0033A0 0%, #00B5E2 100%); }
+    .partner-banner.zone-tengah { background: linear-gradient(135deg, #006EB3 0%, #38bdf8 100%); }
+    .partner-banner.zone-lagoon { background: linear-gradient(135deg, #00A497 0%, #34d399 100%); }
+    .partner-banner.zone-timur { background: linear-gradient(135deg, #5C068C 0%, #c084fc 100%); }
+
+    .partner-banner-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .partner-banner-watermark {
+      position: absolute;
+      right: -12px;
+      bottom: -16px;
+      width: 96px;
+      height: 96px;
+      opacity: 0.14;
+      object-fit: contain;
+      filter: brightness(0) invert(1);
+      pointer-events: none;
+    }
+
+    .partner-banner-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      background: rgba(255, 255, 255, 0.92);
+      color: #00205B;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+    }
+
+    .partner-photo-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      min-height: 30px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      background: rgba(0, 32, 91, 0.82);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      gap: 5px;
+      backdrop-filter: blur(6px);
+      z-index: 3;
+    }
+
+    body.admin-photo-mode .partner-photo-btn {
+      display: inline-flex;
+    }
+
+    .partner-photo-btn:hover {
+      background: #0033A0;
+    }
+
+    .partner-avatar-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: -32px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .partner-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      object-fit: contain;
+      background: #ffffff;
+      padding: 6px;
+      border: 3px solid var(--surface-solid);
+      box-shadow: 0 6px 16px rgba(0, 32, 91, 0.14);
+    }
+
+    .partner-body {
+      padding: 10px 14px 14px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex: 1;
+    }
+
+    .partner-name {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .partner-meta {
+      font-size: 11.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .partner-rev {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--brand);
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+
+    [data-theme="dark"] .partner-rev {
+      color: #37E0D0;
+    }
+
+    .partner-split-sub {
+      font-size: 11px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 6px;
+    }
+
+    .partner-cta {
+      margin-top: auto;
+      width: 100%;
+      min-height: 38px;
+      border-radius: 999px;
+      border: none;
+      background: #0033A0;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 180ms var(--ease), transform 140ms var(--ease);
+    }
+
+    .partner-cta:hover { background: #00205B; }
+    .partner-cta:active { transform: scale(0.98); }
+
+    [data-theme="dark"] .partner-cta {
+      background: #37E0D0;
+      color: #0E1726;
+    }
+
+    /* Bottom Analytics Split (Grafik Komparasi + Peringkat) */
+    .analytics-split {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .analytics-panel {
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .analytics-board {
+      position: static !important;
+      width: auto !important;
+      max-height: none !important;
+      background: var(--surface-solid) !important;
+      box-shadow: var(--shadow-sm) !important;
+      border-radius: 20px !important;
+    }
+
+    .analytics-board .board-list {
+      max-height: 340px;
+      overflow-y: auto;
+    }
+
+    .comparison-canvas-wrap {
+      position: relative;
+      width: 100%;
+      min-height: 300px;
+      flex: 1;
+    }
+
+    @media (max-width: 980px) {
+      .hero-showcase {
+        grid-template-columns: 1fr;
+        padding: 24px 20px;
+      }
+      .analytics-split {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .hero-metrics-row {
+        grid-template-columns: 1fr;
+      }
+      .partner-cards-grid {
+        grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+        gap: 12px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1477,22 +2021,22 @@
               <span>Ancol Mitra Inhouse</span>
               <span class="phase-pill">Tahap 1 • Prototype Lokal</span>
             </h1>
-            <div class="brand-sub">Peta Interaktif 17 Mitra Kuliner &amp; Retail Kawasan Ancol • Terisolasi penuh dari sistem POS Merchandise</div>
+            <div class="brand-sub">Portal Kinerja 17 Mitra Kuliner &amp; Retail Kawasan Ancol • Terisolasi penuh dari sistem POS Merchandise</div>
           </div>
         </div>
 
         <div class="actions-group">
-          <button type="button" class="sim-toggle" id="simToggleBtn" title="Tampilkan estimasi simulasi untuk semua 17 mitra agar vibe peta & grafik teruji">
+          <button type="button" class="sim-toggle" id="simToggleBtn" title="Tampilkan estimasi simulasi untuk semua 17 mitra">
             <span class="switch-track"><span class="switch-thumb"></span></span>
             <span>Mode Simulasi 17 Mitra</span>
           </button>
 
-          <button type="button" class="btn is-active" id="toggleLabelsBtn" title="Tampilkan / sembunyikan badge omset di peta">
+          <button type="button" class="btn" id="toggleAdminPhotoBtn" title="Aktifkan mode edit foto banner masing-masing resto (Admin)">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
-              <line x1="7" y1="7" x2="7.01" y2="7"></line>
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+              <circle cx="12" cy="13" r="4"></circle>
             </svg>
-            <span>Label Omset</span>
+            <span>Edit Foto Resto</span>
           </button>
 
           <button type="button" class="btn btn-primary" id="openUploadBtn">
@@ -1559,68 +2103,110 @@
       <button type="button" class="btn" id="disableSimBtn" style="min-height:32px;font-size:11.5px;">Kembali ke Data Real Saja</button>
     </div>
 
-    <div class="map-shell">
-      <div class="map-viewport" id="mapViewport">
-        <div class="map-canvas" id="mapCanvas">
-          <img src="./image/map_ancol_web.jpg" alt="Peta Kawasan Mitra Inhouse Ancol" class="map-img" draggable="false" />
-          <div id="hotspotsLayer"></div>
-        </div>
+    <input type="file" id="mitraPhotoInput" accept="image/png,image/jpeg,image/webp" style="display:none;" />
 
-        <div class="map-overlay-top">
-          <span class="glass-chip" id="mapStatusChip">
-            <span class="dot-indicator" style="background:#10b981;"></span>
-            <span>Klik logo mitra di peta untuk buka rincian omset bulanan &amp; harian</span>
+    <!-- Section 1: Hero Showcase -->
+    <section class="hero-showcase" id="heroShowcase" aria-label="Ringkasan Eksekutif Mitra Inhouse">
+      <div class="hero-left">
+        <span class="hero-eyebrow" id="heroPeriodEyebrow">ANCOL MITRA INHOUSE • SEPTEMBER 2026</span>
+        <h2 class="hero-title">Monitor Kinerja<br/>Mitra Kuliner &amp; Retail</h2>
+        <p class="hero-desc">Pantau omset bulanan, porsi bagi hasil Dept. Retail, dan rincian transaksi harian setiap tenant dalam 1 portal khusus manajemen.</p>
+        <div class="hero-actions">
+          <button type="button" class="hero-btn-primary" onclick="document.getElementById('partnersSection').scrollIntoView({behavior:'smooth'})">
+            Jelajahi 17 Mitra
+          </button>
+          <button type="button" class="hero-btn-ghost" onclick="openUploadModal('aw')">
+            Upload PDF Finance
+          </button>
+        </div>
+        <div class="hero-metrics-row">
+          <div class="hero-metric-box">
+            <span class="hero-metric-label">Pendapatan Terdata</span>
+            <span class="hero-metric-val" id="heroTotalRev">Rp 282,4 Jt</span>
+          </div>
+          <div class="hero-metric-box">
+            <span class="hero-metric-label">Hak Dept. Retail</span>
+            <span class="hero-metric-val" id="heroTotalAncol">Rp 28,2 Jt</span>
+          </div>
+          <div class="hero-metric-box">
+            <span class="hero-metric-label">Status Audit</span>
+            <span class="hero-metric-val" id="heroRealBadge">1 / 17 Real</span>
+          </div>
+        </div>
+      </div>
+      <div id="heroFeaturedCardWrap"></div>
+    </section>
+
+    <!-- Section 2: Partner Cards Grid ("The Best Artists" layout) -->
+    <section class="section-block" id="partnersSection" aria-label="Daftar Kartu Mitra Inhouse">
+      <div class="section-head">
+        <div class="section-title-group">
+          <span class="section-icon-dot" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.4h7.6l-6.2 4.5 2.4 7.4L12 16.8 5.8 21.3l2.4-7.4L2 9.4h7.6z"/></svg>
           </span>
+          <div>
+            <h2 class="section-title">Mitra Inhouse Terbaik <span class="section-sub" id="partnerCountText">17 Mitra</span></h2>
+          </div>
         </div>
+      </div>
+      <div class="partner-cards-grid" id="partnerCardsGrid"></div>
+    </section>
 
-        <div class="map-zoom-controls" aria-label="Kontrol zoom peta">
-          <button type="button" class="zoom-btn" id="zoomOutBtn" title="Perkecil peta" aria-label="Perkecil peta">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-          </button>
-          <span class="zoom-readout tabular" id="zoomReadout">100%</span>
-          <button type="button" class="zoom-btn" id="zoomInBtn" title="Perbesar peta" aria-label="Perbesar peta">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-          </button>
-          <button type="button" class="zoom-btn" id="zoomResetBtn" title="Reset tampilan peta">Reset</button>
+    <!-- Section 3: Bottom Analytics Split (Grafik Komparasi + Peringkat) -->
+    <section class="section-block" id="analyticsSection" aria-label="Peringkat dan Grafik Komparasi Mitra">
+      <div class="section-head">
+        <div class="section-title-group">
+          <span class="section-icon-dot" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+          </span>
+          <div>
+            <h2 class="section-title">Peringkat &amp; Grafik Komparasi Mitra</h2>
+          </div>
         </div>
       </div>
 
-      <!-- Floating Summary & Leaderboard positioned cleanly inside bottom-right empty map space -->
-      <aside class="floating-board" aria-label="Ringkasan dan Peringkat Mitra Inhouse">
-        <div class="board-header">
-          <div class="board-title">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0033A0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="18" y1="20" x2="18" y2="10"></line>
-              <line x1="12" y1="20" x2="12" y2="4"></line>
-              <line x1="6" y1="20" x2="6" y2="14"></line>
-            </svg>
-            <span>Peringkat Omset Mitra (<span id="boardPeriodLabel">Sep 2026</span>)</span>
+      <div class="analytics-split">
+        <div class="analytics-panel">
+          <div class="board-header" style="padding:0 0 12px; border:0;">
+            <div class="board-title">
+              <span>Komparasi Omset vs Hak Dept. Retail (Top Mitra)</span>
+            </div>
+            <span class="badge-chip chip-blue" id="chartCompareLegend">Klik batang untuk detail</span>
           </div>
-          <span class="badge-chip chip-blue" id="boardCountBadge">1 / 17 Real</span>
-        </div>
-
-        <div class="board-kpis">
-          <div class="mini-kpi">
-            <span class="mini-kpi-label">Pendapatan Terdata</span>
-            <span class="mini-kpi-val tabular" id="kpiBoardRevenue">Rp 282,4 Jt</span>
-          </div>
-          <div class="mini-kpi">
-            <span class="mini-kpi-label">Hak Dept. Retail</span>
-            <span class="mini-kpi-val tabular" id="kpiBoardAncol" style="color:var(--success);">Rp 28,2 Jt</span>
-          </div>
-          <div class="mini-kpi">
-            <span class="mini-kpi-label">Kontributor #1</span>
-            <span class="mini-kpi-val" id="kpiBoardTop" style="font-size:12.5px;">A&amp;W Food</span>
+          <div class="comparison-canvas-wrap">
+            <canvas id="comparisonBarCanvas"></canvas>
+            <div class="chart-tooltip" id="comparisonChartTooltip"></div>
           </div>
         </div>
 
-        <div class="board-list" id="boardList"></div>
-      </aside>
-    </div>
+        <aside class="floating-board analytics-board" aria-label="Ringkasan dan Peringkat Mitra Inhouse">
+          <div class="board-header">
+            <div class="board-title">
+              <span>Peringkat Omset Mitra (<span id="boardPeriodLabel">Sep 2026</span>)</span>
+            </div>
+            <span class="badge-chip chip-blue" id="boardCountBadge">1 / 17 Real</span>
+          </div>
+
+          <div class="board-kpis">
+            <div class="mini-kpi">
+              <span class="mini-kpi-label">Pendapatan Terdata</span>
+              <span class="mini-kpi-val tabular" id="kpiBoardRevenue">Rp 282,4 Jt</span>
+            </div>
+            <div class="mini-kpi">
+              <span class="mini-kpi-label">Hak Dept. Retail</span>
+              <span class="mini-kpi-val tabular" id="kpiBoardAncol" style="color:var(--success);">Rp 28,2 Jt</span>
+            </div>
+            <div class="mini-kpi">
+              <span class="mini-kpi-label">Kontributor #1</span>
+              <span class="mini-kpi-val" id="kpiBoardTop" style="font-size:12.5px;">A&amp;W Food</span>
+            </div>
+          </div>
+
+          <div class="board-list" id="boardList"></div>
+        </aside>
+      </div>
+    </section>
   </main>
-
-  <!-- Floating Map Tooltip -->
-  <div class="map-tooltip" id="mapTooltip" role="tooltip"></div>
 
   <!-- Glassmorphism Detail Mitra Pop-Up Modal -->
   <div class="modal-backdrop" id="mitraDetailModal" role="dialog" aria-modal="true" aria-labelledby="modalMitraTitle">
@@ -2008,130 +2594,290 @@
       }
 
       // =========================================================================
-      // 5. MAP RENDERING, PAN & ZOOM ENGINE
+      // 5. HERO SHOWCASE, PARTNER CARDS ("THE BEST ARTISTS") & PHOTO ADMIN
       // =========================================================================
-      const mapViewport = document.getElementById('mapViewport');
-      const mapCanvas = document.getElementById('mapCanvas');
-      const hotspotsLayer = document.getElementById('hotspotsLayer');
-      const mapTooltip = document.getElementById('mapTooltip');
-      const zoomReadout = document.getElementById('zoomReadout');
+      let serverPhotos = {};
+      let pendingPhotoMitraId = null;
+      const mitraPhotoInput = document.getElementById('mitraPhotoInput');
 
-      function applyMapTransform(animate = true) {
-        mapCanvas.style.transition = animate ? 'transform 320ms cubic-bezier(0.16, 1, 0.3, 1)' : 'none';
-        const minPanX = -(state.zoom - 1) * 100;
-        const minPanY = -(state.zoom - 1) * 100;
-        state.panX = Math.max(minPanX, Math.min(0, state.panX));
-        state.panY = Math.max(minPanY, Math.min(0, state.panY));
-        mapCanvas.style.transform = `translate(${state.panX}%, ${state.panY}%) scale(${state.zoom})`;
-        zoomReadout.textContent = Math.round(state.zoom * 100) + '%';
-      }
-
-      function focusZone(zoneKey) {
-        const preset = ZONE_VIEWBOX[zoneKey] || ZONE_VIEWBOX.all;
-        state.zoom = preset.scale;
-        state.panX = preset.x;
-        state.panY = preset.y;
-        applyMapTransform(true);
-      }
-
-      let isDraggingMap = false;
-      let dragMoved = false;
-      let pointerCaptured = false;
-      let activePointerId = null;
-      let suppressNextClick = false;
-      let dragStartX = 0, dragStartY = 0;
-      let startPanX = 0, startPanY = 0;
-
-      mapViewport.addEventListener('pointerdown', (e) => {
-        suppressNextClick = false;
-        if (e.target.closest('.map-zoom-controls') || e.target.closest('.glass-chip')) return;
-        if (e.pointerType === 'mouse' && e.button !== 0) return;
-        isDraggingMap = true;
-        dragMoved = false;
-        pointerCaptured = false;
-        activePointerId = e.pointerId;
-        dragStartX = e.clientX;
-        dragStartY = e.clientY;
-        startPanX = state.panX;
-        startPanY = state.panY;
-      });
-
-      mapViewport.addEventListener('pointermove', (e) => {
-        if (!isDraggingMap || e.pointerId !== activePointerId) return;
-        const dx = e.clientX - dragStartX;
-        const dy = e.clientY - dragStartY;
-        if (!dragMoved && Math.hypot(dx, dy) > 5) {
-          dragMoved = true;
-          mapViewport.classList.add('dragging');
-          hideMapTooltip();
-          if (!pointerCaptured && mapViewport.setPointerCapture) {
-            try {
-              mapViewport.setPointerCapture(e.pointerId);
-              pointerCaptured = true;
-            } catch (err) { /* ignore */ }
+      async function fetchServerPhotos() {
+        if (!window.location.protocol.startsWith('http')) return;
+        try {
+          const resp = await fetch('/mitra/api/photos', { credentials: 'same-origin' });
+          if (!resp.ok) return;
+          const data = await resp.json();
+          if (data && data.ok && data.photos) {
+            serverPhotos = data.photos;
+            renderAll();
           }
-        }
-        if (!dragMoved) return;
-        const rect = mapViewport.getBoundingClientRect();
-        state.panX = startPanX + (dx / rect.width) * 100;
-        state.panY = startPanY + (dy / rect.height) * 100;
-        applyMapTransform(false);
-      });
-
-      function endMapDrag(e) {
-        if (!isDraggingMap) return;
-        if (dragMoved) {
-          suppressNextClick = true;
-          setTimeout(() => { suppressNextClick = false; }, 60);
-        }
-        isDraggingMap = false;
-        dragMoved = false;
-        mapViewport.classList.remove('dragging');
-        if (pointerCaptured && activePointerId !== null && mapViewport.hasPointerCapture && mapViewport.hasPointerCapture(activePointerId)) {
-          try {
-            mapViewport.releasePointerCapture(activePointerId);
-          } catch (err) { /* ignore */ }
-        }
-        pointerCaptured = false;
-        activePointerId = null;
+        } catch (err) {}
       }
-      mapViewport.addEventListener('pointerup', endMapDrag);
-      mapViewport.addEventListener('pointercancel', endMapDrag);
 
-      document.getElementById('zoomInBtn').addEventListener('click', () => {
-        const prev = state.zoom;
-        state.zoom = Math.min(3.2, +(state.zoom + 0.35).toFixed(2));
-        if (state.zoom !== prev) {
-          const factor = (state.zoom - prev) * 50;
-          state.panX -= factor;
-          state.panY -= factor;
+      function triggerMitraPhotoUpload(mitraId, ev) {
+        if (ev) ev.stopPropagation();
+        pendingPhotoMitraId = mitraId;
+        if (mitraPhotoInput) {
+          mitraPhotoInput.value = '';
+          mitraPhotoInput.click();
         }
-        applyMapTransform(true);
-      });
+      }
 
-      document.getElementById('zoomOutBtn').addEventListener('click', () => {
-        state.zoom = Math.max(1, +(state.zoom - 0.35).toFixed(2));
-        if (state.zoom === 1) { state.panX = 0; state.panY = 0; }
-        applyMapTransform(true);
-      });
+      if (mitraPhotoInput) {
+        mitraPhotoInput.addEventListener('change', async (e) => {
+          const file = e.target.files && e.target.files[0];
+          const mitraId = pendingPhotoMitraId;
+          pendingPhotoMitraId = null;
+          if (!file || !mitraId) return;
 
-      document.getElementById('zoomResetBtn').addEventListener('click', () => focusZone('all'));
+          const fd = new FormData();
+          fd.append('mitra_id', mitraId);
+          fd.append('file', file);
+          showToast('Mengompres & menyimpan foto resto...');
 
-      mapViewport.addEventListener('wheel', (e) => {
-        if (!e.ctrlKey && state.zoom === 1 && e.deltaY > 0) return;
-        e.preventDefault();
-        const delta = e.deltaY < 0 ? 0.2 : -0.2;
-        const nextZoom = Math.max(1, Math.min(3.2, +(state.zoom + delta).toFixed(2)));
-        if (nextZoom === state.zoom) return;
-        const rect = mapViewport.getBoundingClientRect();
-        const mx = ((e.clientX - rect.left) / rect.width);
-        const my = ((e.clientY - rect.top) / rect.height);
-        const dz = nextZoom - state.zoom;
-        state.zoom = nextZoom;
-        state.panX -= mx * dz * 100;
-        state.panY -= my * dz * 100;
-        applyMapTransform(false);
-      }, { passive: false });
+          try {
+            const resp = await fetch('/mitra/api/photo', {
+              method: 'POST',
+              credentials: 'same-origin',
+              body: fd
+            });
+            const res = await resp.json().catch(() => ({}));
+            if (!resp.ok || !res.ok) {
+              showToast(res.error || 'Gagal mengunggah foto resto.');
+              return;
+            }
+            serverPhotos[mitraId] = res.version || Date.now();
+            renderAll();
+            showToast('Foto resto berhasil diperbarui permanen!');
+          } catch (err) {
+            showToast('Koneksi gagal saat mengunggah foto.');
+          }
+        });
+      }
+
+      function getPartnerBannerMedia(mitra, extraClass = 'partner-banner-img') {
+        const ver = serverPhotos[mitra.id];
+        if (ver) {
+          return `<img src="./image/photos/${mitra.id}.webp?v=${ver}" alt="Foto ${mitra.name}" class="${extraClass}" loading="lazy" />`;
+        }
+        return `<img src="./image/logos/${mitra.id}.png" alt="" class="partner-banner-watermark" aria-hidden="true" />`;
+      }
+
+      function renderHeroShowcase(rows, totalRevAll, totalAncolAll, realCount, simCount) {
+        const mInfo = MONTHS_2026.find(m => m.key === state.period);
+        const periodLabel = mInfo ? mInfo.full.toUpperCase() : state.period;
+        const eyeEl = document.getElementById('heroPeriodEyebrow');
+        if (eyeEl) eyeEl.textContent = `ANCOL MITRA INHOUSE • ${periodLabel}`;
+
+        const revEl = document.getElementById('heroTotalRev');
+        const ancEl = document.getElementById('heroTotalAncol');
+        const badgeEl = document.getElementById('heroRealBadge');
+        if (revEl) revEl.textContent = shortRp(totalRevAll);
+        if (ancEl) ancEl.textContent = shortRp(totalAncolAll);
+        if (badgeEl) {
+          badgeEl.textContent = state.simMode
+            ? `${realCount} Real • ${simCount} Sim`
+            : `${realCount} / ${MITRA_LIST.length} Real`;
+        }
+
+        const featWrap = document.getElementById('heroFeaturedCardWrap');
+        if (!featWrap) return;
+        const featured = rows.find(r => r.stats) || rows[0];
+        if (!featured) {
+          featWrap.innerHTML = '';
+          return;
+        }
+        const m = featured.mitra;
+        const st = featured.stats;
+        const statusLabel = featured.rep
+          ? (featured.rep.isReal ? 'DATA REAL PDF' : 'ESTIMASI SIMULASI')
+          : 'MENUNGGU PDF';
+
+        featWrap.innerHTML = `
+          <div class="hero-featured-card" role="button" tabindex="0" data-mitra-open="${m.id}" title="Klik untuk melihat detail omset ${m.name}">
+            <div class="hero-featured-media partner-banner zone-${m.zone}">
+              ${getPartnerBannerMedia(m, 'hero-photo')}
+              <span class="hero-featured-rank">#1 Kontributor • ${statusLabel}</span>
+            </div>
+            <div class="hero-featured-foot">
+              <div class="hero-featured-id">
+                <img src="./image/logos/${m.id}.png" alt="${m.short}" class="hero-featured-avatar" />
+                <div style="min-width:0;">
+                  <div style="font-weight:800;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${m.name}</div>
+                  <div style="font-size:11.5px;color:var(--muted);">${m.zoneLabel}</div>
+                </div>
+              </div>
+              <div style="text-align:right;flex-shrink:0;">
+                <div style="font-weight:800;font-size:15px;color:var(--brand);font-variant-numeric:tabular-nums;">${st ? shortRp(st.totalRev) : 'Menunggu PDF'}</div>
+                <div style="font-size:11px;color:var(--success);font-weight:700;font-variant-numeric:tabular-nums;">${st ? ('Hak Ancol: ' + shortRp(st.totalAncol)) : m.category}</div>
+              </div>
+            </div>
+          </div>`;
+
+        const cardEl = featWrap.querySelector('[data-mitra-open]');
+        if (cardEl) {
+          cardEl.addEventListener('click', () => openMitraModal(m.id));
+          cardEl.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              openMitraModal(m.id);
+            }
+          });
+        }
+      }
+
+      function renderPartnerCards(filteredRows) {
+        const grid = document.getElementById('partnerCardsGrid');
+        const countEl = document.getElementById('partnerCountText');
+        if (countEl) countEl.textContent = `${filteredRows.length} Mitra`;
+        if (!grid) return;
+        grid.innerHTML = '';
+
+        if (!filteredRows.length) {
+          grid.innerHTML = `<div style="grid-column:1/-1;padding:28px;text-align:center;color:var(--muted);background:var(--surface-solid);border-radius:18px;border:1px solid var(--border);">Tidak ada mitra yang cocok dengan filter pencarian.</div>`;
+          return;
+        }
+
+        filteredRows.forEach((item, idx) => {
+          const m = item.mitra;
+          const st = item.stats;
+          const rep = item.rep;
+          const statusText = rep ? (rep.isReal ? 'REAL PDF' : 'SIMULASI') : 'NO PDF';
+          const card = document.createElement('article');
+          card.className = 'partner-card';
+          card.innerHTML = `
+            <div class="partner-banner zone-${m.zone}">
+              ${getPartnerBannerMedia(m, 'partner-banner-img')}
+              <span class="partner-banner-badge">#${idx + 1} • ${statusText}</span>
+              <button type="button" class="partner-photo-btn" data-upload-photo="${m.id}" title="Unggah foto outlet ${m.short}">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                Ganti Foto
+              </button>
+            </div>
+            <div class="partner-avatar-wrap">
+              <img src="./image/logos/${m.id}.png" alt="${m.short}" class="partner-avatar" />
+            </div>
+            <div class="partner-body">
+              <div class="partner-name" title="${m.name}">${m.name}</div>
+              <div class="partner-meta" title="${m.zoneLabel} • ${m.category}">${m.zoneLabel}</div>
+              <div class="partner-rev">${st ? shortRp(st.totalRev) : 'Menunggu PDF'}</div>
+              <div class="partner-split-sub">${st ? ('Dept. Retail ' + m.ancolPct + '%: ' + shortRp(st.totalAncol)) : (m.category + ' • Bagi Hasil ' + m.mitraPct + '/' + m.ancolPct)}</div>
+              <button type="button" class="partner-cta" data-open-detail="${m.id}">Lihat Detail</button>
+            </div>`;
+
+          card.querySelector('[data-open-detail]').addEventListener('click', () => openMitraModal(m.id));
+          card.querySelector('[data-upload-photo]').addEventListener('click', (ev) => triggerMitraPhotoUpload(m.id, ev));
+          grid.appendChild(card);
+        });
+      }
+
+      let compHitBoxes = [];
+      function renderComparisonChart(filteredRows) {
+        const canvas = document.getElementById('comparisonBarCanvas');
+        const tooltip = document.getElementById('comparisonChartTooltip');
+        if (!canvas) return;
+        const wrap = canvas.parentElement;
+        const width = Math.max(wrap.clientWidth || 500, 260);
+        const height = 310;
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        canvas.style.width = '100%';
+        canvas.style.height = height + 'px';
+
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, width, height);
+
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const textCol = isDark ? '#919EB0' : '#5c7094';
+        const gridCol = isDark ? 'rgba(197, 206, 219, 0.12)' : 'rgba(0, 32, 91, 0.08)';
+        const revCol = isDark ? '#37E0D0' : '#0033A0';
+        const ancCol = isDark ? '#10b981' : '#00B5E2';
+
+        const withStats = filteredRows.filter(r => r.stats && r.stats.totalRev > 0).slice(0, 10);
+        if (!withStats.length) {
+          ctx.fillStyle = textCol;
+          ctx.font = '600 13px Plus Jakarta Sans, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Belum ada data omset pada filter ini (aktifkan Simulasi atau Upload PDF)', width / 2, height / 2);
+          compHitBoxes = [];
+          return;
+        }
+
+        const maxRev = Math.max(...withStats.map(r => r.stats.totalRev), 1);
+        const padL = 56, padR = 14, padT = 16, padB = 46;
+        const plotW = width - padL - padR;
+        const plotH = height - padT - padB;
+
+        ctx.font = '11px Plus Jakarta Sans, sans-serif';
+        ctx.strokeStyle = gridCol;
+        ctx.lineWidth = 1;
+        for (let s = 0; s <= 4; s++) {
+          const t = s / 4;
+          const y = padT + plotH * (1 - t);
+          ctx.beginPath();
+          ctx.moveTo(padL, y);
+          ctx.lineTo(width - padR, y);
+          ctx.stroke();
+          ctx.fillStyle = textCol;
+          ctx.textAlign = 'right';
+          ctx.fillText(shortRp(maxRev * t).replace('Rp ', ''), padL - 6, y + 4);
+        }
+
+        const colW = plotW / withStats.length;
+        const barW = Math.max(Math.min((colW - 10) / 2, 18), 5);
+        compHitBoxes = [];
+
+        withStats.forEach((item, idx) => {
+          const cx = padL + idx * colW + colW / 2;
+          const hRev = (item.stats.totalRev / maxRev) * plotH;
+          const hAnc = (item.stats.totalAncol / maxRev) * plotH;
+
+          ctx.fillStyle = revCol;
+          ctx.fillRect(cx - barW - 1, padT + plotH - hRev, barW, hRev);
+          ctx.fillStyle = ancCol;
+          ctx.fillRect(cx + 1, padT + plotH - hAnc, barW, hAnc);
+
+          ctx.fillStyle = textCol;
+          ctx.font = '600 10.5px Plus Jakarta Sans, sans-serif';
+          ctx.textAlign = 'center';
+          const lbl = item.mitra.short.length > 9 ? item.mitra.short.slice(0, 8) + '…' : item.mitra.short;
+          ctx.fillText(lbl, cx, height - 16);
+
+          compHitBoxes.push({
+            mitra: item.mitra,
+            stats: item.stats,
+            left: padL + idx * colW,
+            right: padL + (idx + 1) * colW,
+            cx
+          });
+        });
+
+        if (tooltip) {
+          canvas.onmousemove = (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const mx = e.clientX - rect.left;
+            const hit = compHitBoxes.find(b => mx >= b.left && mx < b.right);
+            if (!hit) { tooltip.style.display = 'none'; return; }
+            tooltip.style.display = 'block';
+            tooltip.innerHTML = `
+              <div style="font-weight:800;margin-bottom:4px;">${hit.mitra.name}</div>
+              <div style="font-size:11.5px;">Omset: <strong>${rp(hit.stats.totalRev)}</strong></div>
+              <div style="font-size:11.5px;color:#34d399;">Hak Dept. Retail: <strong>${rp(hit.stats.totalAncol)}</strong></div>`;
+            let tx = hit.cx - 80;
+            tx = Math.max(8, Math.min(tx, width - 190));
+            tooltip.style.left = tx + 'px';
+            tooltip.style.top = '12px';
+          };
+          canvas.onmouseleave = () => { tooltip.style.display = 'none'; };
+          canvas.onclick = (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const mx = e.clientX - rect.left;
+            const hit = compHitBoxes.find(b => mx >= b.left && mx < b.right);
+            if (hit) openMitraModal(hit.mitra.id);
+          };
+        }
+      }
 
       function matchesFilters(mitra) {
         if (state.zoneFilter !== 'all' && mitra.zone !== state.zoneFilter) return false;
@@ -2142,83 +2888,7 @@
         return true;
       }
 
-      function renderHotspots() {
-        hotspotsLayer.innerHTML = '';
-        MITRA_LIST.forEach((m) => {
-          const rep = getReportForMitraPeriod(m.id, state.period);
-          const stats = computeReportStats(rep);
-          const match = matchesFilters(m);
-
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'hotspot ' + (rep ? (rep.isReal ? 'status-real' : 'status-sim') : 'status-empty');
-          if (!match) btn.classList.add('dimmed');
-          if (!state.showMapPills) btn.classList.add('hide-pill');
-          btn.style.left = m.cx + '%';
-          btn.style.top = m.cy + '%';
-          btn.setAttribute('aria-label', `${m.name} — ${m.zoneLabel}`);
-          btn.dataset.mitraId = m.id;
-
-          if (stats) {
-            const pill = document.createElement('span');
-            pill.className = 'hotspot-pill ' + (rep.isReal ? 'real' : 'sim');
-            pill.textContent = shortRp(stats.totalRev).replace('Rp ', '');
-            btn.appendChild(pill);
-          }
-
-          btn.addEventListener('mouseenter', (ev) => showMapTooltip(m, rep, stats, ev));
-          btn.addEventListener('mousemove', (ev) => positionMapTooltip(ev));
-          btn.addEventListener('mouseleave', hideMapTooltip);
-          btn.addEventListener('click', () => {
-            if (suppressNextClick) return;
-            openMitraModal(m.id);
-          });
-
-          hotspotsLayer.appendChild(btn);
-        });
-      }
-
-      function showMapTooltip(m, rep, stats, ev) {
-        let html = `
-          <div class="tt-head">
-            <img src="./image/logos/${m.id}.png" alt="${m.short}" class="tt-logo" />
-            <div>
-              <div class="tt-name">${m.name}</div>
-              <div class="tt-zone">${m.zoneLabel}</div>
-            </div>
-          </div>`;
-
-        if (stats) {
-          html += `
-            <div class="tt-val tabular">${rp(stats.totalRev)}</div>
-            <div class="tt-sub">${rep.isReal ? 'Data Real Finance PDF' : 'Simulasi Preview'} • Bagi Hasil ${rep.mitraPct}/${rep.ancolPct}</div>
-            <div class="tt-sub" style="color:#8fe3fa;margin-top:4px;">Klik logo untuk buka 2 grafik &amp; tabel harian</div>`;
-        } else {
-          html += `
-            <div class="tt-sub" style="color:#fbbf24;font-weight:700;">Belum ada PDF Finance (${MONTHS_2026.find(x => x.key === state.period)?.full || state.period})</div>
-            <div class="tt-sub" style="margin-top:3px;">Klik logo untuk lihat profil / contoh upload</div>`;
-        }
-
-        mapTooltip.innerHTML = html;
-        positionMapTooltip(ev);
-        mapTooltip.classList.add('visible');
-      }
-
-      function positionMapTooltip(ev) {
-        const pad = 14;
-        const w = mapTooltip.offsetWidth || 240;
-        const h = mapTooltip.offsetHeight || 110;
-        let x = ev.clientX + 16;
-        let y = ev.clientY - h - 10;
-        if (x + w > window.innerWidth - pad) x = ev.clientX - w - 16;
-        if (y < pad) y = ev.clientY + 18;
-        mapTooltip.style.left = Math.max(pad, x) + 'px';
-        mapTooltip.style.top = Math.max(pad, y) + 'px';
-      }
-
-      function hideMapTooltip() {
-        mapTooltip.classList.remove('visible');
-      }
+      function renderHotspots_UNUSED() {}
 
       // =========================================================================
       // 6. FLOATING LEADERBOARD & EXECUTIVE SUMMARY
@@ -2293,18 +2963,11 @@
             </div>
           `;
 
-          row.addEventListener('mouseenter', () => {
-            const spot = hotspotsLayer.querySelector(`[data-mitra-id="${item.mitra.id}"]`);
-            if (spot) spot.classList.add('hovered');
-          });
-          row.addEventListener('mouseleave', () => {
-            const spot = hotspotsLayer.querySelector(`[data-mitra-id="${item.mitra.id}"]`);
-            if (spot) spot.classList.remove('hovered');
-          });
           row.addEventListener('click', () => openMitraModal(item.mitra.id));
 
           boardList.appendChild(row);
         });
+        return { rows, filteredRows, totalRevAll, totalAncolAll, realCount, simCount };
       }
 
       // =========================================================================
@@ -3139,11 +3802,10 @@
       document.getElementById('simToggleBtn').addEventListener('click', () => setSimMode(!state.simMode));
       document.getElementById('disableSimBtn').addEventListener('click', () => setSimMode(false));
 
-      document.getElementById('toggleLabelsBtn').addEventListener('click', (e) => {
-        state.showMapPills = !state.showMapPills;
-        e.currentTarget.classList.toggle('is-active', state.showMapPills);
-        renderHotspots();
-        showToast(state.showMapPills ? 'Label omset di peta ditampilkan' : 'Label omset di peta disembunyikan');
+      document.getElementById('toggleAdminPhotoBtn').addEventListener('click', (e) => {
+        const enabled = document.body.classList.toggle('admin-photo-mode');
+        e.currentTarget.classList.toggle('is-active', enabled);
+        showToast(enabled ? 'Mode Edit Foto Resto aktif: klik "Ganti Foto" di kartu mitra' : 'Mode Edit Foto Resto dimatikan');
       });
 
       document.getElementById('themeToggleBtn').addEventListener('click', () => {
@@ -3156,6 +3818,7 @@
             ? '<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>'
             : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
         }
+        renderAll();
         if (detailModal.classList.contains('open')) renderMitraModal();
       });
 
@@ -3164,7 +3827,6 @@
         if (!pill) return;
         state.zoneFilter = pill.dataset.zone;
         document.querySelectorAll('.zone-pill').forEach(p => p.classList.toggle('active', p === pill));
-        focusZone(state.zoneFilter);
         renderAll();
       });
 
@@ -3186,6 +3848,7 @@
       });
 
       window.addEventListener('resize', () => {
+        renderAll();
         if (detailModal.classList.contains('open') && state.selectedMitraId) {
           const m = MITRA_LIST.find(x => x.id === state.selectedMitraId);
           const rep = m ? getReportForMitraPeriod(m.id, state.period) : null;
@@ -3198,12 +3861,16 @@
       });
 
       function renderAll() {
-        renderHotspots();
-        renderLeaderboard();
+        const summary = renderLeaderboard();
+        if (summary) {
+          renderHeroShowcase(summary.rows, summary.totalRevAll, summary.totalAncolAll, summary.realCount, summary.simCount);
+          renderPartnerCards(summary.filteredRows);
+          renderComparisonChart(summary.filteredRows);
+        }
       }
 
       // Initial render + deep-link query support (?sim=1&mitra=aw)
-      applyMapTransform(false);
+      fetchServerPhotos();
       try {
         const params = new URLSearchParams(window.location.search);
         if (params.get('sim') === '1') setSimMode(true);

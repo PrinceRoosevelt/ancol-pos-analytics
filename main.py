@@ -4825,6 +4825,7 @@ def api_sync_google_sheets():
 MITRA_PIN = os.environ.get("MITRA_PIN", "125250")
 MITRA_DIR = Path(__file__).resolve().parent / "REPORT mitra inhouse"
 MITRA_IMAGE_DIR = MITRA_DIR / "image"
+MITRA_PHOTO_DIR = MITRA_IMAGE_DIR / "photos"
 _MITRA_COOKIE_NAME = "ancol_mitra_session"
 _MITRA_SESSION_TTL = 1800  # 30 menit
 _MITRA_SIGNING_KEY = (
@@ -4955,6 +4956,57 @@ def serve_mitra_image(filename: str):
     resp = send_from_directory(MITRA_IMAGE_DIR, filename)
     resp.headers["Cache-Control"] = "private, max-age=1800"
     return resp
+
+
+@app.route("/mitra/api/photos", methods=["GET"])
+def list_mitra_photos():
+    """Return map of mitra_id -> mtime version for uploaded restaurant photos."""
+    if not _is_mitra_authorized():
+        return jsonify({"ok": False, "error": "Unauthorized"}), 401
+    photos: dict[str, int] = {}
+    if MITRA_PHOTO_DIR.is_dir():
+        for p in MITRA_PHOTO_DIR.iterdir():
+            if p.is_file() and p.suffix.lower() in (".webp", ".jpg", ".jpeg", ".png"):
+                photos[p.stem] = int(p.stat().st_mtime)
+    return jsonify({"ok": True, "photos": photos})
+
+
+@app.route("/mitra/api/photo", methods=["POST"])
+def upload_mitra_photo():
+    """Upload and compress a restaurant banner photo into image/photos/<mitra_id>.webp."""
+    if not _is_mitra_authorized():
+        return jsonify({"ok": False, "error": "Unauthorized"}), 401
+
+    mitra_id = str(request.form.get("mitra_id") or "").strip().lower()
+    if not re.fullmatch(r"[a-z0-9_]{1,40}", mitra_id):
+        return jsonify({"ok": False, "error": "ID mitra tidak valid."}), 400
+
+    file_obj = request.files.get("file")
+    if not file_obj or not file_obj.filename:
+        return jsonify({"ok": False, "error": "File gambar belum dipilih."}), 400
+
+    try:
+        from PIL import Image, ImageOps
+
+        MITRA_PHOTO_DIR.mkdir(parents=True, exist_ok=True)
+        img = Image.open(file_obj.stream)
+        img = ImageOps.exif_transpose(img).convert("RGB")
+        max_w = 900
+        if img.width > max_w:
+            new_h = max(1, int(img.height * (max_w / img.width)))
+            img = img.resize((max_w, new_h), Image.Resampling.LANCZOS)
+
+        out_path = MITRA_PHOTO_DIR / f"{mitra_id}.webp"
+        img.save(out_path, format="WEBP", quality=86, method=6)
+        ver = int(out_path.stat().st_mtime)
+        return jsonify({
+            "ok": True,
+            "mitra_id": mitra_id,
+            "version": ver,
+            "url": f"./image/photos/{mitra_id}.webp?v={ver}",
+        })
+    except Exception as exc:
+        return jsonify({"ok": False, "error": f"Gagal memproses gambar: {exc}"}), 400
 
 
 if __name__ == "__main__":
