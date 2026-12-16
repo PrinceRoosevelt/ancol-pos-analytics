@@ -1964,7 +1964,11 @@
 
     .analytics-board {
       position: static !important;
-      width: auto !important;
+      right: auto !important;
+      bottom: auto !important;
+      width: 100% !important;
+      height: 100% !important;
+      min-height: 380px;
       max-height: none !important;
       background: var(--surface-solid) !important;
       box-shadow: var(--shadow-sm) !important;
@@ -1972,7 +1976,9 @@
     }
 
     .analytics-board .board-list {
-      max-height: 340px;
+      flex: 1;
+      min-height: 220px;
+      max-height: 320px;
       overflow-y: auto;
     }
 
@@ -2167,11 +2173,14 @@
 
       <div class="analytics-split">
         <div class="analytics-panel">
-          <div class="board-header" style="padding:0 0 12px; border:0;">
+          <div class="board-header" style="padding:0 0 12px; border:0; flex-wrap:wrap; gap:8px;">
             <div class="board-title">
               <span>Komparasi Omset vs Hak Dept. Retail (Top Mitra)</span>
             </div>
-            <span class="badge-chip chip-blue" id="chartCompareLegend">Klik batang untuk detail</span>
+            <div style="display:flex; align-items:center; gap:12px; font-size:11.5px; font-weight:700; color:var(--muted);">
+              <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:9px;height:9px;border-radius:50%;background:#0033A0;display:inline-block;"></span>Omset</span>
+              <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:9px;height:9px;border-radius:50%;background:#00B5E2;display:inline-block;"></span>Hak Dept. Retail</span>
+            </div>
           </div>
           <div class="comparison-canvas-wrap">
             <canvas id="comparisonBarCanvas"></canvas>
@@ -2771,7 +2780,42 @@
       }
 
       let compHitBoxes = [];
+      let compHoveredIdx = -1;
+      let lastCompRows = [];
+
+      function fillSmoothBar(ctx, x, y, w, h, r) {
+        if (h <= 0) return;
+        const rad = Math.min(r, w / 2, h);
+        ctx.beginPath();
+        ctx.moveTo(x, y + h);
+        ctx.lineTo(x, y + rad);
+        ctx.arcTo(x, y, x + rad, y, rad);
+        ctx.lineTo(x + w - rad, y);
+        ctx.arcTo(x + w, y, x + w, y + rad, rad);
+        ctx.lineTo(x + w, y + h);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      function niceChartCeil(val) {
+        if (!val || val <= 0) return 100;
+        const exp = Math.pow(10, Math.floor(Math.log10(val)));
+        const frac = val / exp;
+        let mult = 10;
+        if (frac <= 1.2) mult = 1.2;
+        else if (frac <= 1.5) mult = 1.5;
+        else if (frac <= 2) mult = 2;
+        else if (frac <= 2.5) mult = 2.5;
+        else if (frac <= 3) mult = 3;
+        else if (frac <= 4) mult = 4;
+        else if (frac <= 5) mult = 5;
+        else if (frac <= 6) mult = 6;
+        else if (frac <= 8) mult = 8;
+        return mult * exp;
+      }
+
       function renderComparisonChart(filteredRows) {
+        lastCompRows = filteredRows || [];
         const canvas = document.getElementById('comparisonBarCanvas');
         const tooltip = document.getElementById('comparisonChartTooltip');
         if (!canvas) return;
@@ -2783,6 +2827,7 @@
         canvas.height = height * dpr;
         canvas.style.width = '100%';
         canvas.style.height = height + 'px';
+        canvas.style.cursor = 'pointer';
 
         const ctx = canvas.getContext('2d');
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -2790,11 +2835,10 @@
 
         const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
         const textCol = isDark ? '#919EB0' : '#5c7094';
-        const gridCol = isDark ? 'rgba(197, 206, 219, 0.12)' : 'rgba(0, 32, 91, 0.08)';
-        const revCol = isDark ? '#37E0D0' : '#0033A0';
-        const ancCol = isDark ? '#10b981' : '#00B5E2';
+        const labelCol = isDark ? '#E3E9F2' : '#00205B';
+        const gridCol = isDark ? 'rgba(197, 206, 219, 0.12)' : 'rgba(0, 32, 91, 0.07)';
 
-        const withStats = filteredRows.filter(r => r.stats && r.stats.totalRev > 0).slice(0, 10);
+        const withStats = lastCompRows.filter(r => r.stats && r.stats.totalRev > 0).slice(0, 10);
         if (!withStats.length) {
           ctx.fillStyle = textCol;
           ctx.font = '600 13px Plus Jakarta Sans, sans-serif';
@@ -2804,28 +2848,32 @@
           return;
         }
 
-        const maxRev = Math.max(...withStats.map(r => r.stats.totalRev), 1);
-        const padL = 56, padR = 14, padT = 16, padB = 46;
+        const rawMax = Math.max(...withStats.map(r => r.stats.totalRev), 1);
+        const maxRev = niceChartCeil(rawMax);
+        const padL = 58, padR = 16, padT = 26, padB = 46;
         const plotW = width - padL - padR;
         const plotH = height - padT - padB;
 
         ctx.font = '11px Plus Jakarta Sans, sans-serif';
-        ctx.strokeStyle = gridCol;
         ctx.lineWidth = 1;
         for (let s = 0; s <= 4; s++) {
           const t = s / 4;
           const y = padT + plotH * (1 - t);
+          ctx.strokeStyle = gridCol;
           ctx.beginPath();
           ctx.moveTo(padL, y);
           ctx.lineTo(width - padR, y);
           ctx.stroke();
           ctx.fillStyle = textCol;
           ctx.textAlign = 'right';
-          ctx.fillText(shortRp(maxRev * t).replace('Rp ', ''), padL - 6, y + 4);
+          ctx.fillText(s === 0 ? '0' : shortRp(maxRev * t).replace('Rp ', ''), padL - 8, y + 4);
         }
 
         const colW = plotW / withStats.length;
-        const barW = Math.max(Math.min((colW - 10) / 2, 18), 5);
+        const maxBarCap = withStats.length <= 2 ? 38 : (withStats.length <= 5 ? 28 : 19);
+        const barW = Math.max(Math.min((colW - 14) / 2, maxBarCap), 6);
+        const gap = Math.max(3, Math.min(6, barW * 0.25));
+        const rad = Math.min(7, barW * 0.42);
         compHitBoxes = [];
 
         withStats.forEach((item, idx) => {
@@ -2833,18 +2881,44 @@
           const hRev = (item.stats.totalRev / maxRev) * plotH;
           const hAnc = (item.stats.totalAncol / maxRev) * plotH;
 
-          ctx.fillStyle = revCol;
-          ctx.fillRect(cx - barW - 1, padT + plotH - hRev, barW, hRev);
-          ctx.fillStyle = ancCol;
-          ctx.fillRect(cx + 1, padT + plotH - hAnc, barW, hAnc);
+          if (compHoveredIdx === idx) {
+            ctx.fillStyle = isDark ? 'rgba(55, 224, 208, 0.06)' : 'rgba(0, 51, 160, 0.04)';
+            ctx.fillRect(padL + idx * colW + 4, padT - 4, colW - 8, plotH + 8);
+          }
 
-          ctx.fillStyle = textCol;
-          ctx.font = '600 10.5px Plus Jakarta Sans, sans-serif';
+          const xRev = cx - barW - gap / 2;
+          const yRev = padT + plotH - hRev;
+          const gRev = ctx.createLinearGradient(0, yRev, 0, padT + plotH);
+          if (isDark) { gRev.addColorStop(0, '#37E0D0'); gRev.addColorStop(1, '#0284c7'); }
+          else { gRev.addColorStop(0, '#0033A0'); gRev.addColorStop(1, '#006EB3'); }
+          ctx.fillStyle = gRev;
+          fillSmoothBar(ctx, xRev, yRev, barW, hRev, rad);
+
+          const xAnc = cx + gap / 2;
+          const yAnc = padT + plotH - hAnc;
+          const gAnc = ctx.createLinearGradient(0, yAnc, 0, padT + plotH);
+          if (isDark) { gAnc.addColorStop(0, '#34d399'); gAnc.addColorStop(1, '#059669'); }
+          else { gAnc.addColorStop(0, '#00B5E2'); gAnc.addColorStop(1, '#38bdf8'); }
+          ctx.fillStyle = gAnc;
+          fillSmoothBar(ctx, xAnc, yAnc, barW, hAnc, rad);
+
+          // Data label above main bar when <= 6 bars or hovered
+          if (withStats.length <= 6 || compHoveredIdx === idx) {
+            ctx.fillStyle = labelCol;
+            ctx.font = '700 10.5px Plus Jakarta Sans, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(shortRp(item.stats.totalRev).replace('Rp ', ''), xRev + barW / 2, Math.max(13, yRev - 6));
+          }
+
+          ctx.fillStyle = compHoveredIdx === idx ? labelCol : textCol;
+          ctx.font = (compHoveredIdx === idx ? '700' : '600') + ' 11px Plus Jakarta Sans, sans-serif';
           ctx.textAlign = 'center';
-          const lbl = item.mitra.short.length > 9 ? item.mitra.short.slice(0, 8) + '…' : item.mitra.short;
+          const maxChars = withStats.length <= 4 ? 18 : 10;
+          const lbl = item.mitra.short.length > maxChars ? item.mitra.short.slice(0, maxChars - 1) + '…' : item.mitra.short;
           ctx.fillText(lbl, cx, height - 16);
 
           compHitBoxes.push({
+            idx,
             mitra: item.mitra,
             stats: item.stats,
             left: padL + idx * colW,
@@ -2858,7 +2932,15 @@
             const rect = canvas.getBoundingClientRect();
             const mx = e.clientX - rect.left;
             const hit = compHitBoxes.find(b => mx >= b.left && mx < b.right);
-            if (!hit) { tooltip.style.display = 'none'; return; }
+            if (!hit) {
+              if (compHoveredIdx !== -1) { compHoveredIdx = -1; renderComparisonChart(lastCompRows); }
+              tooltip.style.display = 'none';
+              return;
+            }
+            if (compHoveredIdx !== hit.idx) {
+              compHoveredIdx = hit.idx;
+              renderComparisonChart(lastCompRows);
+            }
             tooltip.style.display = 'block';
             tooltip.innerHTML = `
               <div style="font-weight:800;margin-bottom:4px;">${hit.mitra.name}</div>
@@ -2869,7 +2951,10 @@
             tooltip.style.left = tx + 'px';
             tooltip.style.top = '12px';
           };
-          canvas.onmouseleave = () => { tooltip.style.display = 'none'; };
+          canvas.onmouseleave = () => {
+            if (compHoveredIdx !== -1) { compHoveredIdx = -1; renderComparisonChart(lastCompRows); }
+            tooltip.style.display = 'none';
+          };
           canvas.onclick = (e) => {
             const rect = canvas.getBoundingClientRect();
             const mx = e.clientX - rect.left;
