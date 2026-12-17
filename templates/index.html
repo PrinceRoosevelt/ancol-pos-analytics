@@ -6342,6 +6342,14 @@
     /* =====================================================================
        ANCOL FROST UI & TACTILE MICRO-INTERACTION LAYER (UI-ONLY, ZERO LOGIC CHANGE)
        ===================================================================== */
+    :root.theme-switching,
+    :root.theme-switching *,
+    :root.theme-switching *::before,
+    :root.theme-switching *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+
     body {
       background:
         radial-gradient(circle at 12% 8%, rgba(0, 181, 226, 0.11) 0%, transparent 44%),
@@ -6389,9 +6397,7 @@
     .period-matrix-section,
     .business-insight-section,
     .glossary-card {
-      background: rgba(255, 255, 255, 0.76);
-      backdrop-filter: blur(18px) saturate(160%);
-      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      background: rgba(255, 255, 255, 0.90);
       border: 1.5px solid rgba(255, 255, 255, 0.94);
       border-radius: 20px;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 10px 28px -8px rgba(0, 32, 91, 0.09);
@@ -9489,12 +9495,17 @@
 
   function applyTheme(theme) {
     const isDark = theme === 'dark';
+    root.classList.add('theme-switching');
     root.classList.toggle('dark', isDark);
     themeIcon.innerHTML = isDark 
       ? '<svg class="svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>'
       : '<svg class="svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>';
     themeText.textContent = isDark ? 'Mode: Gelap' : 'Mode: Terang';
-    setTimeout(redrawAllCharts, 50);
+    void root.offsetWidth;
+    requestAnimationFrame(() => {
+      if (typeof redrawAllCharts === 'function') redrawAllCharts();
+      requestAnimationFrame(() => root.classList.remove('theme-switching'));
+    });
   }
 
   applyTheme(localStorage.getItem('sales-theme') || 'light');
