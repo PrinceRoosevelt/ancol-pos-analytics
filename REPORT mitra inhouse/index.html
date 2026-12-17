@@ -2239,9 +2239,36 @@
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
     }
 
+    .partner-banner-own {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+      z-index: 2;
+    }
+
+    .partner-banner-own.is-mitra {
+      background: rgba(0, 32, 91, 0.72);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.36);
+    }
+
+    .partner-banner-own.is-inhouse {
+      background: rgba(0, 164, 151, 0.92);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.6);
+    }
+
     .partner-photo-btn {
       position: absolute;
-      top: 8px;
+      bottom: 8px;
       right: 8px;
       min-height: 30px;
       padding: 0 10px;
@@ -4310,8 +4337,8 @@
           const isInhouse = (m.ownership || 'mitra') === 'inhouse';
           const statusText = rep ? (rep.isReal ? 'REAL DATA' : 'SIMULASI') : 'MENUNGGU DATA';
           const ownBadge = isInhouse
-            ? '<span class="badge-own-inhouse">INHOUSE • 100% ANCOL</span>'
-            : '<span class="badge-own-mitra">MITRA SEWA</span>';
+            ? '<span class="partner-banner-own is-inhouse">INHOUSE 100%</span>'
+            : '<span class="partner-banner-own is-mitra">MITRA SEWA</span>';
           const card = document.createElement('article');
           card.className = 'partner-card' + (isInhouse ? ' is-inhouse' : '');
           card.style.animationDelay = `${Math.min(idx * 28, 320)}ms`;
@@ -4319,6 +4346,7 @@
             <div class="partner-banner zone-${m.zone}">
               ${getPartnerBannerMedia(m, 'partner-banner-img')}
               <span class="partner-banner-badge">#${idx + 1} • ${statusText}</span>
+              ${ownBadge}
               <button type="button" class="partner-photo-btn" data-upload-photo="${m.id}" title="Unggah foto outlet ${m.short}">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
                 Ganti Foto
@@ -4328,9 +4356,6 @@
               <img src="${getMitraLogoSrc(m)}" alt="${m.short}" class="partner-avatar" />
             </div>
             <div class="partner-body">
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;">
-                ${ownBadge}
-              </div>
               <div class="partner-name" title="${m.name}">${m.name}</div>
               <div class="partner-meta" title="${m.zoneLabel} • ${m.category}">${m.zoneLabel}</div>
               <div class="partner-rev">${st ? shortRp(st.totalRev) : 'Menunggu Data'}</div>
