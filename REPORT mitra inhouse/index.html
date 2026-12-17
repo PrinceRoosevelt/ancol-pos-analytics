@@ -118,37 +118,23 @@
     }
 
     main.main-stage {
-      transition: opacity 120ms ease, transform 140ms cubic-bezier(0.32, 0, 0.67, 0);
+      transition: opacity 115ms ease, filter 120ms ease, transform 130ms cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: opacity, filter, transform;
     }
 
-    main.main-stage.is-slide-out-next {
+    main.main-stage.is-refocus-out {
       opacity: 0;
-      transform: translateX(-22px) scale(0.992);
+      filter: blur(4px);
+      transform: scale(0.992);
     }
 
-    main.main-stage.is-slide-out-prev {
-      opacity: 0;
-      transform: translateX(22px) scale(0.992);
+    @keyframes frostRefocusIn {
+      0%   { opacity: 0; filter: blur(5px); transform: scale(0.992); }
+      100% { opacity: 1; filter: blur(0); transform: scale(1); }
     }
 
-    @keyframes unitSlideSpringNext {
-      0%   { opacity: 0; transform: translateX(30px) scale(0.992); }
-      65%  { opacity: 1; transform: translateX(-4px) scale(1.002); }
-      100% { opacity: 1; transform: translateX(0) scale(1); }
-    }
-
-    @keyframes unitSlideSpringPrev {
-      0%   { opacity: 0; transform: translateX(-30px) scale(0.992); }
-      65%  { opacity: 1; transform: translateX(4px) scale(1.002); }
-      100% { opacity: 1; transform: translateX(0) scale(1); }
-    }
-
-    main.main-stage.is-slide-in-next {
-      animation: unitSlideSpringNext 380ms cubic-bezier(0.22, 1.24, 0.36, 1) forwards;
-    }
-
-    main.main-stage.is-slide-in-prev {
-      animation: unitSlideSpringPrev 380ms cubic-bezier(0.22, 1.24, 0.36, 1) forwards;
+    main.main-stage.is-refocus-in {
+      animation: frostRefocusIn 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
     /* Slim Floating Left Unit Sidebar (Matched with Main Dashboard Frost Feel) */
@@ -3690,6 +3676,8 @@
           eyebrow: 'BEACHPARK • ANCOL MITRA INHOUSE',
           logo: '/static/logo_A_saja.png',
           accent: '#0033A0',
+          heroGradient: 'linear-gradient(135deg, #0033A0 0%, #006EB3 52%, #00B5E2 100%)',
+          heroShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 22px 48px -12px rgba(0, 32, 91, 0.28)',
           desc: 'Pantau omset bulanan, porsi bagi hasil Dept. Retail, dan rincian transaksi harian 17 mitra Beachpark.'
         },
         dufan: {
@@ -3698,6 +3686,8 @@
           eyebrow: 'DUFAN • ANCOL MITRA INHOUSE',
           logo: '/static/logos/dufan.png',
           accent: '#E0004D',
+          heroGradient: 'linear-gradient(135deg, #8F0032 0%, #E0004D 56%, #FF4F8B 100%)',
+          heroShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 22px 48px -12px rgba(224, 0, 77, 0.32)',
           desc: 'Portal khusus monitoring kinerja mitra kuliner & retail di kawasan Dunia Fantasi.'
         },
         seaworld: {
@@ -3706,6 +3696,8 @@
           eyebrow: 'SEA WORLD • ANCOL MITRA INHOUSE',
           logo: '/static/logos/seaworld.png',
           accent: '#006EB3',
+          heroGradient: 'linear-gradient(135deg, #003B66 0%, #006EB3 56%, #29B6F6 100%)',
+          heroShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 22px 48px -12px rgba(0, 110, 179, 0.32)',
           desc: 'Portal khusus monitoring kinerja mitra kuliner & retail di kawasan Sea World Ancol.'
         },
         samudra: {
@@ -3714,6 +3706,8 @@
           eyebrow: 'SAMUDRA • ANCOL MITRA INHOUSE',
           logo: '/static/logos/samudra.png',
           accent: '#00A497',
+          heroGradient: 'linear-gradient(135deg, #005B54 0%, #00A497 56%, #2CD4C6 100%)',
+          heroShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 22px 48px -12px rgba(0, 164, 151, 0.32)',
           desc: 'Portal khusus monitoring kinerja mitra kuliner & retail di kawasan Ocean Dream Samudra.'
         },
         atlantis: {
@@ -3722,6 +3716,8 @@
           eyebrow: 'ATLANTIS • ANCOL MITRA INHOUSE',
           logo: '/static/logos/atlantis.png',
           accent: '#5C068C',
+          heroGradient: 'linear-gradient(135deg, #350354 0%, #5C068C 56%, #9B3CDB 100%)',
+          heroShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 22px 48px -12px rgba(92, 6, 140, 0.32)',
           desc: 'Portal khusus monitoring kinerja mitra kuliner & retail di kawasan Atlantis Water Adventures.'
         }
       };
@@ -3745,15 +3741,10 @@
         return MITRA_LIST.filter(m => (m.unit || 'beachpark') === state.activeUnit);
       }
 
-      const UNIT_ORDER = ['beachpark', 'dufan', 'seaworld', 'samudra', 'atlantis'];
       let unitAnimTimer = null;
 
       function setActiveUnit(unitKey) {
         if (!UNIT_META[unitKey] || state.activeUnit === unitKey) return;
-        const oldIdx = UNIT_ORDER.indexOf(state.activeUnit);
-        const newIdx = UNIT_ORDER.indexOf(unitKey);
-        const dir = newIdx >= oldIdx ? 'next' : 'prev';
-
         state.activeUnit = unitKey;
         state.zoneFilter = 'all';
         state.searchQuery = '';
@@ -3770,16 +3761,16 @@
         const stage = document.querySelector('main.main-stage');
         if (stage) {
           if (unitAnimTimer) clearTimeout(unitAnimTimer);
-          stage.classList.remove('is-slide-out-next', 'is-slide-out-prev', 'is-slide-in-next', 'is-slide-in-prev');
-          stage.classList.add(dir === 'next' ? 'is-slide-out-next' : 'is-slide-out-prev');
+          stage.classList.remove('is-refocus-out', 'is-refocus-in');
+          stage.classList.add('is-refocus-out');
           unitAnimTimer = setTimeout(() => {
             renderAll();
-            stage.classList.remove('is-slide-out-next', 'is-slide-out-prev');
+            stage.classList.remove('is-refocus-out');
             void stage.offsetWidth;
-            stage.classList.add(dir === 'next' ? 'is-slide-in-next' : 'is-slide-in-prev');
+            stage.classList.add('is-refocus-in');
             unitAnimTimer = setTimeout(() => {
-              stage.classList.remove('is-slide-in-next', 'is-slide-in-prev');
-            }, 400);
+              stage.classList.remove('is-refocus-in');
+            }, 280);
           }, 115);
         } else {
           renderAll();
@@ -4062,6 +4053,12 @@
         const periodLabel = mInfo ? mInfo.full.toUpperCase() : state.period;
         const unitInfo = UNIT_META[state.activeUnit] || UNIT_META.beachpark;
         const unitMitras = getUnitMitras();
+
+        const heroEl = document.getElementById('heroShowcase');
+        if (heroEl && unitInfo.heroGradient) {
+          heroEl.style.background = unitInfo.heroGradient;
+          heroEl.style.boxShadow = unitInfo.heroShadow;
+        }
 
         const eyeEl = document.getElementById('heroPeriodEyebrow');
         if (eyeEl) eyeEl.textContent = `${unitInfo.eyebrow} • ${periodLabel}`;
