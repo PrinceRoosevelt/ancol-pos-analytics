@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
   <style>
     :root {
       --bg: #f1f6fd;
@@ -339,6 +340,94 @@
       background: #ffffff;
       border: 1px solid var(--border);
       box-shadow: var(--shadow-sm);
+    }
+
+    /* Ownership Segmented Pill Filter (Semua | Mitra Sewa | Inhouse Ancol) */
+    .ownership-segmented {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 999px;
+      background: rgba(0, 32, 91, 0.06);
+      border: 1px solid var(--border);
+    }
+
+    [data-theme="dark"] .ownership-segmented {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .ownership-pill {
+      min-height: 30px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 180ms var(--ease);
+    }
+
+    .ownership-pill:hover {
+      color: var(--text);
+    }
+
+    .ownership-pill.active {
+      background: #0033A0;
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(0, 51, 160, 0.24);
+    }
+
+    .ownership-pill[data-own="inhouse"].active {
+      background: #00897b;
+      box-shadow: 0 3px 10px rgba(0, 137, 123, 0.28);
+    }
+
+    .badge-own-inhouse {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      background: rgba(0, 164, 151, 0.14);
+      color: #00796b;
+      border: 1px solid rgba(0, 164, 151, 0.28);
+    }
+
+    .badge-own-mitra {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      background: rgba(0, 51, 160, 0.09);
+      color: var(--brand);
+      border: 1px solid rgba(0, 51, 160, 0.18);
+    }
+
+    [data-theme="dark"] .badge-own-inhouse {
+      background: rgba(45, 212, 191, 0.16);
+      color: #5eead4;
+      border-color: rgba(45, 212, 191, 0.3);
+    }
+
+    [data-theme="dark"] .badge-own-mitra {
+      background: rgba(56, 189, 248, 0.15);
+      color: #7dd3fc;
+      border-color: rgba(56, 189, 248, 0.28);
+    }
+
+    .partner-card.is-inhouse {
+      border-top: 3px solid #00A497;
     }
 
     @media (max-width: 720px) {
@@ -3149,6 +3238,12 @@
       </div>
 
       <div class="filter-strip">
+        <div class="ownership-segmented" id="ownershipFilterBar" role="group" aria-label="Filter Kepemilikan Resto">
+          <button type="button" class="ownership-pill active" data-own="all">Semua (17)</button>
+          <button type="button" class="ownership-pill" data-own="mitra">Mitra Sewa (14)</button>
+          <button type="button" class="ownership-pill" data-own="inhouse">Inhouse Ancol (3)</button>
+        </div>
+
         <div class="zone-pills" id="zonePills">
           <button type="button" class="zone-pill active" data-zone="all">Semua Zona (17)</button>
           <button type="button" class="zone-pill" data-zone="barat">Zona Barat (3)</button>
@@ -3563,24 +3658,35 @@
       // 1. MASTER METADATA 17 MITRA INHOUSE ANCOL (Koordinat terkalibrasi 14445x6617)
       // =========================================================================
       const MITRA_LIST = [
-        { id: 'aw', name: 'A&W All American Food', short: 'A&W Food', zone: 'barat', zoneLabel: 'Zona Barat • Pantai Indah', category: 'Fast Food', mitraPct: 90, ancolPct: 10, cx: 16.68, cy: 37.00, baseDaily: 9.4 },
-        { id: 'simpang_raya', name: 'Restoran Simpang Raya', short: 'Simpang Raya', zone: 'barat', zoneLabel: 'Zona Barat • Pantai Indah', category: 'Restoran Padang', mitraPct: 85, ancolPct: 15, cx: 22.74, cy: 40.12, baseDaily: 11.2 },
-        { id: 'nyiur', name: 'Nyiur Resto', short: 'Nyiur Resto', zone: 'barat', zoneLabel: 'Zona Barat • Putri Duyung', category: 'Resort Dining', mitraPct: 85, ancolPct: 15, cx: 34.53, cy: 32.49, baseDaily: 7.8 },
-        { id: 'starbucks', name: 'Starbucks Ancol', short: 'Starbucks', zone: 'tengah', zoneLabel: 'Zona Tengah • Bundaran', category: 'Coffee & Bakery', mitraPct: 88, ancolPct: 12, cx: 39.70, cy: 41.65, baseDaily: 14.5 },
-        { id: 'ayam_tepi_laut', name: 'Ayam Tepi Laut', short: 'Ayam Tepi Laut', zone: 'tengah', zoneLabel: 'Zona Tengah • Promenade', category: 'Casual Dining', mitraPct: 85, ancolPct: 15, cx: 42.32, cy: 31.63, baseDaily: 6.9 },
-        { id: 'lawson', name: 'Lawson Station Ancol', short: 'Lawson', zone: 'tengah', zoneLabel: 'Zona Tengah • Jalur Pantai', category: 'Minimarket & RTE', mitraPct: 90, ancolPct: 10, cx: 46.99, cy: 38.67, baseDaily: 8.8 },
-        { id: 'cfc', name: 'CFC (California Fried Chicken)', short: 'CFC Ancol', zone: 'tengah', zoneLabel: 'Zona Tengah • Promenade', category: 'Fast Food', mitraPct: 88, ancolPct: 12, cx: 49.95, cy: 30.91, baseDaily: 6.4 },
-        { id: 'solaria', name: 'Solaria Ancol', short: 'Solaria', zone: 'tengah', zoneLabel: 'Zona Tengah • Area Samudra', category: 'Family Restaurant', mitraPct: 85, ancolPct: 15, cx: 39.04, cy: 75.55, baseDaily: 13.6 },
-        { id: 'afung', name: 'Baso Sapi Asli A Fung', short: 'Baso Afung', zone: 'tengah', zoneLabel: 'Zona Tengah • Area SeaWorld', category: 'Noodle & Meatball', mitraPct: 85, ancolPct: 15, cx: 43.63, cy: 75.46, baseDaily: 8.2 },
-        { id: 'bandar_djakarta', name: 'Bandar Djakarta Ancol', short: 'Bandar Djakarta', zone: 'tengah', zoneLabel: 'Zona Tengah • Pesisir SeaWorld', category: 'Seafood Destination', mitraPct: 82, ancolPct: 18, cx: 47.95, cy: 75.55, baseDaily: 38.5 },
-        { id: 'columbus', name: 'Columbus Fine Dining', short: 'Columbus', zone: 'lagoon', zoneLabel: 'Pantai Lagoon • Dermaga', category: 'Seaside Dining', mitraPct: 82, ancolPct: 18, cx: 53.57, cy: 21.22, baseDaily: 12.1 },
-        { id: 'indomaret', name: 'Indomaret Point Ancol', short: 'Indomaret', zone: 'lagoon', zoneLabel: 'Pantai Lagoon Utama', category: 'Minimarket & Retail', mitraPct: 92, ancolPct: 8, cx: 58.15, cy: 21.22, baseDaily: 10.6 },
-        { id: 'mcd', name: "McDonald's Ancol", short: "McDonald's", zone: 'lagoon', zoneLabel: 'Pantai Lagoon Utama', category: 'Fast Food', mitraPct: 90, ancolPct: 10, cx: 62.53, cy: 21.40, baseDaily: 21.8 },
-        { id: 'kafe_hoax', name: 'Kafe Hoax Ancol', short: 'Kafe Hoax', zone: 'lagoon', zoneLabel: 'Pantai Lagoon Timur', category: 'Cafe & Hangout', mitraPct: 85, ancolPct: 15, cx: 64.77, cy: 30.89, baseDaily: 5.9 },
-        { id: 'ombak_laut', name: 'Ombak Laut Resto', short: 'Ombak Laut', zone: 'timur', zoneLabel: 'Zona Timur • Pantai Carnaval', category: 'Beach & Seafood', mitraPct: 83, ancolPct: 17, cx: 80.12, cy: 13.25, baseDaily: 15.2 },
-        { id: 'walking_drums', name: 'Walking Drums By The Beach', short: 'Walking Drums', zone: 'timur', zoneLabel: 'Zona Timur • Pantai Carnaval', category: 'Beach Club & Cafe', mitraPct: 82, ancolPct: 18, cx: 84.72, cy: 13.30, baseDaily: 24.4 },
-        { id: 'jimbaran', name: 'Ancol Jimbaran Resto', short: 'Jimbaran Resto', zone: 'timur', zoneLabel: 'Zona Timur • Sirkuit Carnaval', category: 'Grilled Seafood', mitraPct: 82, ancolPct: 18, cx: 89.34, cy: 13.25, baseDaily: 16.8 }
+        // Beachpark (14 Mitra Sewa + 3 Inhouse Ancol)
+        { id: 'aw', unit: 'beachpark', ownership: 'mitra', name: 'A&W All American Food', short: 'A&W Food', zone: 'barat', zoneLabel: 'Zona Barat • Pantai Indah', category: 'Fast Food', mitraPct: 90, ancolPct: 10, cx: 16.68, cy: 37.00, baseDaily: 9.4 },
+        { id: 'simpang_raya', unit: 'beachpark', ownership: 'mitra', name: 'Restoran Simpang Raya', short: 'Simpang Raya', zone: 'barat', zoneLabel: 'Zona Barat • Pantai Indah', category: 'Restoran Padang', mitraPct: 85, ancolPct: 15, cx: 22.74, cy: 40.12, baseDaily: 11.2 },
+        { id: 'nyiur', unit: 'beachpark', ownership: 'mitra', name: 'Nyiur Resto', short: 'Nyiur Resto', zone: 'barat', zoneLabel: 'Zona Barat • Putri Duyung', category: 'Resort Dining', mitraPct: 85, ancolPct: 15, cx: 34.53, cy: 32.49, baseDaily: 7.8 },
+        { id: 'starbucks', unit: 'beachpark', ownership: 'mitra', name: 'Starbucks Ancol', short: 'Starbucks', zone: 'tengah', zoneLabel: 'Zona Tengah • Bundaran', category: 'Coffee & Bakery', mitraPct: 88, ancolPct: 12, cx: 39.70, cy: 41.65, baseDaily: 14.5 },
+        { id: 'ayam_tepi_laut', unit: 'beachpark', ownership: 'inhouse', name: 'Ayam Tepi Laut', short: 'Ayam Tepi Laut', zone: 'tengah', zoneLabel: 'Zona Tengah • Promenade', category: 'Inhouse Resto', mitraPct: 0, ancolPct: 100, cx: 42.32, cy: 31.63, baseDaily: 6.9 },
+        { id: 'lawson', unit: 'beachpark', ownership: 'mitra', name: 'Lawson Station Ancol', short: 'Lawson', zone: 'tengah', zoneLabel: 'Zona Tengah • Jalur Pantai', category: 'Minimarket & RTE', mitraPct: 90, ancolPct: 10, cx: 46.99, cy: 38.67, baseDaily: 8.8 },
+        { id: 'cfc', unit: 'beachpark', ownership: 'mitra', name: 'CFC (California Fried Chicken)', short: 'CFC Ancol', zone: 'tengah', zoneLabel: 'Zona Tengah • Promenade', category: 'Fast Food', mitraPct: 88, ancolPct: 12, cx: 49.95, cy: 30.91, baseDaily: 6.4 },
+        { id: 'solaria', unit: 'beachpark', ownership: 'mitra', name: 'Solaria Ancol', short: 'Solaria', zone: 'tengah', zoneLabel: 'Zona Tengah • Area Samudra', category: 'Family Restaurant', mitraPct: 85, ancolPct: 15, cx: 39.04, cy: 75.55, baseDaily: 13.6 },
+        { id: 'afung', unit: 'beachpark', ownership: 'mitra', name: 'Baso Sapi Asli A Fung', short: 'Baso Afung', zone: 'tengah', zoneLabel: 'Zona Tengah • Area SeaWorld', category: 'Noodle & Meatball', mitraPct: 85, ancolPct: 15, cx: 43.63, cy: 75.46, baseDaily: 8.2 },
+        { id: 'bandar_djakarta', unit: 'beachpark', ownership: 'mitra', name: 'Bandar Djakarta Ancol', short: 'Bandar Djakarta', zone: 'tengah', zoneLabel: 'Zona Tengah • Pesisir SeaWorld', category: 'Seafood Destination', mitraPct: 82, ancolPct: 18, cx: 47.95, cy: 75.55, baseDaily: 38.5 },
+        { id: 'columbus', unit: 'beachpark', ownership: 'mitra', name: 'Columbus Fine Dining', short: 'Columbus', zone: 'lagoon', zoneLabel: 'Pantai Lagoon • Dermaga', category: 'Seaside Dining', mitraPct: 82, ancolPct: 18, cx: 53.57, cy: 21.22, baseDaily: 12.1 },
+        { id: 'indomaret', unit: 'beachpark', ownership: 'mitra', name: 'Indomaret Point Ancol', short: 'Indomaret', zone: 'lagoon', zoneLabel: 'Pantai Lagoon Utama', category: 'Minimarket & Retail', mitraPct: 92, ancolPct: 8, cx: 58.15, cy: 21.22, baseDaily: 10.6 },
+        { id: 'mcd', unit: 'beachpark', ownership: 'mitra', name: "McDonald's Ancol", short: "McDonald's", zone: 'lagoon', zoneLabel: 'Pantai Lagoon Utama', category: 'Fast Food', mitraPct: 90, ancolPct: 10, cx: 62.53, cy: 21.40, baseDaily: 21.8 },
+        { id: 'kafe_hoax', unit: 'beachpark', ownership: 'inhouse', name: 'Kafe Hoax Ancol', short: 'Kafe Hoax', zone: 'lagoon', zoneLabel: 'Pantai Lagoon Timur', category: 'Inhouse Resto', mitraPct: 0, ancolPct: 100, cx: 64.77, cy: 30.89, baseDaily: 5.9 },
+        { id: 'ombak_laut', unit: 'beachpark', ownership: 'inhouse', name: 'Ombak Laut Resto', short: 'Ombak Laut', zone: 'timur', zoneLabel: 'Zona Timur • Pantai Carnaval', category: 'Inhouse Resto', mitraPct: 0, ancolPct: 100, cx: 80.12, cy: 13.25, baseDaily: 15.2 },
+        { id: 'walking_drums', unit: 'beachpark', ownership: 'mitra', name: 'Walking Drums By The Beach', short: 'Walking Drums', zone: 'timur', zoneLabel: 'Zona Timur • Pantai Carnaval', category: 'Beach Club & Cafe', mitraPct: 82, ancolPct: 18, cx: 84.72, cy: 13.30, baseDaily: 24.4 },
+        { id: 'jimbaran', unit: 'beachpark', ownership: 'mitra', name: 'Ancol Jimbaran Resto', short: 'Jimbaran Resto', zone: 'timur', zoneLabel: 'Zona Timur • Sirkuit Carnaval', category: 'Grilled Seafood', mitraPct: 82, ancolPct: 18, cx: 89.34, cy: 13.25, baseDaily: 16.8 },
+        // SeaWorld (Inhouse Ancol)
+        { id: 'marlin_resto', unit: 'seaworld', ownership: 'inhouse', logo: '/static/logos/seaworld.png', name: 'Marlin Resto', short: 'Marlin Resto', zone: 'tengah', zoneLabel: 'Sea World Ancol • Area Resto', category: 'Inhouse Resto', mitraPct: 0, ancolPct: 100, cx: 50, cy: 50, baseDaily: 11.5 },
+        // Dufan (Inhouse Ancol)
+        { id: 'dekko_kicir', unit: 'dufan', ownership: 'inhouse', logo: '/static/logos/dufan.png', name: 'Dekko Kicir', short: 'Dekko Kicir', zone: 'tengah', zoneLabel: 'Dufan • Area Kicir-Kicir', category: 'Inhouse Resto', mitraPct: 0, ancolPct: 100, cx: 45, cy: 50, baseDaily: 9.2 },
+        { id: 'dekko_hysteria', unit: 'dufan', ownership: 'inhouse', logo: '/static/logos/dufan.png', name: 'Dekko Hysteria', short: 'Dekko Hysteria', zone: 'tengah', zoneLabel: 'Dufan • Area Hysteria', category: 'Inhouse Resto', mitraPct: 0, ancolPct: 100, cx: 55, cy: 50, baseDaily: 8.6 }
       ];
+
+      function getMitraLogoSrc(mitra) {
+        if (!mitra) return '/static/logo_A_saja.png';
+        return mitra.logo || `./image/logos/${mitra.id}.png`;
+      }
 
       const MONTHS_2026 = [
         { key: '2026-01', label: 'Jan', full: 'Januari 2026', daysCount: 31 },
@@ -3724,6 +3830,7 @@
 
       const state = {
         activeUnit: 'beachpark',
+        ownershipFilter: 'all', // 'all' | 'mitra' | 'inhouse'
         simMode: false,
         showMapPills: true,
         zoneFilter: 'all',
@@ -3746,13 +3853,23 @@
       function setActiveUnit(unitKey) {
         if (!UNIT_META[unitKey] || state.activeUnit === unitKey) return;
         state.activeUnit = unitKey;
+        state.ownershipFilter = 'all';
         state.zoneFilter = 'all';
         state.searchQuery = '';
         const searchEl = document.getElementById('searchInput');
         if (searchEl) searchEl.value = '';
-        document.querySelectorAll('.zone-chip').forEach(c => c.classList.toggle('active', c.dataset.zone === 'all'));
+        document.querySelectorAll('.zone-pill').forEach(c => c.classList.toggle('active', c.dataset.zone === 'all'));
+        document.querySelectorAll('.ownership-pill').forEach(p => p.classList.toggle('active', p.dataset.own === 'all'));
 
-        document.querySelectorAll('.mitra-sb-btn[data-unit]').forEach(btn => {
+        document.querySelectorAll('.ownership-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          state.ownershipFilter = pill.dataset.own || 'all';
+          document.querySelectorAll('.ownership-pill').forEach(p => p.classList.toggle('active', p === pill));
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll('.mitra-sb-btn[data-unit]').forEach(btn => {
           const active = btn.dataset.unit === unitKey;
           btn.classList.toggle('is-active', active);
           btn.setAttribute('aria-selected', active ? 'true' : 'false');
@@ -4045,7 +4162,7 @@
         if (ver) {
           return `<img src="./image/photos/${mitra.id}.webp?v=${ver}" alt="Foto ${mitra.name}" class="${extraClass}" loading="lazy" />`;
         }
-        return `<img src="./image/logos/${mitra.id}.png" alt="" class="partner-banner-watermark" aria-hidden="true" />`;
+        return `<img src="${getMitraLogoSrc(mitra)}" alt="" class="partner-banner-watermark" aria-hidden="true" />`;
       }
 
       function renderHeroShowcase(rows, totalRevAll, totalAncolAll, realCount, simCount) {
@@ -4053,6 +4170,7 @@
         const periodLabel = mInfo ? mInfo.full.toUpperCase() : state.period;
         const unitInfo = UNIT_META[state.activeUnit] || UNIT_META.beachpark;
         const unitMitras = getUnitMitras();
+        updateOwnershipPills(unitMitras);
 
         const heroEl = document.getElementById('heroShowcase');
         if (heroEl && unitInfo.heroGradient) {
@@ -4075,12 +4193,19 @@
         const revEl = document.getElementById('heroTotalRev');
         const ancEl = document.getElementById('heroTotalAncol');
         const badgeEl = document.getElementById('heroRealBadge');
-        if (revEl) revEl.textContent = shortRp(totalRevAll);
-        if (ancEl) ancEl.textContent = shortRp(totalAncolAll);
+
+        const activeRows = state.ownershipFilter === 'all' ? rows : rows.filter(r => (r.mitra.ownership || 'mitra') === state.ownershipFilter);
+        const scopedRev = activeRows.reduce((s, r) => s + (r.stats ? r.stats.totalRev : 0), 0);
+        const scopedAncol = activeRows.reduce((s, r) => s + (r.stats ? r.stats.totalAncol : 0), 0);
+        const scopedReal = activeRows.filter(r => r.rep && r.rep.isReal).length;
+        const scopedSim = activeRows.filter(r => r.rep && !r.rep.isReal).length;
+
+        if (revEl) revEl.textContent = shortRp(scopedRev);
+        if (ancEl) ancEl.textContent = shortRp(scopedAncol);
         if (badgeEl) {
           badgeEl.textContent = state.simMode
-            ? `${realCount} Real • ${simCount} Sim`
-            : `${realCount} / ${unitMitras.length} Real`;
+            ? `${scopedReal} Real • ${scopedSim} Sim`
+            : `${scopedReal} / ${activeRows.length} Real`;
         }
 
         const featWrap = document.getElementById('heroFeaturedCardWrap');
@@ -4123,7 +4248,7 @@
             </div>
             <div class="hero-featured-foot">
               <div class="hero-featured-id">
-                <img src="./image/logos/${m.id}.png" alt="${m.short}" class="hero-featured-avatar" />
+                <img src="${getMitraLogoSrc(m)}" alt="${m.short}" class="hero-featured-avatar" />
                 <div style="min-width:0;">
                   <div style="font-weight:800;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${m.name}</div>
                   <div style="font-size:11.5px;color:var(--muted);">${m.zoneLabel}</div>
@@ -4152,6 +4277,7 @@
         const grid = document.getElementById('partnerCardsGrid');
         const countEl = document.getElementById('partnerCountText');
         const unitMitras = getUnitMitras();
+        updateOwnershipPills(unitMitras);
         const unitInfo = UNIT_META[state.activeUnit] || UNIT_META.beachpark;
         if (countEl) countEl.textContent = `${filteredRows.length} Mitra`;
         if (!grid) return;
@@ -4181,9 +4307,13 @@
           const m = item.mitra;
           const st = item.stats;
           const rep = item.rep;
-          const statusText = rep ? (rep.isReal ? 'REAL PDF' : 'SIMULASI') : 'NO PDF';
+          const isInhouse = (m.ownership || 'mitra') === 'inhouse';
+          const statusText = rep ? (rep.isReal ? 'REAL DATA' : 'SIMULASI') : 'MENUNGGU DATA';
+          const ownBadge = isInhouse
+            ? '<span class="badge-own-inhouse">INHOUSE • 100% ANCOL</span>'
+            : '<span class="badge-own-mitra">MITRA SEWA</span>';
           const card = document.createElement('article');
-          card.className = 'partner-card';
+          card.className = 'partner-card' + (isInhouse ? ' is-inhouse' : '');
           card.style.animationDelay = `${Math.min(idx * 28, 320)}ms`;
           card.innerHTML = `
             <div class="partner-banner zone-${m.zone}">
@@ -4195,13 +4325,16 @@
               </button>
             </div>
             <div class="partner-avatar-wrap">
-              <img src="./image/logos/${m.id}.png" alt="${m.short}" class="partner-avatar" />
+              <img src="${getMitraLogoSrc(m)}" alt="${m.short}" class="partner-avatar" />
             </div>
             <div class="partner-body">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;">
+                ${ownBadge}
+              </div>
               <div class="partner-name" title="${m.name}">${m.name}</div>
               <div class="partner-meta" title="${m.zoneLabel} • ${m.category}">${m.zoneLabel}</div>
-              <div class="partner-rev">${st ? shortRp(st.totalRev) : 'Menunggu PDF'}</div>
-              <div class="partner-split-sub">${st ? ('Dept. Retail ' + m.ancolPct + '%: ' + shortRp(st.totalAncol)) : (m.category + ' • Bagi Hasil ' + m.mitraPct + '/' + m.ancolPct)}</div>
+              <div class="partner-rev">${st ? shortRp(st.totalRev) : 'Menunggu Data'}</div>
+              <div class="partner-split-sub">${st ? (isInhouse ? '100% Hak Ancol: ' + shortRp(st.totalAncol) : ('Dept. Retail ' + m.ancolPct + '%: ' + shortRp(st.totalAncol))) : (isInhouse ? 'Inhouse Ancol • 100% Net Sales' : (m.category + ' • Bagi Hasil ' + m.mitraPct + '/' + m.ancolPct))}</div>
               <button type="button" class="partner-cta" data-open-detail="${m.id}">Lihat Detail <span class="cta-arrow" aria-hidden="true">→</span></button>
             </div>`;
 
@@ -4397,12 +4530,28 @@
       }
 
       function matchesFilters(mitra) {
+        if (state.ownershipFilter !== 'all' && (mitra.ownership || 'mitra') !== state.ownershipFilter) return false;
         if (state.zoneFilter !== 'all' && mitra.zone !== state.zoneFilter) return false;
         if (state.searchQuery.trim()) {
           const q = state.searchQuery.trim().toLowerCase();
           return mitra.name.toLowerCase().includes(q) || mitra.zoneLabel.toLowerCase().includes(q) || mitra.category.toLowerCase().includes(q);
         }
         return true;
+      }
+
+      function updateOwnershipPills(unitMitras) {
+        const total = unitMitras.length;
+        const mitraCnt = unitMitras.filter(m => (m.ownership || 'mitra') === 'mitra').length;
+        const inhouseCnt = unitMitras.filter(m => m.ownership === 'inhouse').length;
+        const pAll = document.querySelector('.ownership-pill[data-own="all"]');
+        const pMit = document.querySelector('.ownership-pill[data-own="mitra"]');
+        const pInh = document.querySelector('.ownership-pill[data-own="inhouse"]');
+        if (pAll) pAll.textContent = `Semua (${total})`;
+        if (pMit) pMit.textContent = `Mitra Sewa (${mitraCnt})`;
+        if (pInh) pInh.textContent = `Inhouse Ancol (${inhouseCnt})`;
+
+        const zoneBar = document.getElementById('zonePills');
+        if (zoneBar) zoneBar.style.display = state.activeUnit === 'beachpark' ? 'flex' : 'none';
       }
 
       function renderHotspots_UNUSED() {}
@@ -4421,6 +4570,7 @@
         let simCount = 0;
 
         const unitMitras = getUnitMitras();
+        updateOwnershipPills(unitMitras);
         const rows = unitMitras.map((m) => {
           const rep = getReportForMitraPeriod(m.id, state.period);
           const stats = computeReportStats(rep);
@@ -4473,10 +4623,10 @@
 
           row.innerHTML = `
             <span class="board-rank tabular">#${idx + 1}</span>
-            <img src="./image/logos/${item.mitra.id}.png" alt="${item.mitra.short}" class="board-logo" />
+            <img src="${getMitraLogoSrc(item.mitra)}" alt="${item.mitra.short}" class="board-logo" />
             <div class="board-meta">
               <div class="board-name">${item.mitra.name}</div>
-              <div class="board-zone">${item.mitra.zoneLabel}</div>
+              <div class="board-zone">${item.mitra.ownership === 'inhouse' ? 'Inhouse • 100% Ancol' : item.mitra.zoneLabel}</div>
             </div>
             <div class="board-metric">
               <span class="board-omset tabular">${item.stats ? shortRp(item.stats.totalRev) : 'Menunggu PDF'}</span>
@@ -4878,14 +5028,18 @@
         const stats = computeReportStats(rep);
         const mInfo = MONTHS_2026.find(x => x.key === state.period);
 
-        document.getElementById('modalMitraLogo').src = `./image/logos/${m.id}.png`;
+        document.getElementById('modalMitraLogo').src = getMitraLogoSrc(m);
         document.getElementById('modalMitraLogo').alt = m.name;
         document.getElementById('modalMitraTitle').textContent = m.name;
 
         const splitBadge = document.getElementById('modalSplitBadge');
-        splitBadge.textContent = rep && rep.isReal
-          ? `Mitra ${rep.mitraPct}% • Dept. Retail ${rep.ancolPct}%`
-          : `Est. Split ${m.mitraPct}% / ${m.ancolPct}%`;
+        if (m.ownership === 'inhouse') {
+          splitBadge.textContent = 'INHOUSE ANCOL • 100%';
+        } else {
+          splitBadge.textContent = rep && rep.isReal
+            ? `Mitra ${rep.mitraPct}% • Dept. Retail ${rep.ancolPct}%`
+            : `Est. Split ${m.mitraPct}% / ${m.ancolPct}%`;
+        }
 
         const statusBadge = document.getElementById('modalStatusBadge');
         if (rep && rep.isReal) {
@@ -5467,7 +5621,9 @@
         MITRA_LIST.forEach((m) => {
           const opt = document.createElement('option');
           opt.value = m.id;
-          opt.textContent = `${m.name} (${m.mitraPct}/${m.ancolPct})`;
+          opt.textContent = m.ownership === 'inhouse'
+            ? `${m.name} (Inhouse 100% Ancol)`
+            : `${m.name} (${m.mitraPct}/${m.ancolPct})`;
           uploadMitraSelect.appendChild(opt);
         });
       }
@@ -5518,10 +5674,89 @@
           const reader = new FileReader();
           reader.onload = () => parseCsvUpload(String(reader.result || ''), mitraId, periodKey, file.name);
           reader.readAsText(file);
+        } else if (ext === 'xlsx' || ext === 'xls') {
+          const reader = new FileReader();
+          reader.onload = () => parseExcelDailyUpload(reader.result, mitraId, periodKey, file.name);
+          reader.readAsArrayBuffer(file);
         } else {
           // Stage 1 Local Prototype cannot run Python pdfplumber without backend server; show realistic preview sample
           const sample = generatePreviewExtraction(mitraId, periodKey, file.name);
           renderUploadPreview(mitraId, periodKey, sample, `Preview Ekstraksi Lokal (${file.name})`);
+        }
+      }
+
+      function normalizeExcelDate(val) {
+        if (!val && val !== 0) return null;
+        if (typeof val === 'number' && val > 25000 && val < 70000 && window.XLSX?.SSF) {
+          const d = window.XLSX.SSF.parse_date_code(val);
+          if (d && d.y && d.m && d.d) {
+            return `${d.y}-${String(d.m).padStart(2, '0')}-${String(d.d).padStart(2, '0')}`;
+          }
+        }
+        const s = String(val).trim();
+        if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+        const mDMY = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+        if (mDMY) return `${mDMY[3]}-${mDMY[2].padStart(2, '0')}-${mDMY[1].padStart(2, '0')}`;
+        return null;
+      }
+
+      function parseExcelDailyUpload(arrayBuf, mitraId, periodKey, fileName) {
+        if (typeof window.XLSX === 'undefined') {
+          showToast('Library Excel sedang dimuat, silakan coba lagi sebentar.');
+          return;
+        }
+        try {
+          const m = MITRA_LIST.find(x => x.id === mitraId);
+          const wb = window.XLSX.read(arrayBuf, { type: 'array' });
+          const sheet = wb.Sheets[wb.SheetNames[0]];
+          const rows = window.XLSX.utils.sheet_to_json(sheet, { defval: '' });
+          if (!rows.length) {
+            showToast('File Excel kosong.');
+            return;
+          }
+          const keys = Object.keys(rows[0]);
+          const dateKey = keys.find(k => /tgl|tanggal|date|hari/i.test(k)) || keys[0];
+          const valKey = keys.find(k => /net\s*sales|omset|pendapatan|total|nominal|sales|amount|rp/i.test(k)) || keys[1];
+
+          const dailyMap = new Map();
+          rows.forEach(r => {
+            const iso = normalizeExcelDate(r[dateKey]);
+            if (!iso) return;
+            const rawVal = r[valKey];
+            const num = typeof rawVal === 'number' ? Math.round(rawVal) : Number(String(rawVal || '').replace(/[^0-9\-]/g, ''));
+            if (!isNaN(num) && num > 0) {
+              dailyMap.set(iso, (dailyMap.get(iso) || 0) + num);
+            }
+          });
+
+          const days = Array.from(dailyMap.entries()).sort((a, b) => a[0].localeCompare(b[0])).map(([iso, revNum]) => {
+            const dt = new Date(iso + 'T00:00:00');
+            const dayShort = DAY_NAMES[dt.getDay()];
+            const mitraVal = m.ownership === 'inhouse' ? 0 : Math.round(revNum * (m.mitraPct / 100));
+            return { date: iso, day: dayShort, rev: revNum, mitra: mitraVal, ancol: revNum - mitraVal, note: 'Excel Harian' };
+          });
+
+          if (!days.length) {
+            showToast('Kolom tanggal/nominal harian tidak ditemukan di Excel.');
+            const fallback = generatePreviewExtraction(mitraId, periodKey, fileName);
+            renderUploadPreview(mitraId, periodKey, fallback, `Contoh Preview (${fileName})`);
+            return;
+          }
+
+          const sumRev = days.reduce((s, d) => s + d.rev, 0);
+          const sumM = days.reduce((s, d) => s + d.mitra, 0);
+          const sumA = days.reduce((s, d) => s + d.ancol, 0);
+          renderUploadPreview(mitraId, periodKey, {
+            isReal: true,
+            sourceLabel: m.ownership === 'inhouse' ? 'EXCEL HARIAN INHOUSE (100%)' : 'EXCEL HARIAN LOKAL',
+            mitraPct: m.mitraPct,
+            ancolPct: m.ancolPct,
+            printedTotals: { rev: sumRev, mitra: sumM, ancol: sumA },
+            days,
+            auditNote: `Berhasil diimpor dari Excel harian (${fileName}) • ${days.length} hari tercatat.`
+          }, `Excel Harian Terbaca: ${fileName}`);
+        } catch (err) {
+          showToast('Gagal membaca file Excel: ' + (err?.message || 'format tidak didukung'));
         }
       }
 
@@ -5536,7 +5771,7 @@
           if (dateMatch && revNum) {
             const dt = new Date(dateMatch + 'T00:00:00');
             const dayShort = DAY_NAMES[dt.getDay()];
-            const mitraVal = Math.round(revNum * (m.mitraPct / 100));
+            const mitraVal = m.ownership === 'inhouse' ? 0 : Math.round(revNum * (m.mitraPct / 100));
             days.push({ date: dateMatch, day: dayShort, rev: revNum, mitra: mitraVal, ancol: revNum - mitraVal, note: 'CSV Lokal' });
           }
         }
@@ -6052,6 +6287,14 @@
           renderComparisonChart(summary.filteredRows);
         }
       }
+
+      document.querySelectorAll('.ownership-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          state.ownershipFilter = pill.dataset.own || 'all';
+          document.querySelectorAll('.ownership-pill').forEach(p => p.classList.toggle('active', p === pill));
+          renderAll();
+        });
+      });
 
       document.querySelectorAll('.mitra-sb-btn[data-unit]').forEach(btn => {
         btn.addEventListener('click', () => setActiveUnit(btn.dataset.unit));
