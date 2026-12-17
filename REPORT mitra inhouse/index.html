@@ -84,6 +84,15 @@
 
     body {
       position: relative;
+      padding-left: 92px;
+      transition: padding-left 200ms var(--ease);
+    }
+
+    @media (max-width: 720px) {
+      body {
+        padding-left: 0;
+        padding-bottom: 74px;
+      }
     }
 
     body::before {
@@ -106,6 +115,240 @@
     main.main-stage {
       position: relative;
       z-index: 1;
+    }
+
+    main.main-stage {
+      transition: opacity 210ms var(--ease), transform 220ms var(--ease);
+    }
+
+    main.main-stage.is-morphing {
+      opacity: 0.42;
+      transform: translateY(6px) scale(0.994);
+    }
+
+    /* Slim Floating Left Unit Sidebar (Matched with Main Dashboard Frost Feel) */
+    .mitra-sidebar {
+      position: fixed;
+      left: 14px;
+      top: 14px;
+      bottom: 14px;
+      width: 68px;
+      z-index: 60;
+      border-radius: 22px;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(22px) saturate(165%);
+      -webkit-backdrop-filter: blur(22px) saturate(165%);
+      border: 1.5px solid rgba(255, 255, 255, 0.94);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 14px 38px -10px rgba(0, 32, 91, 0.14);
+      overflow: visible;
+    }
+
+    [data-theme="dark"] .mitra-sidebar {
+      background: rgba(18, 30, 48, 0.92);
+      border-color: rgba(197, 206, 219, 0.18);
+      box-shadow: 0 16px 42px -10px rgba(4, 9, 18, 0.72);
+    }
+
+    .mitra-sb-brand {
+      position: relative;
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #00205B 0%, #0033A0 68%, #00B5E2 100%);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 5px 15px rgba(0, 51, 160, 0.30);
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 180ms var(--ease), box-shadow 180ms ease;
+    }
+
+    .mitra-sb-brand:hover {
+      transform: scale(1.06);
+      box-shadow: 0 7px 20px rgba(0, 181, 226, 0.38);
+    }
+
+    .mitra-sb-brand:active { transform: scale(0.95); }
+
+    .mitra-sb-brand img {
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
+    }
+
+    .mitra-sb-divider {
+      width: 32px;
+      height: 1px;
+      background: var(--border);
+      margin: 4px 0;
+      flex-shrink: 0;
+    }
+
+    .mitra-sb-units {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      width: 100%;
+    }
+
+    .mitra-sb-bottom {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      width: 100%;
+    }
+
+    .mitra-sb-btn {
+      position: relative;
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      border: 1.5px solid transparent;
+      background: rgba(255, 255, 255, 0.56);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 6px;
+      transition: transform 200ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease);
+    }
+
+    [data-theme="dark"] .mitra-sb-btn {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .mitra-sb-btn img.unit-logo {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transition: transform 220ms var(--ease);
+    }
+
+    .mitra-sb-btn:hover {
+      transform: translateX(2px) scale(1.05);
+      background: rgba(255, 255, 255, 0.94);
+      border-color: rgba(0, 181, 226, 0.42);
+      box-shadow: 0 6px 16px rgba(0, 32, 91, 0.12);
+    }
+
+    [data-theme="dark"] .mitra-sb-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(55, 224, 208, 0.45);
+    }
+
+    .mitra-sb-btn:hover img.unit-logo {
+      transform: scale(1.08);
+    }
+
+    .mitra-sb-btn:active {
+      transform: translateX(2px) scale(0.94);
+    }
+
+    .mitra-sb-btn.is-active {
+      background: #ffffff;
+      border-color: var(--unit-accent, #0033A0);
+      box-shadow: 0 0 0 3px rgba(0, 51, 160, 0.14), 0 8px 20px rgba(0, 32, 91, 0.16);
+    }
+
+    .mitra-sb-btn.is-active::before {
+      content: '';
+      position: absolute;
+      left: -11px;
+      top: 10px;
+      bottom: 10px;
+      width: 4px;
+      border-radius: 0 4px 4px 0;
+      background: var(--unit-accent, #0033A0);
+    }
+
+    .mitra-sb-flyout {
+      position: absolute;
+      left: calc(100% + 12px);
+      top: 50%;
+      transform: translateY(-50%) translateX(-6px);
+      padding: 6px 11px;
+      border-radius: 10px;
+      background: rgba(0, 32, 91, 0.94);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      box-shadow: 0 8px 22px rgba(0, 20, 60, 0.25);
+      transition: opacity 160ms var(--ease), transform 180ms var(--ease);
+      z-index: 99;
+    }
+
+    .mitra-sb-btn:hover .mitra-sb-flyout,
+    .mitra-sb-brand:hover .mitra-sb-flyout {
+      opacity: 1;
+      transform: translateY(-50%) translateX(0);
+    }
+
+    .unit-empty-card {
+      grid-column: 1 / -1;
+      padding: 36px 24px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border: 1.5px solid rgba(255, 255, 255, 0.94);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 12px 32px rgba(0, 32, 91, 0.08);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    [data-theme="dark"] .unit-empty-card {
+      background: rgba(18, 30, 48, 0.88);
+      border-color: rgba(197, 206, 219, 0.18);
+    }
+
+    .unit-empty-logo {
+      width: 68px;
+      height: 68px;
+      object-fit: contain;
+      padding: 10px;
+      border-radius: 18px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    @media (max-width: 720px) {
+      .mitra-sidebar {
+        left: 8px;
+        right: 8px;
+        top: auto;
+        bottom: 8px;
+        width: auto;
+        height: 60px;
+        flex-direction: row;
+        justify-content: space-between;
+        padding: 6px 10px;
+        border-radius: 18px;
+      }
+      .mitra-sb-divider { width: 1px; height: 28px; margin: 0 2px; }
+      .mitra-sb-units { flex-direction: row; width: auto; gap: 6px; }
+      .mitra-sb-bottom { flex-direction: row; width: auto; margin-top: 0; gap: 6px; }
+      .mitra-sb-btn { width: 40px; height: 40px; }
+      .mitra-sb-btn.is-active::before { display: none; }
+      .mitra-sb-flyout { display: none; }
     }
 
     .tabular {
@@ -2787,6 +3030,49 @@
   </style>
 </head>
 <body>
+  <!-- Slim Floating Left Unit Sidebar (Matched with Main Dashboard) -->
+  <aside class="mitra-sidebar" aria-label="Pilih Unit Rekreasi Mitra">
+    <a href="/" class="mitra-sb-brand" title="Kembali ke Dashboard Utama Ancol">
+      <img src="/static/logo_A_white.png" alt="Ancol" />
+      <span class="mitra-sb-flyout">Kembali ke Dash Utama</span>
+    </a>
+
+    <div class="mitra-sb-divider"></div>
+
+    <div class="mitra-sb-units" role="tablist" aria-label="Unit Kawasan Mitra">
+      <button type="button" class="mitra-sb-btn is-active" data-unit="beachpark" style="--unit-accent:#0033A0;" role="tab" aria-selected="true" aria-label="Beachpark Ancol">
+        <img src="/static/logo_A_saja.png" alt="Beachpark" class="unit-logo" />
+        <span class="mitra-sb-flyout">Beachpark (17 Mitra)</span>
+      </button>
+      <button type="button" class="mitra-sb-btn" data-unit="dufan" style="--unit-accent:#E0004D;" role="tab" aria-selected="false" aria-label="Dunia Fantasi">
+        <img src="/static/logos/dufan.png" alt="Dufan" class="unit-logo" />
+        <span class="mitra-sb-flyout">Dufan (Dunia Fantasi)</span>
+      </button>
+      <button type="button" class="mitra-sb-btn" data-unit="seaworld" style="--unit-accent:#006EB3;" role="tab" aria-selected="false" aria-label="Sea World Ancol">
+        <img src="/static/logos/seaworld.png" alt="Sea World" class="unit-logo" />
+        <span class="mitra-sb-flyout">Sea World Ancol</span>
+      </button>
+      <button type="button" class="mitra-sb-btn" data-unit="samudra" style="--unit-accent:#00A497;" role="tab" aria-selected="false" aria-label="Samudra Ancol">
+        <img src="/static/logos/samudra.png" alt="Samudra" class="unit-logo" />
+        <span class="mitra-sb-flyout">Samudra Ancol</span>
+      </button>
+      <button type="button" class="mitra-sb-btn" data-unit="atlantis" style="--unit-accent:#5C068C;" role="tab" aria-selected="false" aria-label="Atlantis Ancol">
+        <img src="/static/logos/atlantis.png" alt="Atlantis" class="unit-logo" />
+        <span class="mitra-sb-flyout">Atlantis Water Adventures</span>
+      </button>
+    </div>
+
+    <div class="mitra-sb-bottom">
+      <a href="/" class="mitra-sb-btn" title="Dashboard Utama POS" aria-label="Dashboard Utama POS">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+          <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        </svg>
+        <span class="mitra-sb-flyout">Dashboard Utama POS</span>
+      </a>
+    </div>
+  </aside>
+
   <header class="topbar">
     <div class="topbar-inner">
       <div class="topbar-row">
@@ -3372,7 +3658,51 @@
       // =========================================================================
       // 3. STATE & DETERMINISTIC SIMULATION GENERATOR
       // =========================================================================
+      const UNIT_META = {
+        beachpark: {
+          name: 'Beachpark Ancol',
+          short: 'Beachpark',
+          eyebrow: 'BEACHPARK • ANCOL MITRA INHOUSE',
+          logo: '/static/logo_A_saja.png',
+          accent: '#0033A0',
+          desc: 'Pantau omset bulanan, porsi bagi hasil Dept. Retail, dan rincian transaksi harian 17 mitra Beachpark.'
+        },
+        dufan: {
+          name: 'Dunia Fantasi (Dufan)',
+          short: 'Dufan',
+          eyebrow: 'DUFAN • ANCOL MITRA INHOUSE',
+          logo: '/static/logos/dufan.png',
+          accent: '#E0004D',
+          desc: 'Portal khusus monitoring kinerja mitra kuliner & retail di kawasan Dunia Fantasi.'
+        },
+        seaworld: {
+          name: 'Sea World Ancol',
+          short: 'Sea World',
+          eyebrow: 'SEA WORLD • ANCOL MITRA INHOUSE',
+          logo: '/static/logos/seaworld.png',
+          accent: '#006EB3',
+          desc: 'Portal khusus monitoring kinerja mitra kuliner & retail di kawasan Sea World Ancol.'
+        },
+        samudra: {
+          name: 'Samudra Ancol',
+          short: 'Samudra',
+          eyebrow: 'SAMUDRA • ANCOL MITRA INHOUSE',
+          logo: '/static/logos/samudra.png',
+          accent: '#00A497',
+          desc: 'Portal khusus monitoring kinerja mitra kuliner & retail di kawasan Ocean Dream Samudra.'
+        },
+        atlantis: {
+          name: 'Atlantis Water Adventures',
+          short: 'Atlantis',
+          eyebrow: 'ATLANTIS • ANCOL MITRA INHOUSE',
+          logo: '/static/logos/atlantis.png',
+          accent: '#5C068C',
+          desc: 'Portal khusus monitoring kinerja mitra kuliner & retail di kawasan Atlantis Water Adventures.'
+        }
+      };
+
       const state = {
+        activeUnit: 'beachpark',
         simMode: false,
         showMapPills: true,
         zoneFilter: 'all',
@@ -3385,6 +3715,37 @@
         panY: 0,
         pendingUploadReport: null
       };
+
+      function getUnitMitras() {
+        return MITRA_LIST.filter(m => (m.unit || 'beachpark') === state.activeUnit);
+      }
+
+      function setActiveUnit(unitKey) {
+        if (!UNIT_META[unitKey] || state.activeUnit === unitKey) return;
+        state.activeUnit = unitKey;
+        state.zoneFilter = 'all';
+        state.searchQuery = '';
+        const searchEl = document.getElementById('searchInput');
+        if (searchEl) searchEl.value = '';
+        document.querySelectorAll('.zone-chip').forEach(c => c.classList.toggle('active', c.dataset.zone === 'all'));
+
+        document.querySelectorAll('.mitra-sb-btn[data-unit]').forEach(btn => {
+          const active = btn.dataset.unit === unitKey;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+
+        const stage = document.querySelector('main.main-stage');
+        if (stage) {
+          stage.classList.add('is-morphing');
+          setTimeout(() => {
+            renderAll();
+            requestAnimationFrame(() => stage.classList.remove('is-morphing'));
+          }, 135);
+        } else {
+          renderAll();
+        }
+      }
 
       function hashCode(str) {
         let h = 2166136261;
@@ -3660,8 +4021,20 @@
       function renderHeroShowcase(rows, totalRevAll, totalAncolAll, realCount, simCount) {
         const mInfo = MONTHS_2026.find(m => m.key === state.period);
         const periodLabel = mInfo ? mInfo.full.toUpperCase() : state.period;
+        const unitInfo = UNIT_META[state.activeUnit] || UNIT_META.beachpark;
+        const unitMitras = getUnitMitras();
+
         const eyeEl = document.getElementById('heroPeriodEyebrow');
-        if (eyeEl) eyeEl.textContent = `ANCOL MITRA INHOUSE • ${periodLabel}`;
+        if (eyeEl) eyeEl.textContent = `${unitInfo.eyebrow} • ${periodLabel}`;
+
+        const heroTitleEl = document.querySelector('#heroShowcase .hero-title');
+        if (heroTitleEl) heroTitleEl.innerHTML = `Monitor Kinerja<br/>Mitra ${unitInfo.short}`;
+
+        const heroDescEl = document.querySelector('#heroShowcase .hero-desc');
+        if (heroDescEl) heroDescEl.textContent = unitInfo.desc;
+
+        const exploreBtn = document.querySelector('#heroShowcase .hero-btn-primary');
+        if (exploreBtn) exploreBtn.textContent = unitMitras.length ? `Jelajahi ${unitMitras.length} Mitra` : `Mitra ${unitInfo.short}`;
 
         const revEl = document.getElementById('heroTotalRev');
         const ancEl = document.getElementById('heroTotalAncol');
@@ -3671,11 +4044,30 @@
         if (badgeEl) {
           badgeEl.textContent = state.simMode
             ? `${realCount} Real • ${simCount} Sim`
-            : `${realCount} / ${MITRA_LIST.length} Real`;
+            : `${realCount} / ${unitMitras.length} Real`;
         }
 
         const featWrap = document.getElementById('heroFeaturedCardWrap');
         if (!featWrap) return;
+        if (!unitMitras.length) {
+          featWrap.innerHTML = `
+            <div class="hero-featured-card" style="cursor:default;">
+              <div class="hero-featured-media" style="display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg, rgba(255,255,255,0.92), rgba(226,238,255,0.9));">
+                <img src="${unitInfo.logo}" alt="${unitInfo.name}" style="max-width:130px;max-height:110px;object-fit:contain;" />
+                <span class="hero-featured-rank">${unitInfo.short} • Siap Diisi</span>
+              </div>
+              <div class="hero-featured-foot">
+                <div>
+                  <div style="font-weight:800;font-size:14.5px;">Mitra ${unitInfo.name}</div>
+                  <div style="font-size:11.5px;color:var(--muted);">Daftar mitra unit ini sedang disiapkan</div>
+                </div>
+                <div style="text-align:right;">
+                  <div style="font-weight:800;font-size:14px;color:var(--brand);">0 Mitra</div>
+                </div>
+              </div>
+            </div>`;
+          return;
+        }
         const featured = rows.find(r => r.stats) || rows[0];
         if (!featured) {
           featWrap.innerHTML = '';
@@ -3723,9 +4115,26 @@
       function renderPartnerCards(filteredRows) {
         const grid = document.getElementById('partnerCardsGrid');
         const countEl = document.getElementById('partnerCountText');
+        const unitMitras = getUnitMitras();
+        const unitInfo = UNIT_META[state.activeUnit] || UNIT_META.beachpark;
         if (countEl) countEl.textContent = `${filteredRows.length} Mitra`;
         if (!grid) return;
         grid.innerHTML = '';
+
+        if (!unitMitras.length) {
+          grid.innerHTML = `
+            <div class="unit-empty-card">
+              <img src="${unitInfo.logo}" alt="${unitInfo.name}" class="unit-empty-logo" />
+              <div style="font-size:17px;font-weight:800;color:var(--text);">Daftar Mitra ${unitInfo.name} Belum Terisi</div>
+              <div style="font-size:13px;color:var(--muted);max-width:460px;line-height:1.5;">
+                Slot unit <strong>${unitInfo.short}</strong> sudah siap digunakan. Anda dapat menyiapkan daftar nama tenant &amp; skema bagi hasil untuk unit ini kapan saja.
+              </div>
+              <button type="button" class="btn btn-primary" onclick="document.querySelector('.mitra-sb-btn[data-unit=&quot;beachpark&quot;]').click()" style="margin-top:4px;">
+                Lihat 17 Mitra Beachpark
+              </button>
+            </div>`;
+          return;
+        }
 
         if (!filteredRows.length) {
           grid.innerHTML = `<div style="grid-column:1/-1;padding:28px;text-align:center;color:var(--muted);background:var(--surface-solid);border-radius:18px;border:1px solid var(--border);">Tidak ada mitra yang cocok dengan filter pencarian.</div>`;
@@ -3975,7 +4384,8 @@
         let realCount = 0;
         let simCount = 0;
 
-        const rows = MITRA_LIST.map((m) => {
+        const unitMitras = getUnitMitras();
+        const rows = unitMitras.map((m) => {
           const rep = getReportForMitraPeriod(m.id, state.period);
           const stats = computeReportStats(rep);
           if (stats) {
@@ -4004,15 +4414,18 @@
           countBadge.textContent = `${realCount} Real • ${simCount} Simulasi`;
         } else {
           countBadge.className = realCount > 0 ? 'badge-chip chip-green' : 'badge-chip chip-blue';
-          countBadge.textContent = `${realCount} / 17 Real`;
+          countBadge.textContent = `${realCount} / ${unitMitras.length} Real`;
         }
 
         const filteredRows = rows.filter(r => r.match);
         boardList.innerHTML = '';
 
         if (!filteredRows.length) {
-          boardList.innerHTML = `<div style="padding:18px;text-align:center;font-size:12px;color:var(--muted);">Tidak ada mitra yang cocok dengan filter pencarian.</div>`;
-          return;
+          const emptyMsg = unitMitras.length
+            ? 'Tidak ada mitra yang cocok dengan filter pencarian.'
+            : `Belum ada mitra terdaftar pada unit ${(UNIT_META[state.activeUnit]?.short || '')}.`;
+          boardList.innerHTML = `<div style="padding:18px;text-align:center;font-size:12px;color:var(--muted);">${emptyMsg}</div>`;
+          return { rows, filteredRows, totalRevAll, totalAncolAll, realCount, simCount };
         }
 
         filteredRows.forEach((item, idx) => {
@@ -5603,6 +6016,10 @@
           renderComparisonChart(summary.filteredRows);
         }
       }
+
+      document.querySelectorAll('.mitra-sb-btn[data-unit]').forEach(btn => {
+        btn.addEventListener('click', () => setActiveUnit(btn.dataset.unit));
+      });
 
       // Initial render + deep-link query support (?sim=1&mitra=aw)
       fetchServerPhotos();
