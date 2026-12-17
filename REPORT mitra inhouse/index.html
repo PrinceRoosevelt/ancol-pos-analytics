@@ -118,12 +118,37 @@
     }
 
     main.main-stage {
-      transition: opacity 210ms var(--ease), transform 220ms var(--ease);
+      transition: opacity 120ms ease, transform 140ms cubic-bezier(0.32, 0, 0.67, 0);
     }
 
-    main.main-stage.is-morphing {
-      opacity: 0.42;
-      transform: translateY(6px) scale(0.994);
+    main.main-stage.is-slide-out-next {
+      opacity: 0;
+      transform: translateX(-22px) scale(0.992);
+    }
+
+    main.main-stage.is-slide-out-prev {
+      opacity: 0;
+      transform: translateX(22px) scale(0.992);
+    }
+
+    @keyframes unitSlideSpringNext {
+      0%   { opacity: 0; transform: translateX(30px) scale(0.992); }
+      65%  { opacity: 1; transform: translateX(-4px) scale(1.002); }
+      100% { opacity: 1; transform: translateX(0) scale(1); }
+    }
+
+    @keyframes unitSlideSpringPrev {
+      0%   { opacity: 0; transform: translateX(-30px) scale(0.992); }
+      65%  { opacity: 1; transform: translateX(4px) scale(1.002); }
+      100% { opacity: 1; transform: translateX(0) scale(1); }
+    }
+
+    main.main-stage.is-slide-in-next {
+      animation: unitSlideSpringNext 380ms cubic-bezier(0.22, 1.24, 0.36, 1) forwards;
+    }
+
+    main.main-stage.is-slide-in-prev {
+      animation: unitSlideSpringPrev 380ms cubic-bezier(0.22, 1.24, 0.36, 1) forwards;
     }
 
     /* Slim Floating Left Unit Sidebar (Matched with Main Dashboard Frost Feel) */
@@ -3720,8 +3745,15 @@
         return MITRA_LIST.filter(m => (m.unit || 'beachpark') === state.activeUnit);
       }
 
+      const UNIT_ORDER = ['beachpark', 'dufan', 'seaworld', 'samudra', 'atlantis'];
+      let unitAnimTimer = null;
+
       function setActiveUnit(unitKey) {
         if (!UNIT_META[unitKey] || state.activeUnit === unitKey) return;
+        const oldIdx = UNIT_ORDER.indexOf(state.activeUnit);
+        const newIdx = UNIT_ORDER.indexOf(unitKey);
+        const dir = newIdx >= oldIdx ? 'next' : 'prev';
+
         state.activeUnit = unitKey;
         state.zoneFilter = 'all';
         state.searchQuery = '';
@@ -3737,11 +3769,18 @@
 
         const stage = document.querySelector('main.main-stage');
         if (stage) {
-          stage.classList.add('is-morphing');
-          setTimeout(() => {
+          if (unitAnimTimer) clearTimeout(unitAnimTimer);
+          stage.classList.remove('is-slide-out-next', 'is-slide-out-prev', 'is-slide-in-next', 'is-slide-in-prev');
+          stage.classList.add(dir === 'next' ? 'is-slide-out-next' : 'is-slide-out-prev');
+          unitAnimTimer = setTimeout(() => {
             renderAll();
-            requestAnimationFrame(() => stage.classList.remove('is-morphing'));
-          }, 135);
+            stage.classList.remove('is-slide-out-next', 'is-slide-out-prev');
+            void stage.offsetWidth;
+            stage.classList.add(dir === 'next' ? 'is-slide-in-next' : 'is-slide-in-prev');
+            unitAnimTimer = setTimeout(() => {
+              stage.classList.remove('is-slide-in-next', 'is-slide-in-prev');
+            }, 400);
+          }, 115);
         } else {
           renderAll();
         }
