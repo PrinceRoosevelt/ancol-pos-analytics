@@ -2479,6 +2479,201 @@
       font-size: 15px;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
+      transition: border-color 180ms var(--ease), background 180ms var(--ease);
+    }
+
+    .rent-input-box.is-locked {
+      background: rgba(0, 51, 160, 0.05);
+      border-color: rgba(0, 51, 160, 0.28);
+      color: var(--brand);
+      cursor: not-allowed;
+    }
+
+    [data-theme="dark"] .rent-input-box.is-locked {
+      background: rgba(55, 224, 208, 0.08);
+      border-color: rgba(55, 224, 208, 0.35);
+      color: #37E0D0;
+    }
+
+    .rent-hist-box {
+      margin-bottom: 16px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border-strong);
+    }
+
+    .rent-hist-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .rent-hist-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .rent-hist-lock-btn {
+      min-height: 32px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-solid);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 180ms var(--ease);
+    }
+
+    .rent-hist-lock-btn.is-locked {
+      background: #0033A0;
+      border-color: #0033A0;
+      color: #ffffff;
+      box-shadow: 0 4px 10px rgba(0, 51, 160, 0.22);
+    }
+
+    .rent-hist-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .rent-hist-controls { grid-template-columns: 1fr; }
+    }
+
+    .rent-hist-select, .rent-month-trigger {
+      width: 100%;
+      min-height: 38px;
+      padding: 0 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-solid);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      font-family: inherit;
+    }
+
+    .rent-month-combo {
+      position: relative;
+    }
+
+    .rent-month-trigger {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .rent-month-trigger-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .rent-month-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      min-width: 260px;
+      padding: 10px;
+      border-radius: 14px;
+      background: var(--surface-solid);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-lg);
+      z-index: 30;
+      display: none;
+    }
+
+    .rent-month-menu.open {
+      display: block;
+    }
+
+    .rent-month-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .rent-month-pill {
+      min-height: 32px;
+      padding: 0 6px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: all 150ms var(--ease);
+    }
+
+    .rent-month-pill.has-data::after {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #10b981;
+      flex-shrink: 0;
+    }
+
+    .rent-month-pill.is-selected {
+      background: #0033A0;
+      border-color: #0033A0;
+      color: #ffffff;
+    }
+
+    .rent-month-pill.is-selected.has-data::after {
+      background: #34d399;
+    }
+
+    .rent-month-actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .rent-month-act-btn {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--brand);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    .rent-hist-summary {
+      margin-top: 9px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-strong);
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.45;
+      font-variant-numeric: tabular-nums;
     }
 
     .rent-status-headline {
@@ -2967,6 +3162,46 @@
     </div>
 
     <div class="rent-drawer-body">
+      <div class="rent-hist-box">
+        <div class="rent-hist-head">
+          <div class="rent-hist-title">
+            <span>Filter &amp; Lock Data Historical Mitra</span>
+            <span id="rentHistBadge" style="font-size:10.5px;padding:2px 8px;border-radius:999px;background:rgba(0,51,160,0.1);color:var(--brand);font-weight:800;">Manual</span>
+          </div>
+          <button type="button" class="rent-hist-lock-btn" id="rentHistLockBtn" title="Kunci omset acuan ke rata-rata historical mitra terpilih">
+            <span id="rentHistLockIcon">🔓</span>
+            <span id="rentHistLockText">Lock Historical</span>
+          </button>
+        </div>
+
+        <div class="rent-hist-controls">
+          <div>
+            <label for="rentHistMitraSelect" style="display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px;">Pilih Mitra Acuan</label>
+            <select id="rentHistMitraSelect" class="rent-hist-select">
+              <option value="">-- Input Manual / Titik Baru --</option>
+            </select>
+          </div>
+          <div class="rent-month-combo" id="rentMonthComboWrap">
+            <label style="display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px;">Pilih Bulan Historical (Combo)</label>
+            <button type="button" class="rent-month-trigger" id="rentHistMonthBtn" aria-expanded="false">
+              <span class="rent-month-trigger-text" id="rentHistMonthLabel">Pilih bulan...</span>
+              <span style="font-size:10px;opacity:0.7;">▼</span>
+            </button>
+            <div class="rent-month-menu" id="rentHistMonthMenu">
+              <div class="rent-month-grid" id="rentHistMonthGrid"></div>
+              <div class="rent-month-actions">
+                <button type="button" class="rent-month-act-btn" id="rentMonthSelectAllDataBtn">Semua Ada Data</button>
+                <button type="button" class="rent-month-act-btn" id="rentMonthResetActiveBtn">Bulan Aktif</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="rent-hist-summary" id="rentHistSummary">
+          Pilih mitra &amp; satu atau beberapa bulan untuk menghitung rata-rata omset bulanan secara otomatis.
+        </div>
+      </div>
+
       <div class="rent-sim-grid">
         <div>
           <div class="rent-tax-toggle" role="group" aria-label="Status Pajak Pengajuan">
@@ -2980,7 +3215,10 @@
           </div>
 
           <div style="margin-bottom:8px;">
-            <label for="rentOmsetInput" style="display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:5px;">Omset Acuan / Bulan (Titik / Estimasi Mitra Baru)</label>
+            <label for="rentOmsetInput" style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:5px;">
+              <span>Omset Acuan / Bulan (Rata-rata Historical / Manual)</span>
+              <span id="rentOmsetLockHint" style="font-size:10.5px;font-weight:800;color:var(--brand);display:none;">🔒 Terkunci</span>
+            </label>
             <input type="text" inputmode="numeric" id="rentOmsetInput" class="rent-input-box" value="Rp 15.000.000" placeholder="Rp 0" />
           </div>
 
@@ -5021,7 +5259,136 @@
       const rentDrawer = document.getElementById('rentSimDrawer');
       const rentNominalEl = document.getElementById('rentNominalInput');
       const rentOmsetEl = document.getElementById('rentOmsetInput');
+      const rentHistMitraEl = document.getElementById('rentHistMitraSelect');
+      const rentHistMonthBtn = document.getElementById('rentHistMonthBtn');
+      const rentHistMonthLabel = document.getElementById('rentHistMonthLabel');
+      const rentHistMonthMenu = document.getElementById('rentHistMonthMenu');
+      const rentHistMonthGrid = document.getElementById('rentHistMonthGrid');
+      const rentHistLockBtn = document.getElementById('rentHistLockBtn');
+      const rentHistSummaryEl = document.getElementById('rentHistSummary');
+      const rentHistBadgeEl = document.getElementById('rentHistBadge');
+      const rentOmsetLockHint = document.getElementById('rentOmsetLockHint');
+
       let rentTaxMode = 'exclude'; // 'exclude' | 'include'
+      let rentHistLocked = false;
+      let rentHistSelectedMonths = new Set([state.period]);
+
+      if (rentHistMitraEl) {
+        MITRA_LIST.forEach(m => {
+          const opt = document.createElement('option');
+          opt.value = m.id;
+          opt.textContent = `${m.name} (${m.zoneLabel.split('•')[0].trim()})`;
+          rentHistMitraEl.appendChild(opt);
+        });
+      }
+
+      function getMitraMonthRevenue(mitraId, periodKey) {
+        if (!mitraId) return { rev: 0, hasData: false };
+        const rep = getReportForMitraPeriod(mitraId, periodKey);
+        const stats = computeReportStats(rep);
+        if (stats && stats.totalRev > 0) return { rev: Math.round(stats.totalRev), hasData: true };
+        return { rev: 0, hasData: false };
+      }
+
+      function renderRentHistMonthGrid() {
+        if (!rentHistMonthGrid) return;
+        const mitraId = rentHistMitraEl?.value || '';
+        rentHistMonthGrid.innerHTML = '';
+        MONTHS_2026.forEach(m => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const isSelected = rentHistSelectedMonths.has(m.key);
+          const { hasData } = getMitraMonthRevenue(mitraId, m.key);
+          btn.className = 'rent-month-pill' + (isSelected ? ' is-selected' : '') + (hasData ? ' has-data' : '');
+          btn.textContent = m.label;
+          btn.dataset.period = m.key;
+          btn.title = `${m.full}${hasData ? ' • Ada data' : ' • Belum ada data'}`;
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (rentHistSelectedMonths.has(m.key)) {
+              if (rentHistSelectedMonths.size > 1) rentHistSelectedMonths.delete(m.key);
+            } else {
+              rentHistSelectedMonths.add(m.key);
+            }
+            syncRentHistoricalData();
+          });
+          rentHistMonthGrid.appendChild(btn);
+        });
+      }
+
+      function syncRentHistoricalData(skipOmsetOverwrite) {
+        const mitraId = rentHistMitraEl?.value || '';
+        const mObj = mitraId ? MITRA_LIST.find(x => x.id === mitraId) : null;
+
+        if (!mitraId) {
+          rentHistLocked = false;
+        }
+
+        const orderedSelected = MONTHS_2026.filter(m => rentHistSelectedMonths.has(m.key));
+        if (rentHistMonthLabel) {
+          if (!orderedSelected.length) {
+            rentHistMonthLabel.textContent = 'Pilih bulan...';
+          } else if (orderedSelected.length === 1) {
+            rentHistMonthLabel.textContent = orderedSelected[0].full;
+          } else {
+            rentHistMonthLabel.textContent = `${orderedSelected.map(x => x.label).join(', ')} (${orderedSelected.length} bln)`;
+          }
+        }
+
+        renderRentHistMonthGrid();
+
+        let totalSum = 0;
+        let dataMonthCount = 0;
+        if (mObj) {
+          orderedSelected.forEach(m => {
+            const info = getMitraMonthRevenue(mObj.id, m.key);
+            if (info.hasData) {
+              totalSum += info.rev;
+              dataMonthCount += 1;
+            }
+          });
+        }
+        const avgMonthly = dataMonthCount > 0 ? Math.round(totalSum / dataMonthCount) : 0;
+
+        if (rentHistLockBtn) {
+          rentHistLockBtn.classList.toggle('is-locked', rentHistLocked && !!mObj);
+          document.getElementById('rentHistLockIcon').textContent = (rentHistLocked && mObj) ? '🔒' : '🔓';
+          document.getElementById('rentHistLockText').textContent = (rentHistLocked && mObj) ? 'Historical Locked' : 'Lock Historical';
+        }
+
+        if (rentHistBadgeEl) {
+          if (rentHistLocked && mObj) {
+            rentHistBadgeEl.textContent = `Locked • ${dataMonthCount}/${orderedSelected.length} bln ada data`;
+          } else if (mObj) {
+            rentHistBadgeEl.textContent = 'Unlocked • Preview';
+          } else {
+            rentHistBadgeEl.textContent = 'Manual';
+          }
+        }
+
+        if (rentOmsetEl) {
+          const isLockedState = rentHistLocked && !!mObj;
+          rentOmsetEl.readOnly = isLockedState;
+          rentOmsetEl.classList.toggle('is-locked', isLockedState);
+          if (rentOmsetLockHint) rentOmsetLockHint.style.display = isLockedState ? 'inline' : 'none';
+          if (isLockedState && !skipOmsetOverwrite) {
+            rentOmsetEl.value = 'Rp ' + fmtIDR.format(avgMonthly);
+          }
+        }
+
+        if (rentHistSummaryEl) {
+          if (!mObj) {
+            rentHistSummaryEl.innerHTML = 'Mode manual aktif. Pilih mitra di atas jika ingin mengunci acuan omset dari data historical.';
+          } else if (dataMonthCount === 0) {
+            rentHistSummaryEl.innerHTML = `<strong>${mObj.name}</strong> belum memiliki data real/simulasi pada bulan terpilih (${orderedSelected.map(x => x.label).join(', ')}).`;
+          } else {
+            const labels = orderedSelected.map(x => x.label).join(' + ');
+            rentHistSummaryEl.innerHTML = `Total <strong>${orderedSelected.length} bln</strong> (${labels}): <strong class="tabular">${rp(totalSum)}</strong> &bull; Rata-rata/bln (÷${dataMonthCount}): <strong class="tabular" style="color:var(--brand);">${rp(avgMonthly)}</strong>`;
+          }
+        }
+
+        recalcRentSimulator();
+      }
 
       function parseDigitsVal(str) {
         const d = String(str || '').replace(/\D/g, '').replace(/^0+(?=\d)/, '');
@@ -5107,32 +5474,90 @@
       }
 
       function openRentSimDrawer(mitraIdOpt) {
-        const targetId = mitraIdOpt || state.selectedMitraId;
+        const targetId = mitraIdOpt !== undefined ? mitraIdOpt : state.selectedMitraId;
         const m = targetId ? MITRA_LIST.find(x => x.id === targetId) : null;
         const rep = m ? getReportForMitraPeriod(m.id, state.period) : null;
         const stats = computeReportStats(rep);
         const subEl = document.getElementById('rentSimSubtitle');
 
+        rentHistSelectedMonths = new Set([state.period]);
+        if (rentHistMitraEl) rentHistMitraEl.value = m ? m.id : '';
+
         if (m && stats && stats.totalRev > 0) {
-          if (rentOmsetEl) rentOmsetEl.value = 'Rp ' + fmtIDR.format(Math.round(stats.totalRev));
-          if (subEl) subEl.textContent = `Acuan titik: ${m.name} (${state.period}) • Bisa diubah untuk simulasi ganti mitra.`;
+          rentHistLocked = true;
+          if (subEl) subEl.textContent = `Acuan titik: ${m.name} (${state.period}) • Bisa tambah bulan atau unlock untuk simulasi manual.`;
+          syncRentHistoricalData(false);
         } else if (m) {
+          rentHistLocked = false;
           const estRev = Math.round((m.baseDaily || 10) * 1000000 * 30);
           if (rentOmsetEl) rentOmsetEl.value = 'Rp ' + fmtIDR.format(estRev);
-          if (subEl) subEl.textContent = `Acuan titik: ${m.name} (Estimasi) • Bisa disesuaikan manual.`;
+          if (subEl) subEl.textContent = `Acuan titik: ${m.name} (Estimasi) • Pilih bulan berdata atau sesuaikan manual.`;
+          syncRentHistoricalData(true);
         } else {
-          if (subEl) subEl.textContent = 'Simulasi bebas untuk titik baru atau penggantian mitra.';
+          rentHistLocked = false;
+          if (subEl) subEl.textContent = 'Simulasi bebas untuk titik baru atau pilih mitra & bulan historical di atas.';
+          syncRentHistoricalData(true);
         }
 
-        recalcRentSimulator();
+        rentHistMonthMenu?.classList.remove('open');
         rentBackdrop?.classList.add('open');
         rentDrawer?.classList.add('open');
       }
 
       function closeRentSimDrawer() {
+        rentHistMonthMenu?.classList.remove('open');
         rentBackdrop?.classList.remove('open');
         rentDrawer?.classList.remove('open');
       }
+
+      rentHistMitraEl?.addEventListener('change', () => {
+        if (rentHistMitraEl.value) {
+          rentHistLocked = true;
+          if (!rentHistSelectedMonths.size) rentHistSelectedMonths.add(state.period);
+          syncRentHistoricalData(false);
+        } else {
+          rentHistLocked = false;
+          syncRentHistoricalData(true);
+        }
+      });
+
+      rentHistLockBtn?.addEventListener('click', () => {
+        if (!rentHistMitraEl?.value) {
+          rentHistMitraEl?.focus();
+          return;
+        }
+        rentHistLocked = !rentHistLocked;
+        syncRentHistoricalData(false);
+      });
+
+      rentHistMonthBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = rentHistMonthMenu?.classList.toggle('open');
+        rentHistMonthBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      });
+
+      document.getElementById('rentMonthSelectAllDataBtn')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const mitraId = rentHistMitraEl?.value || '';
+        const found = MONTHS_2026.filter(m => getMitraMonthRevenue(mitraId, m.key).hasData).map(m => m.key);
+        if (found.length) {
+          rentHistSelectedMonths = new Set(found);
+        }
+        syncRentHistoricalData(false);
+      });
+
+      document.getElementById('rentMonthResetActiveBtn')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        rentHistSelectedMonths = new Set([state.period]);
+        syncRentHistoricalData(false);
+      });
+
+      document.addEventListener('click', (e) => {
+        if (rentHistMonthMenu?.classList.contains('open') && !e.target.closest('#rentMonthComboWrap')) {
+          rentHistMonthMenu.classList.remove('open');
+          rentHistMonthBtn?.setAttribute('aria-expanded', 'false');
+        }
+      });
 
       document.getElementById('openRentSimTopBtn')?.addEventListener('click', () => openRentSimDrawer(null));
       document.getElementById('openRentSimModalBtn')?.addEventListener('click', () => openRentSimDrawer(state.selectedMitraId));
