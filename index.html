@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id" data-theme="dark" class="scroll-smooth">
+<html lang="id" data-theme="light" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -19,10 +19,10 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./LOGO/M.png" />
   <link rel="shortcut icon" href="./LOGO/favicon.ico" />
 
-  <!-- Google Fonts: Plus Jakarta Sans, Outfit, JetBrains Mono -->
+  <!-- Google Fonts: Playfair Display (Editorial Serif), Plus Jakarta Sans, JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700;1,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <style>
     @layer reset, tokens, base, layout, components, utilities;
@@ -1265,6 +1265,389 @@
       gap: 8px;
       align-items: center;
     }
+    /* =========================================================================
+       UILORA EXEC. — SWISS / BRUTALIST EDITORIAL MONOGRAPH (FULL-PAGE, ZERO CARDS)
+       ========================================================================= */
+    :root,
+    html[data-theme="light"] {
+      --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-display: 'Playfair Display', Georgia, serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --bg: #f4f3ef;
+      --bg-subtle: #eceae4;
+      --surface: #f4f3ef;
+      --surface-solid: #f4f3ef;
+      --surface-hover: #eae8e1;
+      --border: rgba(10, 10, 10, 0.16);
+      --border-strong: #0a0a0a;
+      --text: #0a0a0a;
+      --text-secondary: #4a4a46;
+      --muted: #6c6b65;
+      --brand: #0a0a0a;
+      --brand-ink: #f4f3ef;
+      --accent-red: #dc2626;
+      --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0b0b0c;
+      --bg-subtle: #121214;
+      --surface: #0b0b0c;
+      --surface-solid: #0b0b0c;
+      --surface-hover: #151517;
+      --border: rgba(255, 255, 255, 0.16);
+      --border-strong: #f4f3ef;
+      --text: #f4f3ef;
+      --text-secondary: #b4b3ad;
+      --muted: #8a8983;
+      --brand: #f4f3ef;
+      --brand-ink: #0b0b0c;
+      --accent-red: #ef4444;
+    }
+
+    .studio-bg,
+    .studio-grid {
+      display: none !important;
+    }
+
+    body {
+      background: var(--bg) !important;
+      color: var(--text) !important;
+    }
+
+    /* 1. Editorial Brutalist Header */
+    .command-header {
+      background: var(--bg) !important;
+      backdrop-filter: none !important;
+      border-bottom: 1px solid var(--border-strong) !important;
+    }
+
+    .command-bar {
+      max-width: 1400px !important;
+      padding: 14px 28px !important;
+    }
+
+    .monogram-box {
+      width: 38px;
+      height: 38px;
+      background: var(--brand);
+      color: var(--brand-ink);
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-stack {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .brand-stack strong {
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+
+    .brand-stack span {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .nav-pill {
+      font-family: var(--font-sans) !important;
+      font-size: 10.5px !important;
+      font-weight: 700 !important;
+      letter-spacing: 0.12em !important;
+      text-transform: uppercase !important;
+      color: var(--muted) !important;
+      padding: 6px 14px !important;
+      border-radius: 0 !important;
+    }
+
+    .nav-pill::after {
+      height: 2px !important;
+      background: var(--text) !important;
+      left: 14px !important;
+      right: 14px !important;
+    }
+
+    .nav-pill:hover,
+    .nav-pill.is-active {
+      color: var(--text) !important;
+    }
+
+    .btn-exec-outline {
+      min-height: 38px;
+      padding: 0 18px;
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 0;
+      font-family: var(--font-sans);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 180ms var(--ease-spring), color 180ms var(--ease-spring);
+    }
+
+    .btn-exec-outline:hover {
+      background: var(--brand);
+      color: var(--brand-ink);
+    }
+
+    /* 2. Full-Bleed Black Marquee Ticker Bar */
+    .exec-ticker {
+      width: 100%;
+      overflow: hidden;
+      background: #0a0a0a;
+      color: #f4f3ef;
+      border-bottom: 1px solid #0a0a0a;
+      padding: 9px 0;
+      white-space: nowrap;
+      position: relative;
+      z-index: 40;
+    }
+
+    html[data-theme="dark"] .exec-ticker {
+      background: #f4f3ef;
+      color: #0a0a0a;
+      border-bottom-color: #f4f3ef;
+    }
+
+    .exec-ticker-track {
+      display: inline-flex;
+      align-items: center;
+      gap: 34px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      animation: execMarquee 32s linear infinite;
+    }
+
+    .exec-ticker:hover .exec-ticker-track {
+      animation-play-state: paused;
+    }
+
+    .exec-ticker-sep {
+      color: var(--accent-red);
+      letter-spacing: 0.08em;
+    }
+
+    @keyframes execMarquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* 3. Full-Page Open Shell & Monumental Serif Hero */
+    .content-shell {
+      max-width: 1400px !important;
+      padding: 56px 28px 96px !important;
+      gap: 72px !important;
+    }
+
+    .hero-anchor {
+      padding-top: 8px !important;
+      gap: 40px !important;
+    }
+
+    .hero-profile-card {
+      grid-template-columns: 1fr 270px !important;
+      gap: 48px !important;
+      padding: 0 !important;
+      align-items: end !important;
+    }
+
+    .hero-headline {
+      font-family: var(--font-serif) !important;
+      font-size: clamp(50px, 6.8vw, 96px) !important;
+      font-weight: 700 !important;
+      line-height: 0.94 !important;
+      letter-spacing: -0.03em !important;
+      color: var(--text) !important;
+    }
+
+    .hero-headline em {
+      font-style: italic;
+      font-weight: 700;
+      display: block;
+    }
+
+    .hero-desc {
+      font-family: var(--font-sans) !important;
+      font-size: 17px !important;
+      line-height: 1.55 !important;
+      color: var(--text-secondary) !important;
+      max-width: 520px !important;
+    }
+
+    .avatar-frame {
+      width: 270px !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      border: 1px solid var(--border-strong) !important;
+    }
+
+    .avatar-caption {
+      position: static !important;
+      background: transparent !important;
+      backdrop-filter: none !important;
+      border: none !important;
+      border-top: 1px solid var(--border-strong) !important;
+      padding: 9px 10px !important;
+    }
+
+    .avatar-caption strong {
+      color: var(--text) !important;
+      font-family: var(--font-mono) !important;
+      font-size: 10px !important;
+      letter-spacing: 0.1em !important;
+      text-transform: uppercase !important;
+    }
+
+    .avatar-caption span {
+      color: var(--muted) !important;
+      font-size: 9.5px !important;
+    }
+
+    /* 4. Sharp Rectangular Monograph Filter Tabs */
+    .monograph-tabs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+    }
+
+    .mono-tab {
+      min-height: 36px;
+      padding: 0 18px;
+      border-radius: 0;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+    }
+
+    .mono-tab:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .mono-tab.active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: var(--brand-ink);
+    }
+
+    /* 5. FULL-PAGE FLATTENING — ZERO ROUNDED BOX CARDS BELOW */
+    .metrics-bar {
+      border-top: 1px solid var(--border-strong) !important;
+      border-bottom: 1px solid var(--border-strong) !important;
+    }
+
+    .metric-value {
+      font-family: var(--font-serif) !important;
+      font-weight: 700 !important;
+      font-size: clamp(26px, 2.4vw, 34px) !important;
+    }
+
+    .units-strip,
+    .stack-card,
+    .bento-card,
+    .unit-item,
+    .lookbook-item,
+    .video-stage,
+    .video-frame,
+    .playlist-btn,
+    .kpi-mini,
+    .badge-chip,
+    .btn,
+    .btn-icon {
+      border-radius: 0 !important;
+      box-shadow: none !important;
+    }
+
+    .units-strip,
+    .stack-card,
+    .bento-card {
+      background: transparent !important;
+      backdrop-filter: none !important;
+      border: none !important;
+      border-top: 1px solid var(--border-strong) !important;
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+    }
+
+    .stack-card {
+      position: static !important;
+      margin-bottom: 40px !important;
+      padding-top: 36px !important;
+      padding-bottom: 24px !important;
+    }
+
+    .unit-item {
+      background: transparent !important;
+      border: 1px solid var(--border) !important;
+    }
+
+    .spotlight-card::before {
+      display: none !important;
+    }
+
+    .btn-primary,
+    .btn-emerald {
+      background: var(--brand) !important;
+      color: var(--brand-ink) !important;
+      border: 1px solid var(--brand) !important;
+    }
+
+    .section-title,
+    .case-title {
+      font-family: var(--font-serif) !important;
+      letter-spacing: -0.025em !important;
+    }
+
+    @media (max-width: 900px) {
+      .hero-profile-card {
+        grid-template-columns: 1fr !important;
+      }
+      .avatar-frame {
+        max-width: 240px !important;
+      }
+      .command-bar {
+        padding: 12px 16px !important;
+      }
+      .content-shell {
+        padding: 36px 16px 72px !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1273,42 +1656,59 @@
   <div class="studio-bg" aria-hidden="true"></div>
   <div class="studio-grid" aria-hidden="true"></div>
 
-  <!-- STICKY COMMAND BAR HEADER -->
+  <!-- STICKY EDITORIAL HEADER (UILORA EXEC. STYLE) -->
   <header class="command-header">
     <div class="command-bar">
-      <a href="#hero" class="brand-identity">
-        <div class="brand-badge">
-          <img src="./LOGO/favicon-64.png" alt="Muir Brand Badge" onerror="if(!this.tried){this.tried=true;this.src='./LOGO/M.png';}" />
-        </div>
-        <div class="brand-name">
-          <span>Muhammad Iryansyah</span>
-          <span class="active-dot" title="Active Analyst &amp; Ready for Projects"></span>
+      <a href="#hero" class="brand-identity" style="gap:12px;">
+        <div class="monogram-box">M</div>
+        <div class="brand-stack">
+          <strong>MUIR EXEC.</strong>
+          <span>RETAIL DIVISION</span>
         </div>
       </a>
 
       <nav class="nav-pills" aria-label="Navigasi halaman">
-        <a href="#hero" class="nav-pill">Ringkasan</a>
-        <a href="#cases" class="nav-pill">Studi Kasus 1–4</a>
-        <a href="#creative" class="nav-pill">Video &amp; Lookbook</a>
+        <a href="#cases" class="nav-pill is-active">Selected Works</a>
+        <a href="#creative" class="nav-pill">Creative</a>
         <a href="#engine" class="nav-pill">Engine Room</a>
       </nav>
 
-      <div style="display:flex;align-items:center;gap:8px;">
-        <button type="button" class="btn btn-icon" id="themeToggleBtn" aria-label="Ganti tema terang/gelap" title="Ganti Tema Terang/Gelap">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="themeIcon">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button type="button" class="btn-exec-outline" id="themeToggleBtn" aria-label="Ganti tema terang/gelap" title="Ganti Tema Terang/Gelap" style="padding:0 11px;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="themeIcon">
+            <circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
           </svg>
         </button>
-        <a href="https://wa.me/6282125431312?text=Halo%20Muhammad%20Iryansyah%20(Muir),%20saya%20melihat%20portfolio%20Anda%20dan%20tertarik%20untuk%20berdiskusi%20lebih%20lanjut." target="_blank" class="btn btn-emerald" style="min-height:44px;">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-          </svg>
-          <span>Hubungi WA</span>
+        <a href="https://wa.me/6282125431312?text=Halo%20Muhammad%20Iryansyah%20(Muir),%20saya%20melihat%20portfolio%20Anda%20dan%20tertarik%20untuk%20berdiskusi%20lebih%20lanjut." target="_blank" class="btn-exec-outline">
+          <span>Contact</span>
+          <span aria-hidden="true">→</span>
         </a>
       </div>
     </div>
     <div class="scroll-progress" id="scrollProgress"></div>
   </header>
+
+  <!-- FULL-BLEED BRUTALIST MARQUEE TICKER -->
+  <div class="exec-ticker" aria-hidden="true">
+    <div class="exec-ticker-track">
+      <span>COMMERCIAL RETAIL ANALYTICS. BRUTALIST CLARITY.</span>
+      <span>©</span>
+      <span>MUIR EXECUTIVE PORTFOLIO. JAKARTA. ANCOL.</span>
+      <span class="exec-ticker-sep">+++</span>
+      <span>POS RECONCILIATION · 574.410+ INVOICES.</span>
+      <span>©</span>
+      <span>CREATIVE DIRECTION &amp; AI AUTOMATION.</span>
+      <span class="exec-ticker-sep">+++</span>
+      <span>COMMERCIAL RETAIL ANALYTICS. BRUTALIST CLARITY.</span>
+      <span>©</span>
+      <span>MUIR EXECUTIVE PORTFOLIO. JAKARTA. ANCOL.</span>
+      <span class="exec-ticker-sep">+++</span>
+      <span>POS RECONCILIATION · 574.410+ INVOICES.</span>
+      <span>©</span>
+      <span>CREATIVE DIRECTION &amp; AI AUTOMATION.</span>
+      <span class="exec-ticker-sep">+++</span>
+    </div>
+  </div>
 
   <main class="content-shell">
 
@@ -1318,36 +1718,27 @@
     <section id="hero" class="hero-anchor">
       <div class="hero-profile-card">
         <div class="hero-content">
-          <div class="hero-eyebrow">00 / Executive Portfolio &middot; Ancol Retail Division</div>
-
           <h1 class="hero-headline">
-            Commercial Retail Analytics, <span class="text-gradient">AI Automation</span> &amp; Creative Direction.
+            <em>Retail Culture</em>
+            Engineered.
           </h1>
 
           <p class="hero-desc">
-            Menghubungkan data transaksi kasir POS, analitik operasional 9 unit kawasan rekreasi Ancol, arsitektur data SQLite WAL, hingga eksekusi kreatif langsung (Creative Direction, Fotografi Lookbook, dan Video Kampanye Kolaborasi Artis Dufan) untuk konversi nyata di lapangan.
+            An uncompromising approach to commercial retail analytics, AI automation, and creative direction at Ancol Retail Division.
           </p>
 
-          <div class="hero-actions">
-            <a href="#cases" class="btn btn-primary">
-              <span>Eksplorasi 4 Studi Kasus</span>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-            </a>
-            <a href="https://ancol-analisa.my.id" target="_blank" class="btn">
-              <span>Live Production App</span>
-              <span style="font-size:11px;color:var(--muted);">↗</span>
-            </a>
-            <a href="mailto:iryansyah777@gmail.com" class="btn">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
-              <span>Email</span>
-            </a>
+          <div class="monograph-tabs" role="tablist" aria-label="Filter Portfolio">
+            <button type="button" class="mono-tab active" data-filter="all">All Monographs</button>
+            <button type="button" class="mono-tab" data-filter="cases">Analytics &amp; BI</button>
+            <button type="button" class="mono-tab" data-filter="creative">Film &amp; Photography</button>
+            <button type="button" class="mono-tab" data-filter="engine">Engine Room</button>
           </div>
         </div>
 
         <div class="avatar-frame">
           <img src="./Muir.jpg" alt="Foto Profil Muhammad Iryansyah" onerror="if(!this.tried){this.tried=true;this.src='./Muir.jpg';}" />
           <div class="avatar-caption">
-            <strong>Muhammad Iryansyah</strong>
+            <strong>FIG. 01 — MUHAMMAD IRYANSYAH</strong>
             <span>Commercial Analyst &middot; Creative Lead</span>
           </div>
         </div>
@@ -1946,7 +2337,7 @@
 
       function setTheme(theme) {
         document.documentElement.setAttribute('data-theme', theme);
-        try { localStorage.setItem('muir_portfolio_theme', theme); } catch (e) {}
+        try { localStorage.setItem('muir_exec_theme', theme); } catch (e) {}
         if (themeIcon) {
           themeIcon.innerHTML = theme === 'light'
             ? '<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>'
@@ -1954,12 +2345,27 @@
         }
       }
 
-      // Always default to Dark Obsidian Executive unless explicitly toggled & saved
+      // Always default to Paper White Editorial (UILORA EXEC. style) unless user toggled dark
       try {
-        const saved = localStorage.getItem('muir_portfolio_theme');
+        const saved = localStorage.getItem('muir_exec_theme');
         if (saved === 'light' || saved === 'dark') setTheme(saved);
-        else setTheme('dark');
-      } catch (e) { setTheme('dark'); }
+        else setTheme('light');
+      } catch (e) { setTheme('light'); }
+
+      // Monograph Filter Tabs
+      document.querySelectorAll('.mono-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          const f = tab.dataset.filter || 'all';
+          document.querySelectorAll('.mono-tab').forEach(t => t.classList.toggle('active', t === tab));
+          ['cases', 'creative', 'engine'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.style.display = (f === 'all' || f === id) ? '' : 'none';
+          });
+          if (f !== 'all') {
+            document.getElementById(f)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        });
+      });
 
       if (themeToggleBtn) {
         themeToggleBtn.addEventListener('click', () => {
