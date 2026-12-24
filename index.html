@@ -1324,8 +1324,8 @@
     }
 
     .command-bar {
-      max-width: 1400px !important;
-      padding: 14px 28px !important;
+      max-width: 100% !important;
+      padding: 14px clamp(24px, 4vw, 56px) !important;
     }
 
     .monogram-box {
@@ -1461,19 +1461,19 @@
 
     /* 3. Full-Page Open Shell & Monumental Serif Hero */
     .content-shell {
-      max-width: 1400px !important;
-      padding: 56px 28px 96px !important;
+      max-width: 100% !important;
+      padding: 52px clamp(24px, 4vw, 56px) 96px !important;
       gap: 72px !important;
     }
 
     .hero-anchor {
       padding-top: 8px !important;
-      gap: 40px !important;
+      gap: 44px !important;
     }
 
     .hero-profile-card {
-      grid-template-columns: 1fr 270px !important;
-      gap: 48px !important;
+      grid-template-columns: 1fr 310px !important;
+      gap: 64px !important;
       padding: 0 !important;
       align-items: end !important;
     }
@@ -1498,11 +1498,11 @@
       font-size: 17px !important;
       line-height: 1.55 !important;
       color: var(--text-secondary) !important;
-      max-width: 520px !important;
+      max-width: 680px !important;
     }
 
     .avatar-frame {
-      width: 270px !important;
+      width: 310px !important;
       border-radius: 0 !important;
       box-shadow: none !important;
       border: 1px solid var(--border-strong) !important;
