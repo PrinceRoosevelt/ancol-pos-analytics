@@ -33,53 +33,55 @@
         --font-display: 'Outfit', 'Plus Jakarta Sans', sans-serif;
         --font-mono: 'JetBrains Mono', monospace;
 
-        /* Dark Theme Default (Studio High-Density Matte) */
-        --bg: #07090e;
-        --bg-subtle: #0d1017;
-        --surface: rgba(18, 22, 31, 0.88);
-        --surface-solid: #12161f;
-        --surface-hover: #191f2b;
+        /* Dark Theme Default — Pure Monochrome Executive (Obsidian Matte) */
+        --bg: #08080a;
+        --bg-subtle: #0e0e11;
+        --surface: rgba(17, 17, 20, 0.86);
+        --surface-solid: #111114;
+        --surface-hover: #18181c;
         --border: rgba(255, 255, 255, 0.08);
-        --border-strong: rgba(0, 181, 226, 0.28);
-        --text: #f1f5f9;
-        --text-secondary: #94a3b8;
-        --muted: #64748b;
+        --border-strong: rgba(255, 255, 255, 0.22);
+        --text: #fafafa;
+        --text-secondary: #a1a1aa;
+        --muted: #71717a;
 
-        --brand: #0033A0;
-        --brand-sky: #00B5E2;
-        --brand-sky-glow: rgba(0, 181, 226, 0.16);
-        --emerald: #10b981;
-        --emerald-glow: rgba(16, 185, 129, 0.16);
-        --amber: #f59e0b;
-        --purple: #8b5cf6;
+        --brand: #fafafa;
+        --brand-ink: #08080a;
+        --brand-sky: #e4e4e7;
+        --brand-sky-glow: rgba(255, 255, 255, 0.06);
+        --emerald: #fafafa;
+        --emerald-glow: rgba(255, 255, 255, 0.04);
+        --amber: #d4d4d8;
+        --purple: #a1a1aa;
 
         --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
-        --shadow-card: 0 20px 48px -10px rgba(0, 0, 0, 0.6);
-        --shadow-glow: 0 0 32px -4px rgba(0, 181, 226, 0.18);
+        --shadow-card: 0 24px 56px -16px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        --shadow-glow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 20px 44px -16px rgba(0, 0, 0, 0.75);
       }
 
       html[data-theme="light"] {
-        --bg: #f8fafc;
-        --bg-subtle: #f1f5f9;
-        --surface: rgba(255, 255, 255, 0.92);
+        --bg: #fafafa;
+        --bg-subtle: #f4f4f5;
+        --surface: rgba(255, 255, 255, 0.90);
         --surface-solid: #ffffff;
-        --surface-hover: #f1f5f9;
-        --border: rgba(0, 32, 91, 0.10);
-        --border-strong: rgba(0, 51, 160, 0.22);
-        --text: #0f172a;
-        --text-secondary: #334155;
-        --muted: #64748b;
+        --surface-hover: #f4f4f5;
+        --border: rgba(9, 9, 11, 0.09);
+        --border-strong: rgba(9, 9, 11, 0.24);
+        --text: #09090b;
+        --text-secondary: #52525b;
+        --muted: #71717a;
 
-        --brand: #0033A0;
-        --brand-sky: #0077a8;
-        --brand-sky-glow: rgba(0, 181, 226, 0.12);
-        --emerald: #059669;
-        --emerald-glow: rgba(5, 150, 105, 0.12);
-        --amber: #d97706;
-        --purple: #7c3aed;
+        --brand: #09090b;
+        --brand-ink: #fafafa;
+        --brand-sky: #18181b;
+        --brand-sky-glow: rgba(9, 9, 11, 0.04);
+        --emerald: #09090b;
+        --emerald-glow: rgba(9, 9, 11, 0.03);
+        --amber: #52525b;
+        --purple: #52525b;
 
-        --shadow-card: 0 16px 36px -8px rgba(0, 32, 91, 0.10);
-        --shadow-glow: 0 0 24px -2px rgba(0, 51, 160, 0.12);
+        --shadow-card: 0 16px 36px -12px rgba(9, 9, 11, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+        --shadow-glow: 0 0 0 1px rgba(9, 9, 11, 0.06), 0 16px 32px -12px rgba(9, 9, 11, 0.10);
       }
     }
 
@@ -96,7 +98,7 @@
         background-color: var(--bg);
         color: var(--text);
         -webkit-font-smoothing: antialiased;
-        overflow-x: hidden;
+        overflow-x: clip;
       }
 
       h1, h2, h3, h4 {
@@ -120,31 +122,20 @@
       }
     }
 
-    /* Architectural Studio Mesh Background (Subtle & Non-Gimmick) */
+    /* Architectural Executive Matte Canvas (Calm Top-Center Specular Light) */
     .studio-bg {
       position: fixed;
       inset: 0;
       pointer-events: none;
       z-index: 0;
-      background: 
-        radial-gradient(circle at 18% 12%, var(--brand-sky-glow), transparent 45%),
-        radial-gradient(circle at 82% 24%, var(--emerald-glow), transparent 40%),
+      background:
+        radial-gradient(ellipse 72% 44% at 50% -8%, var(--brand-sky-glow), transparent 68%),
         var(--bg);
-      opacity: 0.9;
+      opacity: 1;
     }
 
     .studio-grid {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      background-size: 36px 36px;
-      background-image: 
-        linear-gradient(to right, var(--border) 1px, transparent 1px),
-        linear-gradient(to bottom, var(--border) 1px, transparent 1px);
-      mask-image: radial-gradient(ellipse 70% 60% at 50% 10%, #000 60%, transparent 100%);
-      -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 10%, #000 60%, transparent 100%);
-      opacity: 0.45;
+      display: none;
     }
 
     /* Universal 44px+ Touch Targets & Physical Spring Feedback */
@@ -180,26 +171,29 @@
 
     .btn-primary {
       background: var(--brand);
-      color: #ffffff;
+      color: var(--brand-ink);
       border-color: var(--brand);
-      box-shadow: 0 4px 16px rgba(0, 51, 160, 0.32);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
     }
 
     .btn-primary:hover {
-      background: #002277;
-      border-color: #002277;
+      background: var(--brand);
+      border-color: var(--brand);
+      opacity: 0.9;
+      transform: translateY(-1px);
     }
 
     .btn-emerald {
-      background: var(--emerald);
-      color: #ffffff;
-      border-color: var(--emerald);
-      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.30);
+      background: var(--brand);
+      color: var(--brand-ink);
+      border-color: var(--brand);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
     }
 
     .btn-emerald:hover {
-      background: #0d946b;
-      border-color: #0d946b;
+      background: var(--brand);
+      border-color: var(--brand);
+      opacity: 0.9;
     }
 
     .btn-icon {
@@ -220,17 +214,25 @@
     }
 
     .command-bar {
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
+      backdrop-filter: blur(22px) saturate(140%);
+      -webkit-backdrop-filter: blur(22px) saturate(140%);
       background: var(--surface);
       border: 1px solid var(--border);
       box-shadow: var(--shadow-card);
-      border-radius: 18px;
-      padding: 8px 14px;
+      border-radius: 999px;
+      padding: 7px 10px 7px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+    }
+
+    .command-bar .btn {
+      border-radius: 999px;
+    }
+
+    .command-bar .btn-icon {
+      border-radius: 999px;
     }
 
     .brand-identity {
@@ -324,42 +326,59 @@
       gap: 64px;
     }
 
-    /* Babak 1: The Executive Anchor */
+    /* Babak 1: The Executive Anchor — Asymmetric Editorial Split */
     .hero-anchor {
-      padding-top: 24px;
+      padding-top: 28px;
       display: flex;
       flex-direction: column;
-      gap: 28px;
+      gap: 24px;
     }
 
     .hero-profile-card {
-      background: var(--surface);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
+      background: var(--surface-solid);
       border: 1px solid var(--border);
       box-shadow: var(--shadow-card);
-      border-radius: 24px;
-      padding: 32px;
+      border-radius: 28px;
+      padding: 44px 48px;
       display: grid;
-      grid-template-columns: auto 1fr;
-      gap: 28px;
+      grid-template-columns: 1fr 272px;
+      gap: 48px;
       align-items: center;
+      position: relative;
+      overflow: hidden;
     }
 
-    @media (max-width: 768px) {
+    .hero-profile-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(ellipse 60% 80% at 88% 12%, var(--brand-sky-glow), transparent 62%);
+    }
+
+    @media (max-width: 900px) {
       .hero-profile-card {
         grid-template-columns: 1fr;
-        padding: 22px;
+        padding: 28px;
+        gap: 28px;
+      }
+      .avatar-frame {
+        order: -1;
+        width: 100%;
+        max-width: 240px;
       }
     }
 
     .avatar-frame {
-      width: 110px;
-      height: 110px;
-      border-radius: 24px;
+      position: relative;
+      z-index: 1;
+      width: 272px;
+      aspect-ratio: 4 / 5;
+      height: auto;
+      border-radius: 20px;
       overflow: hidden;
-      border: 2px solid var(--border-strong);
-      background: var(--surface-solid);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
       box-shadow: var(--shadow-glow);
       flex-shrink: 0;
     }
@@ -368,13 +387,70 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: center 20%;
+      object-position: center 18%;
+      filter: grayscale(100%) contrast(1.06);
+      transition: filter 420ms var(--ease-spring), transform 520ms var(--ease-spring);
+    }
+
+    .avatar-frame:hover img {
+      filter: grayscale(12%) contrast(1.03);
+      transform: scale(1.025);
+    }
+
+    .avatar-caption {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(8, 8, 10, 0.76);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .avatar-caption strong {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #fafafa;
+      letter-spacing: -0.01em;
+    }
+
+    .avatar-caption span {
+      font-size: 11px;
+      color: #a1a1aa;
     }
 
     .hero-content {
+      position: relative;
+      z-index: 1;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 18px;
+    }
+
+    .hero-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hero-eyebrow::before {
+      content: "";
+      width: 24px;
+      height: 1px;
+      background: var(--border-strong);
+      display: inline-block;
     }
 
     .hero-tags {
@@ -386,7 +462,7 @@
 
     .badge-chip {
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 600;
       letter-spacing: 0.02em;
       padding: 4px 10px;
       border-radius: 999px;
@@ -395,42 +471,41 @@
       gap: 5px;
     }
 
-    .chip-blue {
-      background: rgba(0, 51, 160, 0.16);
-      color: #38bdf8;
-      border: 1px solid rgba(0, 181, 226, 0.32);
-    }
-
-    .chip-emerald {
-      background: rgba(16, 185, 129, 0.14);
-      color: #34d399;
-      border: 1px solid rgba(16, 185, 129, 0.32);
-    }
-
+    .chip-blue,
+    .chip-emerald,
     .chip-purple {
-      background: rgba(139, 92, 246, 0.14);
-      color: #c084fc;
-      border: 1px solid rgba(139, 92, 246, 0.32);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    html[data-theme="light"] .chip-blue,
+    html[data-theme="light"] .chip-emerald,
+    html[data-theme="light"] .chip-purple {
+      background: rgba(9, 9, 11, 0.04);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
     }
 
     .hero-headline {
-      font-size: clamp(26px, 3.4vw, 42px);
-      font-weight: 900;
-      line-height: 1.18;
+      font-size: clamp(32px, 4.1vw, 52px);
+      font-weight: 700;
+      line-height: 1.07;
+      letter-spacing: -0.035em;
       color: var(--text);
     }
 
     .hero-headline .text-gradient {
-      background: linear-gradient(135deg, var(--text) 30%, var(--brand-sky) 100%);
+      background: linear-gradient(180deg, var(--text) 15%, var(--muted) 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
     .hero-desc {
-      font-size: 15px;
+      font-size: 15.5px;
       color: var(--text-secondary);
-      line-height: 1.6;
-      max-width: 860px;
+      line-height: 1.65;
+      max-width: 580px;
       margin: 0;
     }
 
@@ -439,14 +514,19 @@
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
-      margin-top: 6px;
+      margin-top: 8px;
     }
 
-    /* Glanceable Executive Metrics Bar */
+    /* Unified Hairline Executive Metrics Strip */
     .metrics-bar {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
     }
 
     @media (max-width: 900px) {
@@ -457,44 +537,48 @@
     }
 
     .metric-card {
-      background: var(--surface);
-      backdrop-filter: blur(16px);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 18px 20px;
+      background: var(--surface-solid);
+      border: none;
+      border-radius: 0;
+      padding: 24px 26px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      box-shadow: var(--shadow-card);
-      transition: transform 180ms var(--ease-spring), border-color 180ms var(--ease-spring);
+      gap: 8px;
+      box-shadow: none;
+      transition: background 180ms var(--ease-spring);
     }
 
     .metric-card:hover {
-      transform: translateY(-2px);
-      border-color: var(--border-strong);
+      background: var(--surface-hover);
     }
 
     .metric-label {
-      font-size: 11px;
-      font-weight: 800;
+      font-size: 10.5px;
+      font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.08em;
       color: var(--muted);
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
+    }
+
+    .metric-label svg {
+      stroke: var(--text-secondary);
     }
 
     .metric-value {
-      font-size: 26px;
-      font-weight: 900;
-      letter-spacing: -0.02em;
+      font-size: clamp(20px, 1.85vw, 26px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
       color: var(--text);
+      white-space: nowrap;
     }
 
     .metric-foot {
       font-size: 12px;
-      color: var(--text-secondary);
+      color: var(--muted);
+      line-height: 1.45;
     }
 
     /* Official 5 Units Ancol Strip */
@@ -821,13 +905,13 @@
     }
 
     .playlist-btn {
-      min-height: 40px;
-      padding: 0 14px;
-      border-radius: 11px;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 12px;
       border: 1px solid var(--border);
       background: var(--surface-solid);
       color: var(--text-secondary);
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
@@ -1052,7 +1136,7 @@
     <div class="command-bar">
       <a href="#hero" class="brand-identity">
         <div class="brand-badge">
-          <img src="./LOGO/favicon-64.png" alt="Muir Brand Badge" onerror="if(!this.tried){this.tried=true;this.src='./logo/M.png';}" />
+          <img src="./LOGO/favicon-64.png" alt="Muir Brand Badge" onerror="if(!this.tried){this.tried=true;this.src='./LOGO/M.png';}" />
         </div>
         <div class="brand-name">
           <span>Muhammad Iryansyah</span>
@@ -1073,7 +1157,7 @@
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
           </svg>
         </button>
-        <a href="https://wa.me/6282125431312?text=Halo%20Muhammad%20Iryansyah%20(Muir),%20saya%20melihat%20portfolio%20Anda%20dan%20tertarik%20untuk%20berdiskusi%20lebih%20lanjut." target="_blank" class="btn btn-emerald" style="min-height:38px;">
+        <a href="https://wa.me/6282125431312?text=Halo%20Muhammad%20Iryansyah%20(Muir),%20saya%20melihat%20portfolio%20Anda%20dan%20tertarik%20untuk%20berdiskusi%20lebih%20lanjut." target="_blank" class="btn btn-emerald" style="min-height:44px;">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
           </svg>
@@ -1090,19 +1174,8 @@
          ========================================================================= -->
     <section id="hero" class="hero-anchor">
       <div class="hero-profile-card">
-        <div class="avatar-frame">
-          <img src="./Muir.jpg" alt="Foto Profil Muhammad Iryansyah" onerror="if(!this.tried){this.tried=true;this.src='./Muir.jpg';}" />
-        </div>
-
         <div class="hero-content">
-          <div class="hero-tags">
-            <span class="badge-chip chip-blue">Ancol Retail Division</span>
-            <span class="badge-chip chip-emerald">
-              <span class="active-dot" style="width:6px;height:6px;"></span>
-              Active Commercial Analyst
-            </span>
-            <span class="badge-chip chip-purple">Creative Direction &amp; Video Lead</span>
-          </div>
+          <div class="hero-eyebrow">Ancol Retail Division &middot; Jakarta, ID</div>
 
           <h1 class="hero-headline">
             Commercial Retail Analytics, <span class="text-gradient">AI Automation</span> &amp; Creative Direction.
@@ -1118,13 +1191,21 @@
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
             </a>
             <a href="https://ancol-analisa.my.id" target="_blank" class="btn">
-              <span>Buka Live Production App</span>
-              <span style="font-size:11px;color:var(--brand-sky);">↗</span>
+              <span>Live Production App</span>
+              <span style="font-size:11px;color:var(--muted);">↗</span>
             </a>
             <a href="mailto:iryansyah777@gmail.com" class="btn">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
               <span>Email</span>
             </a>
+          </div>
+        </div>
+
+        <div class="avatar-frame">
+          <img src="./Muir.jpg" alt="Foto Profil Muhammad Iryansyah" onerror="if(!this.tried){this.tried=true;this.src='./Muir.jpg';}" />
+          <div class="avatar-caption">
+            <strong>Muhammad Iryansyah</strong>
+            <span>Commercial Analyst &middot; Creative Lead</span>
           </div>
         </div>
       </div>
@@ -1133,7 +1214,7 @@
       <div class="metrics-bar">
         <div class="metric-card">
           <div class="metric-label">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
             <span>Konsolidasi YTD</span>
           </div>
           <div class="metric-value font-mono">Rp 35,36 M</div>
@@ -1142,7 +1223,7 @@
 
         <div class="metric-card">
           <div class="metric-label">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00B5E2" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
             <span>Volume POS Kasir</span>
           </div>
           <div class="metric-value font-mono">574.410+</div>
@@ -1151,7 +1232,7 @@
 
         <div class="metric-card">
           <div class="metric-label">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
             <span>Audit Operasional OPEX</span>
           </div>
           <div class="metric-value font-mono">1.066+</div>
@@ -1160,7 +1241,7 @@
 
         <div class="metric-card">
           <div class="metric-label">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
             <span>Cakupan Ekosistem</span>
           </div>
           <div class="metric-value font-mono">18 Toko / 76 Mitra</div>
@@ -1232,7 +1313,7 @@
       <div class="stack-container">
         
         <!-- STACK 1: ANCOL POS ANALYTICS ENGINE -->
-        <article class="stack-card" style="top: 96px;">
+        <article class="stack-card" id="case-pos" style="top: 96px;">
           <div class="stack-narrative">
             <div>
               <div class="stack-tag-row">
@@ -1309,7 +1390,7 @@
         </article>
 
         <!-- STACK 2: OPEX PORTAL 9 RECREATION UNITS -->
-        <article class="stack-card" style="top: 114px;">
+        <article class="stack-card" id="case-opex" style="top: 114px;">
           <div class="stack-narrative">
             <div>
               <div class="stack-tag-row">
@@ -1385,7 +1466,7 @@
         </article>
 
         <!-- STACK 3: PETA KINERJA MITRA INHOUSE 17 KAWASAN -->
-        <article class="stack-card" style="top: 132px;">
+        <article class="stack-card" id="case-mitra" style="top: 132px;">
           <div class="stack-narrative">
             <div>
               <div class="stack-tag-row">
@@ -1419,7 +1500,7 @@
             </div>
 
             <div class="stack-actions">
-              <a href="./REPORT mitra inhouse/index.html" target="_blank" class="btn btn-primary">
+              <a href="../REPORT mitra inhouse/index.html" target="_blank" class="btn btn-primary">
                 <span>Buka Peta Interaktif Mitra</span>
                 <span>↗</span>
               </a>
@@ -1459,7 +1540,7 @@
         </article>
 
         <!-- STACK 4: O2O DIGITAL COUNTER & LOOKER STUDIO -->
-        <article class="stack-card" style="top: 150px;">
+        <article class="stack-card" id="case-o2o" style="top: 150px;">
           <div class="stack-narrative">
             <div>
               <div class="stack-tag-row">
