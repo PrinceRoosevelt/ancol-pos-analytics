@@ -1709,6 +1709,145 @@
       letter-spacing: -0.025em !important;
     }
 
+    /* Case 01 Editorial Monograph Layout */
+    .case-monograph {
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+      gap: 48px;
+      align-items: start;
+    }
+
+    @media (max-width: 1020px) {
+      .case-monograph {
+        grid-template-columns: 1fr;
+        gap: 32px;
+      }
+    }
+
+    .case-story-list {
+      display: flex;
+      flex-direction: column;
+      border-top: 1px solid var(--border);
+      margin-top: 18px;
+    }
+
+    .case-story-item {
+      display: grid;
+      grid-template-columns: 118px 1fr;
+      gap: 16px;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--border);
+      align-items: baseline;
+    }
+
+    @media (max-width: 560px) {
+      .case-story-item {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+    }
+
+    .case-story-key {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .case-story-val {
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--text-secondary);
+    }
+
+    .case-story-val strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .case-visual-stage {
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .case-visual-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--border-strong);
+      padding: 8px 12px;
+      flex-wrap: wrap;
+    }
+
+    .case-fig-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .case-fig-btn {
+      padding: 5px 10px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+    }
+
+    .case-fig-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .case-fig-btn.active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: var(--brand-ink);
+    }
+
+    .case-visual-frame {
+      position: relative;
+      overflow: hidden;
+      cursor: zoom-in;
+      background: #ffffff;
+    }
+
+    .case-visual-frame img {
+      width: 100%;
+      height: auto;
+      display: block;
+      transition: transform 360ms var(--ease-spring), opacity 180ms ease;
+    }
+
+    .case-visual-frame:hover img {
+      transform: scale(1.015);
+    }
+
+    .case-visual-cap {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
     @media (max-width: 900px) {
       .hero-profile-card {
         grid-template-columns: 1fr !important;
@@ -1951,79 +2090,60 @@
 
       <div class="stack-container">
         
-        <!-- STACK 1: ANCOL POS ANALYTICS ENGINE -->
-        <article class="stack-card" id="case-pos" style="top: 96px;">
+        <!-- STACK 1: ANCOL POS ANALYTICS ENGINE (UILORA EXEC. LINEAR MONOGRAPH) -->
+        <article class="stack-card case-monograph" id="case-pos">
           <div class="stack-narrative">
             <div>
-              <div class="stack-tag-row">
-                <span class="stack-number">01 / 04</span>
-                <span class="badge-chip chip-emerald">Live Production • Port 5000</span>
-                <span class="badge-chip chip-blue">Cloudflare Tunnel Zero Downtime</span>
+              <div class="stack-tag-row" style="margin-bottom:10px;">
+                <span class="stack-number" style="font-family:var(--font-mono);font-size:11px;letter-spacing:0.12em;">01 / 04 &middot; LIVE PRODUCTION</span>
+                <span class="badge-chip chip-blue" style="font-family:var(--font-mono);font-size:10px;">PORT 5000 &middot; ZERO DOWNTIME</span>
               </div>
-              <h3 class="stack-title">Ancol POS Sales Analytics Engine &amp; Gemini AI Copilot</h3>
-              <p class="stack-body">
-                Platform intelijen data komersial mandiri untuk membedah performa penjualan harian &amp; bulanan 18 konter merchandise. Mampu mengagregasi 574.410+ baris data kasir dalam &lt; 50ms menggunakan SQLite Indexed View (<code style="font-family:var(--font-mono);color:var(--brand-sky);">v_sales_analytics</code>), dilengkapi Google Gemini AI dan cadangan Rule Engine offline-resilient dengan garansi 0 selisih hitung (*Zero Diff*).
-              </p>
+              <h3 class="stack-title" style="font-family:var(--font-serif);font-size:clamp(26px,2.8vw,38px);line-height:1.12;">Ancol POS Sales Analytics Engine &amp; Gemini AI Copilot</h3>
             </div>
 
-            <div class="stack-pillars">
-              <div class="pillar-box">
-                <span class="pillar-label">Database &amp; Engine</span>
-                <span class="pillar-val">SQLite WAL + Waitress WSGI</span>
+            <div class="case-story-list">
+              <div class="case-story-item">
+                <span class="case-story-key">01 &middot; Tantangan</span>
+                <span class="case-story-val">Data <strong>574.410+ transaksi kasir</strong> di 18 konter sebelumnya tersebar di file harian, memicu lambatnya analisa <em>capture rate</em> dan risiko selisih rekonsiliasi.</span>
               </div>
-              <div class="pillar-box">
-                <span class="pillar-label">Data Maximization</span>
-                <span class="pillar-val">5.945 SKU Master Lookup</span>
+              <div class="case-story-item">
+                <span class="case-story-key">02 &middot; Solusi</span>
+                <span class="case-story-val">Membangun engine <strong>SQLite WAL</strong> (<code>v_sales_analytics</code> &lt; 50ms), <strong>5.945 SKU</strong> master lookup, filter 7-dimensi instan, serta <strong>Gemini AI Copilot</strong> + Rule Engine offline.</span>
               </div>
-              <div class="pillar-box">
-                <span class="pillar-label">Reporting</span>
-                <span class="pillar-val">Dynamic 9-Sheet Excel Export</span>
-              </div>
-              <div class="pillar-box">
-                <span class="pillar-label">AI Copilot</span>
-                <span class="pillar-val">Gemini 3.1 Flash-Lite + Rule Fallback</span>
+              <div class="case-story-item">
+                <span class="case-story-key">03 &middot; Dampak</span>
+                <span class="case-story-val">Garansi <strong>0 Diff</strong> lintas Konsinyasi &amp; Dagangan, memetakan benchmark 4 unit rekreasi, jam sibuk, hingga matriks performa YoY Jan–Des dalam 1 pintu.</span>
               </div>
             </div>
 
-            <div class="stack-actions">
+            <div class="stack-actions" style="margin-top:20px;">
               <a href="https://ancol-analisa.my.id" target="_blank" class="btn btn-primary">
                 <span>Buka Live Production (ancol-analisa.my.id)</span>
                 <span>↗</span>
               </a>
               <a href="./docs/jualan detail 5 agu 26.xlsx" download class="btn">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                <span>Unduh Contoh Excel (.xlsx)</span>
+                <span>Unduh Sample Excel (.xlsx)</span>
               </a>
             </div>
           </div>
 
-          <div class="stack-preview-window">
-            <div class="preview-titlebar">
-              <div class="titlebar-dots">
-                <span class="titlebar-dot" style="background:#ef4444;"></span>
-                <span class="titlebar-dot" style="background:#f59e0b;"></span>
-                <span class="titlebar-dot" style="background:#10b981;"></span>
+          <div class="case-visual-stage">
+            <div class="case-visual-bar">
+              <div class="case-fig-tabs" role="tablist" aria-label="Pilih tangkapan layar Studi Kasus 1">
+                <button type="button" class="case-fig-btn active" data-fig-src="./docs/pos-unit-benchmark.jpg" data-fig-cap="FIG. 01A — 4 RECREATION UNITS BENCHMARK, TOP OUTLETS & SKU VELOCITY" data-fig-title="Ancol POS — Unit Benchmark & SKU Velocity">01A &middot; Unit Benchmark</button>
+                <button type="button" class="case-fig-btn" data-fig-src="./docs/pos-period-matrix.png" data-fig-cap="FIG. 01B — PERIODICAL PERFORMANCE MATRIX (YOY VISITOR & REVENUE JAN–DES)" data-fig-title="Ancol POS — Periodical Performance Matrix">01B &middot; Period Matrix</button>
               </div>
-              <span class="titlebar-label">ancol-analisa.my.id/api/ask-ai</span>
+              <span style="font-family:var(--font-mono);font-size:9.5px;color:var(--muted);">KLIK GAMBAR UNTUK ZOOM ↗</span>
             </div>
-            <div class="preview-canvas">
-              <div class="preview-kpi-chip">
-                <div>
-                  <div style="font-size:11px;color:var(--muted);font-weight:700;">NET SALES MERCHANDISE 2026</div>
-                  <div class="font-mono" style="font-size:18px;font-weight:900;color:var(--emerald);">Rp 3.110.541.556</div>
-                </div>
-                <span class="badge-chip chip-emerald">0 Diff Verified</span>
-              </div>
-              <div class="preview-kpi-chip">
-                <div>
-                  <div style="font-size:11px;color:var(--muted);font-weight:700;">REKOR TRANSAKSI (ATV)</div>
-                  <div class="font-mono" style="font-size:16px;font-weight:800;">Rp 106.213 / Struk</div>
-                </div>
-                <span style="font-size:11px;font-family:var(--font-mono);color:var(--muted);">29.286 Struk</span>
-              </div>
-              <div style="padding:14px;border-radius:14px;background:var(--surface);border:1px solid var(--border);font-size:12px;color:var(--text-secondary);line-height:1.55;">
-                <strong style="color:var(--text);">AI Rule Engine Takeaway:</strong> Dufan Induk &amp; Sea World Induk menyumbang &gt; 52% omset total. Model bisnis dagangan murni mencatat margin kotor 48.2% berbanding konsinyasi 35.0%.
-              </div>
+
+            <div class="case-visual-frame" id="casePosVisualFrame" title="Klik untuk memperbesar screenshot">
+              <img id="casePosImg" src="./docs/pos-unit-benchmark.jpg" alt="Screenshot Dashboard Utama Ancol POS Analytics" />
+            </div>
+
+            <div class="case-visual-cap">
+              <span id="casePosCap">FIG. 01A — 4 RECREATION UNITS BENCHMARK, TOP OUTLETS &amp; SKU VELOCITY</span>
+              <span>LIVE UI CAPTURE</span>
             </div>
           </div>
         </article>
@@ -2470,6 +2590,22 @@
             document.getElementById(f)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
           }
         });
+      });
+
+      // Case 01 Screenshot Switcher & Lightbox Zoom
+      const casePosImg = document.getElementById('casePosImg');
+      const casePosCap = document.getElementById('casePosCap');
+      let casePosActiveTitle = 'Ancol POS — Unit Benchmark & SKU Velocity';
+      document.querySelectorAll('.case-fig-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.case-fig-btn').forEach(b => b.classList.toggle('active', b === btn));
+          if (casePosImg && btn.dataset.figSrc) casePosImg.src = btn.dataset.figSrc;
+          if (casePosCap && btn.dataset.figCap) casePosCap.textContent = btn.dataset.figCap;
+          casePosActiveTitle = btn.dataset.figTitle || casePosActiveTitle;
+        });
+      });
+      document.getElementById('casePosVisualFrame')?.addEventListener('click', () => {
+        if (casePosImg) openLightbox(casePosImg.getAttribute('src'), casePosActiveTitle, casePosCap?.textContent || '');
       });
 
       if (themeToggleBtn) {
