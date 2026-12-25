@@ -1568,14 +1568,89 @@
 
     /* 5. FULL-PAGE FLATTENING — ZERO ROUNDED BOX CARDS BELOW */
     .metrics-bar {
+      grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
       border-top: 1px solid var(--border-strong) !important;
       border-bottom: 1px solid var(--border-strong) !important;
+    }
+
+    @media (max-width: 1120px) {
+      .metrics-bar {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      }
+      .metrics-bar .tech-cell:nth-child(-n+3) {
+        border-bottom: 1px solid var(--border);
+      }
+      .metrics-bar .tech-cell:nth-child(3n) {
+        border-right: none;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .metrics-bar {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      }
+      .metrics-bar .tech-cell:nth-child(-n+4) {
+        border-bottom: 1px solid var(--border);
+      }
+      .metrics-bar .tech-cell:nth-child(2n) {
+        border-right: none;
+      }
+    }
+
+    .tech-cell {
+      padding: 22px 18px !important;
+      gap: 10px !important;
+      cursor: default;
+      transition: background 220ms var(--ease-spring);
+    }
+
+    .tech-cell:hover {
+      background: var(--surface-hover);
+    }
+
+    .tech-cell::after {
+      background: var(--tech-color, var(--text)) !important;
+    }
+
+    .tech-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tech-icon-wrap {
+      width: 28px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      transition: color 220ms var(--ease-spring), transform 240ms var(--ease-spring);
+    }
+
+    .tech-cell:hover .tech-icon-wrap {
+      color: var(--tech-color, var(--text));
+      transform: translateY(-2px) scale(1.06);
+    }
+
+    .tech-index {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: var(--muted);
     }
 
     .metric-value {
       font-family: var(--font-serif) !important;
       font-weight: 700 !important;
-      font-size: clamp(26px, 2.4vw, 34px) !important;
+      font-size: clamp(20px, 1.65vw, 25px) !important;
+      transition: color 220ms ease;
+    }
+
+    .tech-cell:hover .metric-value {
+      color: var(--tech-color, var(--text));
     }
 
     .units-strip,
@@ -1744,42 +1819,72 @@
         </div>
       </div>
 
-      <!-- 4 Glanceable Executive Financial Metrics -->
-      <div class="metrics-bar">
-        <div class="metric-card">
-          <div class="metric-label">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
-            <span>Konsolidasi YTD</span>
+      <!-- 6-Column Production Tech Stack Strip (Opsi A — UILORA EXEC.) -->
+      <div class="metrics-bar" aria-label="Production Tech Stack">
+        <div class="metric-card tech-cell" style="--tech-color:#3776AB;">
+          <div class="tech-top-row">
+            <span class="tech-icon-wrap" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c-3 0-4 1.3-4 3.2V8h5v1H6.5C4.5 9 3 10.6 3 13s1.5 4 3.5 4H8v-2.2c0-1.9 1.3-3.3 3.3-3.3h4.4c1.6 0 2.8-1.1 2.8-2.7V5.2C18.5 3.3 16.4 2 12 2z"/><circle cx="10" cy="5.5" r="0.8" fill="currentColor"/><path d="M12 22c3 0 4-1.3 4-3.2V16h-5v-1h6.5c2 0 3.5-1.6 3.5-4s-1.5-4-3.5-4H16v2.2c0 1.9-1.3 3.3-3.3 3.3H8.3c-1.6 0-2.8 1.1-2.8 2.7v3.6C5.5 20.7 7.6 22 12 22z"/><circle cx="14" cy="18.5" r="0.8" fill="currentColor"/></svg>
+            </span>
+            <span class="tech-index">01 · BACKEND</span>
           </div>
-          <div class="metric-value font-mono">Rp 35,36 M</div>
-          <div class="metric-foot">Merchandise (Rp 10,29 M) &amp; F&amp;B (Rp 25,07 M)</div>
+          <div class="metric-value">Python</div>
+          <div class="metric-foot">Flask API &amp; Waitress WSGI</div>
         </div>
 
-        <div class="metric-card">
-          <div class="metric-label">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
-            <span>Volume POS Kasir</span>
+        <div class="metric-card tech-cell" style="--tech-color:#0F80CC;">
+          <div class="tech-top-row">
+            <span class="tech-icon-wrap" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"/></svg>
+            </span>
+            <span class="tech-index">02 · DATABASE</span>
           </div>
-          <div class="metric-value font-mono">574.410+</div>
-          <div class="metric-foot">Baris invoice terproses, query &lt; 50ms</div>
+          <div class="metric-value">SQLite WAL</div>
+          <div class="metric-foot">Indexed Views (&lt; 50ms)</div>
         </div>
 
-        <div class="metric-card">
-          <div class="metric-label">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
-            <span>Audit Operasional OPEX</span>
+        <div class="metric-card tech-cell" style="--tech-color:#2563EB;">
+          <div class="tech-top-row">
+            <span class="tech-icon-wrap" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg>
+            </span>
+            <span class="tech-index">03 · AI ENGINE</span>
           </div>
-          <div class="metric-value font-mono">1.066+</div>
-          <div class="metric-foot">Inspeksi SOP pelayanan hospitalitas 9 unit</div>
+          <div class="metric-value">Gemini AI</div>
+          <div class="metric-foot">BI Copilot &amp; Rule Fallback</div>
         </div>
 
-        <div class="metric-card">
-          <div class="metric-label">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-            <span>Cakupan Ekosistem</span>
+        <div class="metric-card tech-cell" style="--tech-color:#D97706;">
+          <div class="tech-top-row">
+            <span class="tech-icon-wrap" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/><line x1="14" y1="4" x2="10" y2="20"/></svg>
+            </span>
+            <span class="tech-index">04 · FRONTEND</span>
           </div>
-          <div class="metric-value font-mono">18 Toko / 76 Mitra</div>
-          <div class="metric-foot">P&amp;L kelola mandiri vs konsinyasi &amp; bagi hasil</div>
+          <div class="metric-value">JavaScript</div>
+          <div class="metric-foot">Client Engine &amp; Canvas BI</div>
+        </div>
+
+        <div class="metric-card tech-cell" style="--tech-color:#107C41;">
+          <div class="tech-top-row">
+            <span class="tech-icon-wrap" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="9" x2="9" y2="21"/><line x1="15" y1="9" x2="15" y2="21"/></svg>
+            </span>
+            <span class="tech-index">05 · DATA OPS</span>
+          </div>
+          <div class="metric-value">Excel / Sheets</div>
+          <div class="metric-foot">OpenPyXL, XlsxWriter &amp; gspread</div>
+        </div>
+
+        <div class="metric-card tech-cell" style="--tech-color:#0284C7;">
+          <div class="tech-top-row">
+            <span class="tech-icon-wrap" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="14.31" y1="8" x2="20.05" y2="17.94"/><line x1="9.69" y1="8" x2="21.17" y2="8"/><line x1="7.38" y1="12" x2="13.12" y2="2.06"/><line x1="9.69" y1="16" x2="3.95" y2="6.06"/><line x1="14.31" y1="16" x2="2.83" y2="16"/><line x1="16.62" y1="12" x2="10.88" y2="21.94"/></svg>
+            </span>
+            <span class="tech-index">06 · CREATIVE</span>
+          </div>
+          <div class="metric-value">Adobe Suite</div>
+          <div class="metric-foot">Lightroom, Photoshop &amp; Video</div>
         </div>
       </div>
 
@@ -2515,25 +2620,6 @@
           });
         }, { threshold: 0.08 });
         revEls.forEach(el => revObs.observe(el));
-      }
-
-      // Subtle Count-Up on Hero KPI Metrics
-      function animateMetricText(el, target, fmtFn, duration = 900) {
-        const start = performance.now();
-        function tick(now) {
-          const t = Math.min(1, (now - start) / duration);
-          const eased = 1 - Math.pow(1 - t, 3);
-          el.textContent = fmtFn(target * eased);
-          if (t < 1) requestAnimationFrame(tick);
-          else el.textContent = fmtFn(target);
-        }
-        requestAnimationFrame(tick);
-      }
-      const mVals = document.querySelectorAll('.metrics-bar .metric-value');
-      if (mVals.length >= 3) {
-        animateMetricText(mVals[0], 35.36, v => 'Rp ' + v.toFixed(2).replace('.', ',') + ' M');
-        animateMetricText(mVals[1], 574410, v => Math.round(v).toLocaleString('id-ID') + '+');
-        animateMetricText(mVals[2], 1066, v => Math.round(v).toLocaleString('id-ID') + '+');
       }
     })();
   </script>
