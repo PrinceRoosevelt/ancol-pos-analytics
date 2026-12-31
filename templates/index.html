@@ -9542,7 +9542,7 @@
     if (tabName === 'products') {
       if (productLimitWrapper) productLimitWrapper.style.display = 'flex';
       if (supplierLimitWrapper) supplierLimitWrapper.style.display = 'none';
-      if (searchInput) searchInput.placeholder = 'Cari kata kunci produk (misal: jas, sandal, prima, botol)...';
+      if (searchInput) searchInput.placeholder = 'Cari nama produk atau kode SKU (misal: jas, prima, atau SKU)...';
       renderProductsTable(currentDashboardData.products);
     } else if (tabName === 'suppliers') {
       if (productLimitWrapper) productLimitWrapper.style.display = 'none';
@@ -13733,13 +13733,26 @@
     'bnk': ['bnk', 'boneka']
   };
 
+  const PRODUCT_SKU_INDEX = (() => {
+    const map = new Map();
+    if (typeof COMPACT_LOOKUP !== 'undefined' && COMPACT_LOOKUP) {
+      Object.keys(COMPACT_LOOKUP).forEach(k => {
+        const code = COMPACT_LOOKUP[k] && COMPACT_LOOKUP[k][0];
+        if (code) map.set(k.trim().toLowerCase(), String(code).trim().toLowerCase());
+      });
+    }
+    return map;
+  })();
+
   function matchProductKeyword(productName, queryTokens) {
     if (!queryTokens.length) return true;
     const lowerName = productName.toLowerCase();
+    const sku = PRODUCT_SKU_INDEX.get(lowerName.trim()) || '';
 
-    // Every token in query must match either literally or through synonym groups
+    // Every token in query must match product name, synonym group, or SKU code
     return queryTokens.every(token => {
       if (lowerName.includes(token)) return true;
+      if (sku && sku.includes(token)) return true;
       const syns = PRODUCT_SYNONYMS[token];
       if (syns && syns.some(s => lowerName.includes(s))) return true;
       return false;
