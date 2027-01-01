@@ -191,6 +191,34 @@ INDONESIA_HOLIDAYS = {
     "2026-12-24": "Cuti Bersama Hari Raya Natal",
     "2026-12-25": "Hari Raya Natal",
     "2026-12-31": "Malam Tahun Baru (Peak Season Akhir Tahun)",
+    # 2027 (SKB 3 Menteri No. 1205, 3, & 2 Tahun 2026)
+    "2027-01-01": "Tahun Baru 2027 Masehi",
+    "2027-01-05": "Isra Mikraj Nabi Muhammad SAW 1448 H",
+    "2027-02-05": "Cuti Bersama Tahun Baru Imlek 2578 Kongzili",
+    "2027-02-06": "Tahun Baru Imlek 2578 Kongzili",
+    "2027-03-08": "Hari Suci Nyepi (Tahun Baru Saka 1949)",
+    "2027-03-09": "Cuti Bersama Idulfitri 1448 H",
+    "2027-03-10": "Hari Raya Idulfitri 1448 H (Hari ke-1)",
+    "2027-03-11": "Hari Raya Idulfitri 1448 H (Hari ke-2)",
+    "2027-03-12": "Cuti Bersama Idulfitri 1448 H",
+    "2027-03-15": "Cuti Bersama Idulfitri 1448 H",
+    "2027-03-25": "Cuti Bersama Wafat Yesus Kristus",
+    "2027-03-26": "Wafat Yesus Kristus",
+    "2027-03-28": "Kebangkitan Yesus Kristus (Paskah)",
+    "2027-05-01": "Hari Buruh Internasional",
+    "2027-05-06": "Kenaikan Yesus Kristus",
+    "2027-05-17": "Hari Raya Iduladha 1448 H",
+    "2027-05-18": "Cuti Bersama Iduladha 1448 H",
+    "2027-05-19": "Cuti Bersama Hari Raya Waisak 2571 BE",
+    "2027-05-20": "Hari Raya Waisak 2571 BE",
+    "2027-06-01": "Hari Lahir Pancasila",
+    "2027-06-06": "1 Muharam Tahun Baru Islam 1449 H",
+    "2027-08-15": "Maulid Nabi Muhammad SAW 1449 H",
+    "2027-08-17": "Proklamasi Kemerdekaan RI Ke-82",
+    "2027-12-24": "Cuti Bersama Kelahiran Yesus Kristus (Natal)",
+    "2027-12-25": "Kelahiran Yesus Kristus (Natal)",
+    "2027-12-26": "Isra Mikraj Nabi Muhammad SAW 1449 H",
+    "2027-12-31": "Malam Tahun Baru (Peak Season Akhir Tahun)",
 }
 
 OUTLET_TO_VISITOR_UNIT = {
@@ -365,13 +393,17 @@ def read_target_daily(
     available_dates: set[str] | None = None,
     start_date: str | None = None,
     end_date: str | None = None,
+    target_year: int | None = None,
 ) -> dict[str, float]:
     daily: dict[str, float] = defaultdict(float)
     start_dm = start_date[5:] if start_date else ""
     end_dm = end_date[5:] if end_date else ""
     outlets_set = {o.strip() for o in outlet.split(",") if o.strip()} if outlet else set()
+    yr_prefix = f"{target_year}-" if target_year else None
     for target_row in read_budget_daily():
         target_date = target_row["date"]
+        if yr_prefix and not target_date.startswith(yr_prefix):
+            continue
         target_dm = target_date[5:]
         if start_date or end_date:
             if start_dm and target_dm < start_dm:
@@ -716,8 +748,31 @@ def _build_compact_sales_from_rows(rows: list[dict[str, Any]]) -> tuple[dict[str
     return sales_dict, compact, compact_json
 
 
-def _get_compact_sales_payload(rows: list[dict[str, Any]]) -> tuple[dict[str, list[str]], list[list[Any]], str]:
+def detect_year_window(rows: list[dict[str, Any]]) -> tuple[int, int, int | None, list[int]]:
+    """
+    Auto-deteksi jendela tahun dinamis dari data sales yang tersedia di DB:
+    - Sebelum data 2027 masuk: (2026, 2025, None, [2025, 2026])
+    - Begitu data 2027 masuk:  (2027, 2026, 2025, [2025, 2026, 2027])
+    """
+    years = sorted({int(r["year"]) for r in rows if r.get("year")})
+    if not years:
+        return (2026, 2025, None, [2025, 2026])
+    active_year = max(years)
+    compare_year = active_year - 1
+    history_year = (active_year - 2) if (active_year - 2) in years else None
+    return (active_year, compare_year, history_year, years)
+
+
+def _get_compact_sales_payload(
+    rows: list[dict[str, Any]],
+    include_years: set[int] | None = None,
+) -> tuple[dict[str, list[str]], list[list[Any]], str]:
     global _compact_sales_cache
+    if include_years is not None:
+        all_years = {int(r["year"]) for r in rows if r.get("year")}
+        if not all_years.issubset(include_years):
+            trimmed = [r for r in rows if int(r["year"]) in include_years]
+            return _build_compact_sales_from_rows(trimmed)
     if _sales_cache is not None and rows is _sales_cache:
         if _compact_sales_cache is not None:
             return _compact_sales_cache
@@ -726,6 +781,256 @@ def _get_compact_sales_payload(rows: list[dict[str, Any]]) -> tuple[dict[str, li
                 _compact_sales_cache = _build_compact_sales_from_rows(rows)
             return _compact_sales_cache
     return _build_compact_sales_from_rows(rows)
+
+
+def compute_history_payload(
+    rows: list[dict[str, Any]],
+    visitors: list[dict[str, Any]],
+    history_year: int | None,
+    month: str | None = None,
+    date: str | None = None,
+    outlet: str | None = None,
+    area: str | None = None,
+    start_date: str | None = None,
+    end_date: str | None = None,
+    supplier: str | None = None,
+    category: str | None = None,
+    jenis: str | None = None,
+    weekend_only: bool = False,
+    day_months_override: set[str] | None = None,
+) -> dict[str, Any] | None:
+    """
+    Membangun payload agregasi ringan untuk tahun histori ke-3 (misal 2025 saat mode 2027 vs 2026)
+    sehingga 3 KPI & 5 chart 3-tahun tetap sinkron 100% dengan seluruh 7 filter tanpa membebani RAW_SALES.
+    """
+    if not history_year:
+        return None
+    if outlet == "__NONE__" or category == "__NONE__":
+        return {
+            "year": history_year,
+            "kpi": {"net_sales": 0.0, "transactions": 0, "qty": 0.0, "atv": 0.0, "upt": 0.0},
+            "daily_monthly": {f"{m:02d}": 0.0 for m in range(1, 13)},
+            "daily_by_dm": {},
+            "hourly": [{"hour": f"{h:02d}", "net_sales": 0.0, "transactions": 0} for h in range(6, 21)],
+            "visitor_monthly": {f"{m:02d}": 0 for m in range(1, 13)},
+            "visitor_by_dm": {},
+            "spending_quarter": {f"Q{q}": {"spending": 0.0, "struk": 0, "atv": 0.0} for q in range(1, 5)},
+            "spending_monthly": {f"{m:02d}": {"spending": 0.0, "struk": 0, "atv": 0.0} for m in range(1, 13)},
+            "spending_daily": {},
+        }
+
+    lookup = load_data_lookup()
+    compact_lk = lookup.get("compact_lookup", {})
+    outlets_set = {o.strip() for o in outlet.split(",") if o.strip()} if outlet else set()
+    supp_norm = supplier.strip().casefold() if supplier else None
+    cat_norm_list = [c.strip().casefold() for c in category.split(",") if c.strip()] if category else []
+    jenis_norm = jenis.strip().upper() if jenis else None
+    if jenis_norm:
+        if "KONSIN" in jenis_norm:
+            jenis_norm = "KONSINYASI"
+        elif "DAGANG" in jenis_norm:
+            jenis_norm = "DAGANGAN"
+
+    m_suffix = str(month)[-2:].zfill(2) if month else None
+    start_dm = start_date[5:] if start_date and len(start_date) >= 5 else (start_date or "")
+    end_dm = end_date[5:] if end_date and len(end_date) >= 5 else (end_date or "")
+    date_dm = date[5:] if date and len(date) >= 5 else ""
+
+    h_rows_base = []
+    for r in rows:
+        if int(r["year"]) != history_year:
+            continue
+        if outlets_set and r["outlet"] not in outlets_set:
+            continue
+        if area and r["area"] != area:
+            continue
+        if weekend_only:
+            wd = datetime.strptime(r["date"], "%Y-%m-%d").weekday()
+            if wd not in (5, 6):
+                continue
+        if supp_norm or cat_norm_list or jenis_norm:
+            meta = compact_lk.get(r["product"])
+            if not meta:
+                continue
+            if supp_norm and str(meta[1]).strip().casefold() != supp_norm:
+                continue
+            if cat_norm_list and str(meta[2]).strip().casefold() not in cat_norm_list:
+                continue
+            if jenis_norm and str(meta[3]).strip().upper() != jenis_norm:
+                continue
+        h_rows_base.append(r)
+
+    daily_monthly = {f"{m:02d}": 0.0 for m in range(1, 13)}
+    spending_m_sales = {f"{m:02d}": 0.0 for m in range(1, 13)}
+    spending_m_tx: dict[str, set] = {f"{m:02d}": set() for m in range(1, 13)}
+    for r in h_rows_base:
+        mk = r["month"][5:]
+        if mk in daily_monthly:
+            daily_monthly[mk] += r["net_sales"]
+            spending_m_sales[mk] += r["net_sales"]
+            if r.get("invoice"):
+                spending_m_tx[mk].add((r["outlet"], r["date"], r["invoice"]))
+
+    daily_by_dm: dict[str, float] = defaultdict(float)
+    spending_d_sales: dict[str, float] = defaultdict(float)
+    spending_d_tx: dict[str, set] = defaultdict(set)
+    hourly_sales: dict[str, float] = defaultdict(float)
+    hourly_tx: dict[str, set] = defaultdict(set)
+
+    kpi_sales = 0.0
+    kpi_qty = 0.0
+    kpi_tx: set = set()
+
+    for r in h_rows_base:
+        dm = r["date"][5:]
+        mk = r["month"][5:]
+        in_period = True
+        if start_date or end_date:
+            if start_dm and dm < start_dm:
+                in_period = False
+            if end_dm and dm > end_dm:
+                in_period = False
+        elif m_suffix and mk != m_suffix:
+            in_period = False
+        if date_dm and dm != date_dm:
+            in_period = False
+
+        if not in_period:
+            continue
+
+        if day_months_override and dm not in day_months_override:
+            continue
+
+        kpi_sales += r["net_sales"]
+        kpi_qty += r["qty"]
+        inv_key = (r["outlet"], r["date"], r.get("invoice", ""))
+        if r.get("invoice"):
+            kpi_tx.add(inv_key)
+        daily_by_dm[dm] += r["net_sales"]
+        spending_d_sales[dm] += r["net_sales"]
+        if r.get("invoice"):
+            spending_d_tx[dm].add(inv_key)
+        hr = str(r.get("hour", "00")).zfill(2)
+        hourly_sales[hr] += r["net_sales"]
+        if r.get("invoice"):
+            hourly_tx[hr].add(inv_key)
+
+    kpi_tx_cnt = len(kpi_tx)
+    kpi = {
+        "net_sales": kpi_sales,
+        "transactions": kpi_tx_cnt,
+        "qty": kpi_qty,
+        "atv": (kpi_sales / kpi_tx_cnt) if kpi_tx_cnt > 0 else 0.0,
+        "upt": (kpi_qty / kpi_tx_cnt) if kpi_tx_cnt > 0 else 0.0,
+    }
+
+    hourly = [
+        {
+            "hour": f"{h:02d}",
+            "net_sales": hourly_sales.get(f"{h:02d}", 0.0),
+            "transactions": len(hourly_tx.get(f"{h:02d}", set())),
+        }
+        for h in range(6, 21)
+    ]
+
+    # Visitors for history_year
+    matched_units_cf: set[str] = set()
+    if outlets_set:
+        for o_item in outlets_set:
+            u_found = OUTLET_TO_VISITOR_UNIT.get(o_item)
+            if not u_found:
+                ou = o_item.upper()
+                if "SEA WORLD" in ou:
+                    u_found = "SeaWorld"
+                elif "DUFAN" in ou:
+                    u_found = "Dufan"
+                elif "ODIN" in ou or ("SAMUDRA" in ou and "JB" not in ou):
+                    u_found = "Samudra"
+                elif any(k in ou for k in ("ATLANTIS", "AWIN", "AWKL", "AWA")):
+                    u_found = "Atlantis"
+            if u_found and u_found.casefold() != "beachpark":
+                matched_units_cf.add(u_found.casefold())
+
+    visitor_monthly = {f"{m:02d}": 0 for m in range(1, 13)}
+    visitor_by_dm: dict[str, int] = defaultdict(int)
+    hy_prefix = f"{history_year}-"
+    for v in visitors:
+        v_date = v.get("date", "")
+        if not v_date.startswith(hy_prefix):
+            continue
+        if outlets_set:
+            if not matched_units_cf or v.get("unit", "").casefold() not in matched_units_cf:
+                continue
+        elif area:
+            au = area.upper()
+            if au in ("DUFAN", "SEAWORLD", "SAMUDRA", "ATLANTIS"):
+                if v.get("unit", "").casefold() != au.casefold():
+                    continue
+            elif v.get("area", "").casefold() != au.casefold():
+                continue
+        if weekend_only:
+            wd = datetime.strptime(v_date, "%Y-%m-%d").weekday()
+            if wd not in (5, 6):
+                continue
+        mk = v_date[5:7]
+        dm = v_date[5:]
+        if mk in visitor_monthly:
+            visitor_monthly[mk] += int(v.get("visitors", 0) or 0)
+        if start_date or end_date:
+            if (start_dm and dm < start_dm) or (end_dm and dm > end_dm):
+                continue
+        elif m_suffix and mk != m_suffix:
+            continue
+        if date_dm and dm != date_dm:
+            continue
+        visitor_by_dm[dm] += int(v.get("visitors", 0) or 0)
+
+    spending_monthly = {}
+    spending_quarter = {}
+    q_sales = {1: 0.0, 2: 0.0, 3: 0.0, 4: 0.0}
+    q_tx = {1: 0, 2: 0, 3: 0, 4: 0}
+    for m in range(1, 13):
+        mk = f"{m:02d}"
+        ms = spending_m_sales[mk]
+        mt = len(spending_m_tx[mk])
+        spending_monthly[mk] = {
+            "spending": ms,
+            "struk": mt,
+            "atv": (ms / mt) if mt > 0 else 0.0,
+        }
+        qi = (m - 1) // 3 + 1
+        q_sales[qi] += ms
+        q_tx[qi] += mt
+    for q in range(1, 5):
+        qs = q_sales[q]
+        qt = q_tx[q]
+        spending_quarter[f"Q{q}"] = {
+            "spending": qs,
+            "struk": qt,
+            "atv": (qs / qt) if qt > 0 else 0.0,
+        }
+
+    spending_daily = {
+        dm: {
+            "spending": spending_d_sales[dm],
+            "struk": len(spending_d_tx[dm]),
+            "atv": (spending_d_sales[dm] / len(spending_d_tx[dm])) if spending_d_tx[dm] else 0.0,
+        }
+        for dm in sorted(spending_d_sales.keys())
+    }
+
+    return {
+        "year": history_year,
+        "kpi": kpi,
+        "daily_monthly": daily_monthly,
+        "daily_by_dm": dict(daily_by_dm),
+        "hourly": hourly,
+        "visitor_monthly": visitor_monthly,
+        "visitor_by_dm": dict(visitor_by_dm),
+        "spending_quarter": spending_quarter,
+        "spending_monthly": spending_monthly,
+        "spending_daily": spending_daily,
+    }
 
 
 def read_sales() -> list[dict[str, Any]]:
@@ -771,6 +1076,8 @@ def compute_unit_benchmarks(
     visitors: list[dict[str, Any]],
     current_dates: set[str],
     comparison_day_months: set[str],
+    active_year: int = 2026,
+    compare_year: int = 2025,
 ) -> dict[str, Any]:
     """Menghitung performa 4 unit rekreasi (Dufan, SeaWorld, Samudra, Atlantis) secara mandiri."""
     u_sales_26: dict[str, float] = defaultdict(float)
@@ -795,17 +1102,19 @@ def compute_unit_benchmarks(
         u = get_unit(r.get("outlet", ""), r.get("area", ""))
         if not u:
             continue
-        if r["year"] == 2026:
+        if r["year"] == active_year:
             if not current_dates or r["date"] in current_dates:
                 u_sales_26[u] += r["net_sales"]
                 if r.get("invoice"):
                     u_tx_26[u].add((r["outlet"], r["date"], r["invoice"]))
-        elif r["year"] == 2025:
+        elif r["year"] == compare_year:
             if not comparison_day_months or r["date"][5:] in comparison_day_months:
                 u_sales_25[u] += r["net_sales"]
                 if r.get("invoice"):
                     u_tx_25[u].add((r["outlet"], r["date"], r["invoice"]))
 
+    active_yr_str = str(active_year)
+    compare_yr_str = str(compare_year)
     u_vis_26: dict[str, int] = defaultdict(int)
     u_vis_25: dict[str, int] = defaultdict(int)
     u_ib_26: dict[str, int] = defaultdict(int)
@@ -815,7 +1124,7 @@ def compute_unit_benchmarks(
     vis_active_26_dm = {
         v["date"][5:]
         for v in visitors
-        if v["date"][:4] == "2026"
+        if v["date"][:4] == active_yr_str
         and v.get("visitors", 0) > 0
         and (not current_dates or v["date"] in current_dates)
     }
@@ -824,14 +1133,14 @@ def compute_unit_benchmarks(
         u = v["unit"]
         v_year = v["date"][:4]
         v_dm = v["date"][5:]
-        if v_year == "2026":
+        if v_year == active_yr_str:
             if not current_dates or v["date"] in current_dates:
                 u_vis_26[u] += v["visitors"]
                 u_ib_26[u] += v.get("visitors_individu_bayar", 0)
                 u_tb_26[u] += v.get("visitors_tidak_bayar", 0)
                 u_rl_26[u] += v.get("visitors_rombongan_langsung", 0)
                 u_ra_26[u] += v.get("visitors_rombongan_agen", 0)
-        elif v_year == "2025":
+        elif v_year == compare_yr_str:
             if not vis_comp_dm or v_dm in vis_comp_dm:
                 u_vis_25[u] += v["visitors"]
 
@@ -890,8 +1199,15 @@ def filter_sales_rows(
     category: str | None = None,
     jenis: str | None = None,
     weekend_only: bool = False,
+    active_year: int | None = None,
+    compare_year: int | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, Any], dict[str, Any]]:
     """Menyaring baris transaksi sesuai filter global dashboard (single source of truth)."""
+    if active_year is None or compare_year is None:
+        det_active, det_compare, _, _ = detect_year_window(rows)
+        active_year = active_year or det_active
+        compare_year = compare_year or det_compare
+    active_yr_str = str(active_year)
     lookup = load_data_lookup()
     compact_lk = lookup.get("compact_lookup", {})
 
@@ -906,15 +1222,17 @@ def filter_sales_rows(
             "jenis_norm": None,
             "current_period_dates": set(),
             "comparison_day_months": set(),
+            "active_year": active_year,
+            "compare_year": compare_year,
         }
 
     outlets_set = {o.strip() for o in outlet.split(",") if o.strip()} if outlet else set()
     if month:
         m_str = str(month).strip()
         if len(m_str) <= 2:
-            month = f"2026-{m_str.zfill(2)}"
-        elif not m_str.startswith("2026-") and len(m_str) == 7:
-            month = f"2026-{m_str[-2:]}"
+            month = f"{active_yr_str}-{m_str.zfill(2)}"
+        elif not m_str.startswith(f"{active_yr_str}-") and len(m_str) == 7:
+            month = f"{active_yr_str}-{m_str[-2:]}"
 
     supp_norm = supplier.strip().casefold() if supplier else None
     cat_norm_list: list[str] = []
@@ -947,7 +1265,7 @@ def filter_sales_rows(
     current_period_rows = [
         row
         for row in rows
-        if row["year"] == 2026
+        if row["year"] == active_year
         and (not start_date or row["date"] >= start_date)
         and (not end_date or row["date"] <= end_date)
         and (start_date or end_date or not month or row["month"] == month or row["month"].endswith(f"-{str(month)[-2:]}"))
@@ -959,7 +1277,8 @@ def filter_sales_rows(
     filtered = [
         row
         for row in rows
-        if (
+        if row["year"] in (active_year, compare_year)
+        and (
             (
                 (start_date or end_date)
                 and (not start_dm or row["date"][5:] >= start_dm)
@@ -973,7 +1292,7 @@ def filter_sales_rows(
         and (not date or row["date"][5:] == date[5:])
         and (not outlets_set or row["outlet"] in outlets_set)
         and (not area or row["area"] == area)
-        and (row["year"] == 2026 or not comparison_day_months or row["date"][5:] in comparison_day_months)
+        and (row["year"] == active_year or not comparison_day_months or row["date"][5:] in comparison_day_months)
     ]
 
     meta = {
@@ -987,6 +1306,8 @@ def filter_sales_rows(
         "current_period_dates": current_period_dates,
         "comparison_day_months": comparison_day_months,
         "rows_after_product_filters": rows,
+        "active_year": active_year,
+        "compare_year": compare_year,
     }
     return filtered, lookup, meta
 
@@ -1005,6 +1326,11 @@ def build_dashboard(
     jenis: str | None = None,
     weekend_only: bool = False,
 ) -> dict[str, Any]:
+    all_raw_rows_unfiltered = rows
+    active_year, compare_year, history_year, available_years = detect_year_window(all_raw_rows_unfiltered)
+    active_yr_str = str(active_year)
+    compare_yr_str = str(compare_year)
+
     filtered, lookup, filter_meta = filter_sales_rows(
         rows,
         month=month,
@@ -1017,6 +1343,8 @@ def build_dashboard(
         category=category,
         jenis=jenis,
         weekend_only=weekend_only,
+        active_year=active_year,
+        compare_year=compare_year,
     )
     month = filter_meta["month"]
     outlets_set = filter_meta["outlets_set"]
@@ -1033,9 +1361,13 @@ def build_dashboard(
     by_name_lookup = lookup.get("by_name", {})
     by_code_lookup = lookup.get("by_code", {})
 
-    all_sales_dates_2026 = {row["date"] for row in rows if row["year"] == 2026}
+    all_sales_dates_2026 = {row["date"] for row in rows if row["year"] == active_year}
     all_sales_day_months_2026 = {target_date[5:] for target_date in all_sales_dates_2026}
-    summary = {str(year): summarize(filtered, year) for year in (2025, 2026)}
+    # Slot internal tetap "2026" = active_year dan "2025" = compare_year (zero-regression contract)
+    summary = {
+        "2026": summarize(filtered, active_year),
+        "2025": summarize(filtered, compare_year),
+    }
     summary["growth"] = {
         key: growth_percent(summary["2026"][key], summary["2025"][key])
         for key in ("net_sales", "qty", "transactions", "atv", "upt", "asp")
@@ -1068,7 +1400,7 @@ def build_dashboard(
     outlet_area_map: dict[str, str] = {}
 
     for row in filtered:
-        year_key = str(row["year"])
+        year_key = "2026" if row["year"] == active_year else "2025"
         day_key = row["date"][5:]
         outlet_area_map[row["outlet"]] = row["area"]
 
@@ -1132,8 +1464,8 @@ def build_dashboard(
 
     daily = flatten(by_day)
     for item in daily:
-        date_value = datetime.strptime(f"2026-{item['name']}", "%Y-%m-%d")
-        item["name"] = f"{date_value.day} {MONTH_NAMES[date_value.strftime('%m')]} 2026"
+        date_value = datetime.strptime(f"{active_yr_str}-{item['name']}", "%Y-%m-%d")
+        item["name"] = f"{date_value.day} {MONTH_NAMES[date_value.strftime('%m')]} {active_yr_str}"
 
     def period(year: int) -> str:
         year_dates = sorted(row["date"] for row in filtered if row["year"] == year)
@@ -1149,6 +1481,7 @@ def build_dashboard(
         available_dates=current_period_dates if current_period_dates else None,
         start_date=start_date,
         end_date=end_date,
+        target_year=active_year,
     )
     full_target_daily = read_target_daily(
         month,
@@ -1158,6 +1491,7 @@ def build_dashboard(
         available_dates=None,
         start_date=start_date,
         end_date=end_date,
+        target_year=active_year,
     )
 
     has_date_range = bool(start_date or end_date)
@@ -1174,15 +1508,15 @@ def build_dashboard(
             if area and row["area"] != area:
                 continue
             m_num = row["month"][5:]
-            y_str = str(row["year"])
-            if m_num in chart_by_month and y_str in ("2025", "2026"):
+            y_str = "2026" if row["year"] == active_year else ("2025" if row["year"] == compare_year else "")
+            if m_num in chart_by_month and y_str:
                 chart_by_month[m_num][y_str] += row["net_sales"]
 
-        m_keys = [f"2026-{m_idx:02d}" for m_idx in range(1, 13)]
+        m_keys = [f"{active_yr_str}-{m_idx:02d}" for m_idx in range(1, 13)]
         daily_chart = [
             {
                 "date": m,
-                "comparison_date": f"2025-{m[5:]}",
+                "comparison_date": f"{compare_yr_str}-{m[5:]}",
                 "label": MONTH_NAMES.get(m[5:], m[5:]),
                 "short_label": MONTH_NAMES.get(m[5:], m[5:])[:3],
                 "is_monthly": True,
@@ -1206,7 +1540,7 @@ def build_dashboard(
         ]
     else:
         # Bulan Tertentu atau Rentang Tanggal Dipilih -> Tampilkan agregasi per Hari / Tanggal
-        active_26_dm = {row["date"][5:] for row in filtered if row["year"] == 2026}
+        active_26_dm = {row["date"][5:] for row in filtered if row["year"] == active_year}
         daily_dm_keys = sorted(
             active_26_dm
             if active_26_dm
@@ -1214,14 +1548,14 @@ def build_dashboard(
         )
         daily_chart = [
             {
-                "date": f"2026-{day_month}",
-                "comparison_date": f"2025-{day_month}",
+                "date": f"{active_yr_str}-{day_month}",
+                "comparison_date": f"{compare_yr_str}-{day_month}",
                 "label": (
                     lambda date_value: f"{date_value.day} {date_value.strftime('%b')}"
-                )(datetime.strptime(f"2026-{day_month}", "%Y-%m-%d")),
+                )(datetime.strptime(f"{active_yr_str}-{day_month}", "%Y-%m-%d")),
                 "short_label": (
                     lambda date_value: f"{date_value.day} {date_value.strftime('%b')}"
-                )(datetime.strptime(f"2026-{day_month}", "%Y-%m-%d")),
+                )(datetime.strptime(f"{active_yr_str}-{day_month}", "%Y-%m-%d")),
                 "is_monthly": False,
                 "2026": by_day.get(day_month, {}).get("2026", {"net_sales": 0})["net_sales"],
                 "2025": by_day.get(day_month, {}).get("2025", {"net_sales": 0})["net_sales"],
@@ -1260,7 +1594,7 @@ def build_dashboard(
     other_outlets = [o for o in active_outlets_2026 if o not in negative_growth]
     other_outlets.sort(key=lambda x: (x.get("growth_sales") if x.get("growth_sales") is not None else 999999, x["2026"]["net_sales"]))
     bottom_5_outlets = (negative_growth + other_outlets)[:5]
-    active_days_2026 = len({row["date"] for row in rows if row["year"] == 2026}) or 1
+    active_days_2026 = len({row["date"] for row in rows if row["year"] == active_year}) or 1
     for p in flat_products:
         p["daily_avg"] = p["2026"]["qty"] / active_days_2026
         p["weekly_proj"] = round(p["daily_avg"] * 7)
@@ -1300,7 +1634,7 @@ def build_dashboard(
     unmapped_dict: dict[str, dict[str, Any]] = {}
 
     for row in filtered:
-        if row["year"] != 2026:
+        if row["year"] != active_year:
             continue
         p_name = row["product"].strip()
         p_norm = p_name.casefold()
@@ -1414,8 +1748,8 @@ def build_dashboard(
     
     status_text = "MELAMPAUI TARGET" if target_gap >= 0 else "DEFISIT DARI TARGET"
     executive_narrative = (
-        f"Total penjualan 2026 tercatat sebesar Rp {actual_revenue:,.0f} ({target_achieve_str} dari target Rp {total_target:,.0f}) dengan estimasi laba kotor Rp {gross_profit_2026:,.0f} (Margin: {gross_margin_2026:.1f}%). "
-        f"Performa penjualan tercatat {'tumbuh' if (growth_sales_val or 0) >= 0 else 'terkoreksi'} {growth_str} dibanding periode yang sama tahun 2025. "
+        f"Total penjualan {active_yr_str} tercatat sebesar Rp {actual_revenue:,.0f} ({target_achieve_str} dari target Rp {total_target:,.0f}) dengan estimasi laba kotor Rp {gross_profit_2026:,.0f} (Margin: {gross_margin_2026:.1f}%). "
+        f"Performa penjualan tercatat {'tumbuh' if (growth_sales_val or 0) >= 0 else 'terkoreksi'} {growth_str} dibanding periode yang sama tahun {compare_yr_str}. "
         f"Rata-rata transaksi per pelanggan (ATV) adalah Rp {summary['2026']['atv']:,.0f} dengan puncak penjualan pada pukul {peak_sales_hour}:00."
     )
 
@@ -1478,7 +1812,7 @@ def build_dashboard(
     detected_units_cf = {du.casefold() for du in detected_units}
     vis_active_26_dm: set[str] = set()
     for v in all_raw_visitors:
-        if v["date"][:4] != "2026" or v.get("visitors", 0) <= 0:
+        if v["date"][:4] != active_yr_str or v.get("visitors", 0) <= 0:
             continue
         v_dm = v["date"][5:]
         if start_date or end_date:
@@ -1523,7 +1857,7 @@ def build_dashboard(
             if v["area"].casefold() != area.casefold():
                 continue
 
-        if v_year == "2026":
+        if v_year == active_yr_str:
             total_visitors_2026 += v["visitors"]
             visitors_indiv_2026 += v.get("visitors_individu", 0)
             visitors_ib_2026 += v.get("visitors_individu_bayar", 0)
@@ -1532,7 +1866,7 @@ def build_dashboard(
             visitors_ra_2026 += v.get("visitors_rombongan_agen", 0)
             vis_26_by_month[v_month] = vis_26_by_month.get(v_month, 0) + v["visitors"]
             vis_26_by_day[v_dm] = vis_26_by_day.get(v_dm, 0) + v["visitors"]
-        elif v_year == "2025":
+        elif v_year == compare_yr_str:
             if not vis_comparison_day_months or v_dm in vis_comparison_day_months:
                 total_visitors_2025 += v["visitors"]
             vis_25_by_month[v_month] = vis_25_by_month.get(v_month, 0) + v["visitors"]
@@ -1608,9 +1942,48 @@ def build_dashboard(
             "atv_2025": atv25,
         })
 
-    unit_benchmarks = compute_unit_benchmarks(rows, all_raw_visitors, current_period_dates, comparison_day_months)
+    unit_benchmarks = compute_unit_benchmarks(
+        rows,
+        all_raw_visitors,
+        current_period_dates,
+        comparison_day_months,
+        active_year=active_year,
+        compare_year=compare_year,
+    )
+
+    history_data = (
+        compute_history_payload(
+            all_raw_rows_unfiltered,
+            all_raw_visitors,
+            history_year,
+            month=month,
+            date=date,
+            outlet=outlet,
+            area=area,
+            start_date=start_date,
+            end_date=end_date,
+            supplier=supplier,
+            category=category,
+            jenis=jenis,
+            weekend_only=weekend_only,
+            day_months_override=comparison_day_months if comparison_day_months else None,
+        )
+        if history_year
+        else None
+    )
+
+    compact_payload = (
+        _get_compact_sales_payload(all_raw_rows_unfiltered, include_years={active_year, compare_year})
+        if include_raw
+        else (None, [], "[]")
+    )
 
     return {
+        "active_year": active_year,
+        "compare_year": compare_year,
+        "history_year": history_year,
+        "available_years": available_years,
+        "history_data": history_data,
         "summary": summary,
         "unit_benchmarks": unit_benchmarks,
         "total_cogs_2026": total_cogs_2026,
@@ -1669,28 +2042,28 @@ def build_dashboard(
         "priority_products": priority_products,
         "active_days_count": active_days_2026,
         "executive_narrative": executive_narrative,
-        "months": [f"2026-{m_idx:02d}" for m_idx in range(1, 13)],
+        "months": [f"{active_yr_str}-{m_idx:02d}" for m_idx in range(1, 13)],
         "month_labels": {
-            f"2026-{m_idx:02d}": MONTH_NAMES.get(f"{m_idx:02d}", f"2026-{m_idx:02d}")
+            f"{active_yr_str}-{m_idx:02d}": MONTH_NAMES.get(f"{m_idx:02d}", f"{active_yr_str}-{m_idx:02d}")
             for m_idx in range(1, 13)
         },
-        "dates": sorted({row["date"] for row in rows if row["year"] == 2026}),
+        "dates": sorted({row["date"] for row in rows if row["year"] == active_year}),
         "date_labels": {
             date: (
                 lambda date_value: (
                     f"{WEEKDAY_NAMES[date_value.weekday()]}, "
-                    f"{date_value.day} {MONTH_NAMES[date_value.strftime('%m')]} 2026"
+                    f"{date_value.day} {MONTH_NAMES[date_value.strftime('%m')]} {active_yr_str}"
                 )
             )(datetime.strptime(date, "%Y-%m-%d"))
-            for date in {row["date"] for row in rows if row["year"] == 2026}
+            for date in {row["date"] for row in rows if row["year"] == active_year}
         },
         "latest_date_label": (
             (
                 lambda latest_dt: (
                     f"{latest_dt.day} {MONTH_NAMES[latest_dt.strftime('%m')]} {latest_dt.year}"
                 )
-            )(datetime.strptime(max({row["date"] for row in rows if row["year"] == 2026}), "%Y-%m-%d"))
-            if any(row["year"] == 2026 for row in rows) else ""
+            )(datetime.strptime(max({row["date"] for row in rows if row["year"] == active_year}), "%Y-%m-%d"))
+            if any(row["year"] == active_year for row in rows) else ""
         ),
         "outlet_options": sorted(
             {
@@ -1709,16 +2082,16 @@ def build_dashboard(
         "visitor_trend_chart": visitor_trend_chart,
         "spending_struk_chart": spending_struk_chart,
         "comparison_period": {
-            "current": period(2026),
-            "comparison": period(2025),
+            "current": period(active_year),
+            "comparison": period(compare_year),
         },
         "rows_read": len(rows),
         "generated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-        "sales_dict": _get_compact_sales_payload(rows)[0] if include_raw else None,
-        "compact_sales": _get_compact_sales_payload(rows)[1] if include_raw else [],
-        "compact_sales_json": _get_compact_sales_payload(rows)[2] if include_raw else "[]",
+        "sales_dict": compact_payload[0],
+        "compact_sales": compact_payload[1],
+        "compact_sales_json": compact_payload[2],
         "compact_targets": (
-            read_all_targets()
+            [t for t in read_all_targets() if t["date"].startswith(f"{active_yr_str}-")]
             if include_raw
             else []
         ),
@@ -2167,6 +2540,39 @@ def download_excel():
 
 
 
+@app.route("/api/history-year")
+@app.route("/api/history-2025")
+def api_history_year():
+    """Endpoint ringan agregasi tahun histori ke-3 (default otomatis history_year, misal 2025)."""
+    rows = read_sales()
+    active_year, compare_year, detected_history_year, available_years = detect_year_window(rows)
+    req_year = request.args.get("year")
+    target_year = int(req_year) if (req_year and req_year.isdigit()) else detected_history_year
+    if not target_year or target_year not in available_years:
+        return jsonify({"ok": False, "available": False, "year": target_year, "data": None})
+
+    dm_raw = request.args.get("day_months") or ""
+    dm_set = {x.strip() for x in dm_raw.split(",") if x.strip()} if dm_raw else None
+    wknd = str(request.args.get("weekend_only", "")).lower() in ("1", "true", "yes")
+    payload = compute_history_payload(
+        rows,
+        read_all_visitors(),
+        target_year,
+        month=request.args.get("month") or None,
+        date=request.args.get("date") or None,
+        outlet=request.args.get("outlet") or None,
+        area=request.args.get("area") or None,
+        start_date=request.args.get("start_date") or None,
+        end_date=request.args.get("end_date") or None,
+        supplier=request.args.get("supplier") or None,
+        category=request.args.get("category") or None,
+        jenis=request.args.get("jenis") or None,
+        weekend_only=wknd,
+        day_months_override=dm_set,
+    )
+    return jsonify({"ok": True, "available": True, "year": target_year, "data": payload})
+
+
 @app.route("/api/dashboard")
 def dashboard_api():
     return jsonify(
@@ -2276,13 +2682,24 @@ def upload_file():
             dest_dir = SALES_ROOT_DIR / "sales detail 2025"
         elif category == "2026":
             dest_dir = SALES_ROOT_DIR / "sales detail 2026"
+        elif category == "2027":
+            dest_dir = SALES_ROOT_DIR / "sales detail 2027"
+        elif category == "target_2027":
+            dest_dir = SALES_ROOT_DIR / "target 2027"
+        elif category == "target_2026":
+            dest_dir = SALES_ROOT_DIR / "target 2026"
         elif category == "target":
-            dest_dir = BUDGET_FILE.parent
+            if "2027" in raw_name:
+                dest_dir = SALES_ROOT_DIR / "target 2027"
+            else:
+                dest_dir = BUDGET_FILE.parent
         else:
             if "target" in raw_name or "budget" in raw_name:
-                dest_dir = BUDGET_FILE.parent
+                dest_dir = SALES_ROOT_DIR / "target 2027" if "2027" in raw_name else BUDGET_FILE.parent
             elif "2025" in raw_name:
                 dest_dir = SALES_ROOT_DIR / "sales detail 2025"
+            elif "2027" in raw_name or "des_27" in raw_name or "jan_27" in raw_name or "_27" in raw_name:
+                dest_dir = SALES_ROOT_DIR / "sales detail 2027"
             else:
                 dest_dir = SALES_ROOT_DIR / "sales detail 2026"
 
@@ -3504,17 +3921,18 @@ def api_ask_ai():
         if is_future_or_holiday_query:
             cal_blocks = []
             
-            # Dynamic month forecast intelligence
+            # Dynamic month forecast intelligence (auto year-window aware)
             if detected_m_num:
+                ai_act_yr, ai_cmp_yr, _, _ = detect_year_window(rows_cache)
                 m_name = MONTH_NAMES.get(detected_m_num, detected_m_num)
-                m_hols_26 = [f"{dKey[8:]} {m_name}: {name}" for dKey, name in INDONESIA_HOLIDAYS.items() if dKey.startswith(f"2026-{detected_m_num}")]
-                m_targets = read_target_daily(month=f"2026-{detected_m_num}", outlet=detected_outlet, area=detected_area)
+                m_hols_26 = [f"{dKey[8:]} {m_name}: {name}" for dKey, name in INDONESIA_HOLIDAYS.items() if dKey.startswith(f"{ai_act_yr}-{detected_m_num}")]
+                m_targets = read_target_daily(month=f"{ai_act_yr}-{detected_m_num}", outlet=detected_outlet, area=detected_area, target_year=ai_act_yr)
                 m_target_total = sum(m_targets.values())
                 
                 out_filter_set = {o.strip() for o in detected_outlet.split(",") if o.strip()} if detected_outlet else set()
                 hist_25_rows = [
                     r for r in rows_cache 
-                    if r.get("year") == 2025 and r.get("month") == f"2025-{detected_m_num}"
+                    if r.get("year") == ai_cmp_yr and r.get("month") == f"{ai_cmp_yr}-{detected_m_num}"
                     and (not detected_area or r.get("area") == detected_area)
                     and (not out_filter_set or r.get("outlet") in out_filter_set)
                 ]
@@ -3531,7 +3949,7 @@ def api_ask_ai():
                 
                 vis_25_m = [
                     v for v in read_all_visitors()
-                    if v.get("date", "").startswith("2025-") and v.get("month") == f"2025-{detected_m_num}"
+                    if v.get("date", "").startswith(f"{ai_cmp_yr}-") and v.get("month") == f"{ai_cmp_yr}-{detected_m_num}"
                     and (not detected_area or v.get("area", "").casefold() == detected_area.casefold())
                 ]
                 hist_25_vis = sum(v.get("visitors", 0) for v in vis_25_m)
@@ -3543,16 +3961,16 @@ def api_ask_ai():
                 vis_str = f"{hist_25_vis:,} orang (SPH: Rp {hist_25_sph:,.0f})" if hist_25_vis > 0 else "Belum terpetakan"
                 
                 cal_blocks.append(
-                    f"INFORMASI RESMI TARGET & HISTORIS UNTUK FORECASTING BULAN {m_name.upper()} 2026:\n"
-                    f"1. TARGET FINANSIAL BULAN {m_name.upper()} 2026: **{target_str}**\n"
-                    f"2. PENCAPAIAN HISTORIS TAHUN LALU (BULAN {m_name.upper()} 2025):\n"
-                    f"   - Total Omset 2025: **Rp {hist_25_sales:,.0f}** | Transaksi: **{hist_25_tx:,} struk** | ATV: **Rp {hist_25_atv:,.0f}** | Qty: **{hist_25_qty:,} pcs**\n"
-                    f"   - Trafik Pengunjung Wahana (Visitors 2025): **{vis_str}**\n"
+                    f"INFORMASI RESMI TARGET & HISTORIS UNTUK FORECASTING BULAN {m_name.upper()} {ai_act_yr}:\n"
+                    f"1. TARGET FINANSIAL BULAN {m_name.upper()} {ai_act_yr}: **{target_str}**\n"
+                    f"2. PENCAPAIAN HISTORIS TAHUN LALU (BULAN {m_name.upper()} {ai_cmp_yr}):\n"
+                    f"   - Total Omset {ai_cmp_yr}: **Rp {hist_25_sales:,.0f}** | Transaksi: **{hist_25_tx:,} struk** | ATV: **Rp {hist_25_atv:,.0f}** | Qty: **{hist_25_qty:,} pcs**\n"
+                    f"   - Trafik Pengunjung Wahana (Visitors {ai_cmp_yr}): **{vis_str}**\n"
                     f"   - Top 5 Produk Terlaris Bulan {m_name} Tahun Lalu: {prod_str}\n"
-                    f"3. KALENDER HARI LIBUR & TANGGAL MERAH BULAN {m_name.upper()} 2026:\n"
+                    f"3. KALENDER HARI LIBUR & TANGGAL MERAH BULAN {m_name.upper()} {ai_act_yr}:\n"
                     f"   - {hol_str}\n"
                     f"4. ARAHAN STRATEGIS OPERASIONAL BULAN {m_name.upper()}:\n"
-                    f"   - Bandingkan Target 2026 ({target_str}) dengan Realisasi 2025 (Rp {hist_25_sales:,.0f}).\n"
+                    f"   - Bandingkan Target {ai_act_yr} ({target_str}) dengan Realisasi {ai_cmp_yr} (Rp {hist_25_sales:,.0f}).\n"
                     f"   - Berikan rekomendasi konkret: fokus rombongan sekolah/corporate di hari kerja (weekday), peningkatan Capture Rate & SPH di kasir pada akhir pekan (weekend), serta rekomendasi stok produk fast-moving."
                 )
             
@@ -4378,9 +4796,10 @@ TOP PRODUK PRIORITAS (FAST-MOVING VELOCITY):
 
         if is_future_or_holiday_query:
             if detected_m_num and detected_m_num != "12" and not any(k in p_lower for k in ["desember", "natal", "tahun baru", "nataru"]):
+                ai_act_yr, ai_cmp_yr, _, _ = detect_year_window(rows_cache)
                 m_name = MONTH_NAMES.get(detected_m_num, detected_m_num)
-                m_hols = [f"{dKey[8:]} {m_name}: {name}" for dKey, name in INDONESIA_HOLIDAYS.items() if dKey.startswith(f"2026-{detected_m_num}")]
-                m_targets = read_target_daily(month=f"2026-{detected_m_num}", outlet=detected_outlet, area=detected_area)
+                m_hols = [f"{dKey[8:]} {m_name}: {name}" for dKey, name in INDONESIA_HOLIDAYS.items() if dKey.startswith(f"{ai_act_yr}-{detected_m_num}")]
+                m_targets = read_target_daily(month=f"{ai_act_yr}-{detected_m_num}", outlet=detected_outlet, area=detected_area, target_year=ai_act_yr)
                 m_t_val = sum(m_targets.values())
                 target_disp = f"Rp {m_t_val:,.0f}" if m_t_val > 0 else "Belum diinput"
                 hol_disp = ", ".join(m_hols) if m_hols else "Tidak ada hari libur nasional resmi (fokus optimalisasi traffic reguler & weekend)"
@@ -4388,7 +4807,7 @@ TOP PRODUK PRIORITAS (FAST-MOVING VELOCITY):
                 out_filter_set = {o.strip() for o in detected_outlet.split(",") if o.strip()} if detected_outlet else set()
                 hist_rows = [
                     r for r in rows_cache 
-                    if r.get("year") == 2025 and r.get("month") == f"2025-{detected_m_num}"
+                    if r.get("year") == ai_cmp_yr and r.get("month") == f"{ai_cmp_yr}-{detected_m_num}"
                     and (not detected_area or r.get("area") == detected_area)
                     and (not out_filter_set or r.get("outlet") in out_filter_set)
                 ]
@@ -4397,10 +4816,10 @@ TOP PRODUK PRIORITAS (FAST-MOVING VELOCITY):
                 h_atv = (h_sales / h_tx) if h_tx > 0 else 0
                 
                 answer = (
-                    f"**Panduan Strategi & Proyeksi Penjualan (Bulan {m_name} 2026):**\n\n"
-                    f"1. **Target Finansial & Pembanding Historis 2025:**\n"
-                    f"   - Target Penjualan 2026: **{target_disp}**\n"
-                    f"   - Realisasi Tahun Lalu ({m_name} 2025): **Rp {h_sales:,.0f}** ({h_tx:,} struk, rata-rata belanja Rp {h_atv:,.0f}/struk)\n\n"
+                    f"**Panduan Strategi & Proyeksi Penjualan (Bulan {m_name} {ai_act_yr}):**\n\n"
+                    f"1. **Target Finansial & Pembanding Historis {ai_cmp_yr}:**\n"
+                    f"   - Target Penjualan {ai_act_yr}: **{target_disp}**\n"
+                    f"   - Realisasi Tahun Lalu ({m_name} {ai_cmp_yr}): **Rp {h_sales:,.0f}** ({h_tx:,} struk, rata-rata belanja Rp {h_atv:,.0f}/struk)\n\n"
                     f"2. **Karakteristik Kalender & Hari Libur:**\n"
                     f"   - {hol_disp}.\n"
                     f"   - Puncak kepadatan berpusat pada akhir pekan (Sabtu-Minggu), sedangkan hari kerja (weekday) didominasi rombongan sekolah (*study tour*) dan grup korporat.\n\n"

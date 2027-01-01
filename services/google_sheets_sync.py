@@ -165,6 +165,8 @@ def build_tab_payloads(dashboard_data: Dict[str, Any], filter_desc: str = "Semua
     timestamp_str = datetime.now().strftime("%d %b %Y %H:%M WIB")
     d = dashboard_data
 
+    active_year = d.get("active_year", 2026)
+    compare_year = d.get("compare_year", 2025)
     summary_2026 = d.get("summary", {}).get("2026", {})
     summary_2025 = d.get("summary", {}).get("2025", {})
     growth = d.get("summary", {}).get("growth", {}) or {}
@@ -180,7 +182,7 @@ def build_tab_payloads(dashboard_data: Dict[str, Any], filter_desc: str = "Semua
         ["RINGKASAN EKSEKUTIF BISNIS:"],
         [d.get("executive_narrative", "-")],
         [],
-        ["Indikator / Metrik", "Tahun 2026 (Utama)", "Tahun 2025 (Pembanding)", "Pertumbuhan YoY (%)", "Selisih (+/-)"],
+        ["Indikator / Metrik", f"Tahun {active_year} (Utama)", f"Tahun {compare_year} (Pembanding)", "Pertumbuhan YoY (%)", "Selisih (+/-)"],
         [
             "Net Sales (Omset)",
             format_rupiah(summary_2026.get("net_sales")),
@@ -210,7 +212,7 @@ def build_tab_payloads(dashboard_data: Dict[str, Any], filter_desc: str = "Semua
             "-",
         ],
         [
-            "Target Revenue 2026",
+            f"Target Revenue {active_year}",
             format_rupiah(d.get("target_revenue", 0)),
             "-",
             "-",
@@ -267,7 +269,7 @@ def build_tab_payloads(dashboard_data: Dict[str, Any], filter_desc: str = "Semua
         ],
         [],
         ["BREAKDOWN MODEL BISNIS (KONSINYASI VS DAGANGAN):"],
-        ["Model Bisnis", "Net Sales 2026", "Porsi Penjualan (%)", "Total HPP / Modal", "Estimasi Laba Kotor", "Gross Margin (%)", "Total Qty (Pcs)", "Jumlah SKU"],
+        ["Model Bisnis", f"Net Sales {active_year}", "Porsi Penjualan (%)", "Total HPP / Modal", "Estimasi Laba Kotor", "Gross Margin (%)", "Total Qty (Pcs)", "Jumlah SKU"],
     ]
 
     model_sum = d.get("model_summary", {})
@@ -320,7 +322,7 @@ def build_tab_payloads(dashboard_data: Dict[str, Any], filter_desc: str = "Semua
     # 2. TAB PERFORMA AREA
     # -------------------------------------------------------------------------
     area_rows: List[List[Any]] = [
-        ["Rank", "Nama Area Rekreasi", "Net Sales 2026", "Kontribusi (%)", "Qty 2026", "Transaksi 2026", "Net Sales 2025", "Growth Sales (%)"]
+        ["Rank", "Nama Area Rekreasi", f"Net Sales {active_year}", "Kontribusi (%)", f"Qty {active_year}", f"Transaksi {active_year}", f"Net Sales {compare_year}", "Growth Sales (%)"]
     ]
     area_list = d.get("areas", [])
     if not area_list:
@@ -350,7 +352,7 @@ def build_tab_payloads(dashboard_data: Dict[str, Any], filter_desc: str = "Semua
         pass
 
     outlet_rows: List[List[Any]] = [
-        ["Rank", "Nama Konter / Outlet", "Unit Area Induk", "Net Sales 2026", "Kontribusi (%)", "Qty 2026", "Transaksi 2026", "Net Sales 2025", "Growth Sales (%)"]
+        ["Rank", "Nama Konter / Outlet", "Unit Area Induk", f"Net Sales {active_year}", "Kontribusi (%)", f"Qty {active_year}", f"Transaksi {active_year}", f"Net Sales {compare_year}", "Growth Sales (%)"]
     ]
     outlet_list = d.get("outlets", [])
     if not outlet_list:
@@ -374,7 +376,7 @@ def build_tab_payloads(dashboard_data: Dict[str, Any], filter_desc: str = "Semua
     # 4. TAB REKANAN / SUPPLIER (64 REKANAN)
     # -------------------------------------------------------------------------
     vendor_rows: List[List[Any]] = [
-        ["Rank", "Nama Rekanan / Supplier", "Model Bisnis", "Net Sales 2026", "Kontribusi (%)", "Qty 2026 (Pcs)", "Estimasi Laba Kotor", "Gross Margin (%)", "Jumlah SKU"]
+        ["Rank", "Nama Rekanan / Supplier", "Model Bisnis", f"Net Sales {active_year}", "Kontribusi (%)", f"Qty {active_year} (Pcs)", "Estimasi Laba Kotor", "Gross Margin (%)", "Jumlah SKU"]
     ]
     vendor_list = d.get("suppliers", [])
     if not vendor_list:
@@ -397,7 +399,7 @@ def build_tab_payloads(dashboard_data: Dict[str, Any], filter_desc: str = "Semua
     # 5. TAB KATEGORI BARANG (29 KATEGORI)
     # -------------------------------------------------------------------------
     cat_rows: List[List[Any]] = [
-        ["Rank", "Kategori Produk", "Net Sales 2026", "Kontribusi (%)", "Qty 2026 (Pcs)", "Estimasi Laba Kotor", "Gross Margin (%)", "Jumlah SKU"]
+        ["Rank", "Kategori Produk", f"Net Sales {active_year}", "Kontribusi (%)", f"Qty {active_year} (Pcs)", "Estimasi Laba Kotor", "Gross Margin (%)", "Jumlah SKU"]
     ]
     cat_list = d.get("categories", [])
     if not cat_list:
@@ -419,7 +421,7 @@ def build_tab_payloads(dashboard_data: Dict[str, Any], filter_desc: str = "Semua
     # 6. TAB TOP 50 PRODUK
     # -------------------------------------------------------------------------
     prod_rows: List[List[Any]] = [
-        ["Rank", "Nama Produk / SKU", "Net Sales 2026", "Kontribusi (%)", "Qty 2026 (Pcs)", "Laju Harian", "Qty 2025", "Growth Qty (%)"]
+        ["Rank", "Nama Produk / SKU", f"Net Sales {active_year}", "Kontribusi (%)", f"Qty {active_year} (Pcs)", "Laju Harian", f"Qty {compare_year}", "Growth Qty (%)"]
     ]
     prod_list = d.get("products", [])
     if not prod_list:

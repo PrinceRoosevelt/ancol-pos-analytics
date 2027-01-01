@@ -22,6 +22,7 @@ from database.db_config import BASE_DIR, get_connection, init_db
 
 SALES_ROOT_DIR = BASE_DIR / "data"
 SALES_DETAIL_DIR_PATTERN = re.compile(r"^sales\s+detail\s+(\d{4})$", re.I)
+TARGET_DIR_PATTERN = re.compile(r"^target\s+(\d{4})$", re.I)
 MAPPING_FILE = BASE_DIR / "config" / "MASTER_OUTLET_MAPPING_V2.xlsx"
 BUDGET_FILE = BASE_DIR / "data" / "target 2026" / "BUDGET_MERCH_ONLY_PYTHON_READY.xlsx"
 LOOKUP_FILE = BASE_DIR / "config" / "DATA_LOOKUP.xlsx"
@@ -93,6 +94,35 @@ def _get_active_mapping_file() -> Path | None:
         if p.exists():
             return p
     return None
+
+
+def _get_all_budget_files() -> list[tuple[int, Path]]:
+    """Menemukan seluruh file budget tahunan di data/target YYYY/ tanpa saling menimpa antar tahun."""
+    found: dict[int, Path] = {}
+    if SALES_ROOT_DIR.exists():
+        for d in sorted(SALES_ROOT_DIR.iterdir()):
+            if not d.is_dir():
+                continue
+            m = TARGET_DIR_PATTERN.match(d.name)
+            if not m:
+                continue
+            yr = int(m.group(1))
+            primary = d / "BUDGET_MERCH_ONLY_PYTHON_READY.xlsx"
+            fallback = d / "MASTER_TARGET_VISITOR_TEMPLATE_V3.xlsx"
+            if primary.exists():
+                found[yr] = primary
+            elif fallback.exists():
+                found[yr] = fallback
+            else:
+                xlsx_files = sorted(p for p in d.glob("*.xlsx") if not p.name.startswith("~$") and "BUDGET" in p.name.upper())
+                if xlsx_files:
+                    found[yr] = xlsx_files[0]
+    if not found:
+        legacy = _get_active_budget_file()
+        if legacy and legacy.exists():
+            m = TARGET_DIR_PATTERN.match(legacy.parent.name)
+            found[int(m.group(1)) if m else 2026] = legacy
+    return sorted(found.items(), key=lambda x: x[0])
 
 
 def _get_active_budget_file() -> Path | None:
@@ -915,37 +945,23 @@ def sync_visitor_data(conn: sqlite3.Connection, force: bool = False) -> int:
     total_synced = 0
     visitor_jobs: list[tuple[str, Path, int]] = []
 
-    # 1. Visitor 2025
-    dir_2025 = VISITOR_ROOT_DIR / "2025"
-    if dir_2025.exists():
-        for p in dir_2025.glob("*DUFAN*.xls*"):
+    # Scan seluruh folder tahun (2025, 2026, 2027, dst.) secara dinamis
+    for year_dir in sorted(VISITOR_ROOT_DIR.iterdir()):
+        if not year_dir.is_dir() or not re.fullmatch(r"\d{4}", year_dir.name):
+            continue
+        yr = int(year_dir.name)
+        for p in year_dir.glob("*DUFAN*.xls*"):
             if not p.name.startswith("~$"):
-                visitor_jobs.append(("Dufan", p, 2025))
-        for p in dir_2025.glob("*SEAWORLD*.xls*"):
+                visitor_jobs.append(("Dufan", p, yr))
+        for p in year_dir.glob("*SEAWORLD*.xls*"):
             if not p.name.startswith("~$"):
-                visitor_jobs.append(("SeaWorld", p, 2025))
-        for p in dir_2025.glob("*SAMUDRA*.xls*"):
+                visitor_jobs.append(("SeaWorld", p, yr))
+        for p in year_dir.glob("*SAMUDRA*.xls*"):
             if not p.name.startswith("~$"):
-                visitor_jobs.append(("Samudra", p, 2025))
-        for p in dir_2025.glob("*ATLANTIS*.xls*"):
+                visitor_jobs.append(("Samudra", p, yr))
+        for p in year_dir.glob("*ATLANTIS*.xls*"):
             if not p.name.startswith("~$"):
-                visitor_jobs.append(("Atlantis", p, 2025))
-
-    # 2. Visitor 2026
-    dir_2026 = VISITOR_ROOT_DIR / "2026"
-    if dir_2026.exists():
-        for p in dir_2026.glob("*DUFAN*.xls*"):
-            if not p.name.startswith("~$"):
-                visitor_jobs.append(("Dufan", p, 2026))
-        for p in dir_2026.glob("*SEAWORLD*.xls*"):
-            if not p.name.startswith("~$"):
-                visitor_jobs.append(("SeaWorld", p, 2026))
-        for p in dir_2026.glob("*SAMUDRA*.xls*"):
-            if not p.name.startswith("~$"):
-                visitor_jobs.append(("Samudra", p, 2026))
-        for p in dir_2026.glob("*ATLANTIS*.xls*"):
-            if not p.name.startswith("~$"):
-                visitor_jobs.append(("Atlantis", p, 2026))
+                visitor_jobs.append(("Atlantis", p, yr))
 
     try:
         conn.execute("ALTER TABLE visitor_actual ADD COLUMN visitors_individu_bayar INTEGER DEFAULT 0;")
@@ -1108,10 +1124,12 @@ def sync_database(force: bool = False) -> dict[str, Any]:
                 stats["sales_files_synced"] += 1
                 stats["sales_rows_inserted"] += len(rows)
 
-        # 2. Sync Budget Targets
-        active_b_file = _get_active_budget_file()
+        # 2. Sync Budget Targets per tahun (2026, 2027, dst.) tanpa saling menghapus
         active_m_file = _get_active_mapping_file() or MAPPING_FILE
-        if active_b_file and active_b_file.exists():
+        budget_files = _get_all_budget_files()
+        for b_year, active_b_file in budget_files:
+            if not active_b_file.exists():
+                continue
             b_stat = active_b_file.stat()
             b_key = str(active_b_file.resolve())
             b_mtime = int(b_stat.st_mtime_ns)
@@ -1121,30 +1139,35 @@ def sync_database(force: bool = False) -> dict[str, Any]:
                 "SELECT file_mtime, file_size FROM sync_meta WHERE file_path = ?", (b_key,)
             )
             b_meta = cursor.fetchone()
+            yr_rows_cnt = conn.execute(
+                "SELECT COUNT(*) FROM budget_daily WHERE substr(date, 1, 4) = ?", (str(b_year),)
+            ).fetchone()[0]
 
-            if force or not b_meta or b_meta["file_mtime"] != b_mtime or b_meta["file_size"] != b_size:
-                print(f"🔄 Sinkronisasi file Budget ({active_b_file.name}) ke DB ...")
+            if force or yr_rows_cnt == 0 or not b_meta or b_meta["file_mtime"] != b_mtime or b_meta["file_size"] != b_size:
+                print(f"🔄 Sinkronisasi file Budget {b_year} ({active_b_file.name}) ke DB ...")
                 targets, _ = parse_budget_and_visitor(active_b_file, active_m_file)
+                if targets:
+                    years_in_file = sorted({t["date"][:4] for t in targets})
+                    conn.execute("BEGIN TRANSACTION;")
+                    for y_str in years_in_file:
+                        conn.execute("DELETE FROM budget_daily WHERE substr(date, 1, 4) = ?;", (y_str,))
+                    conn.executemany(
+                        """
+                        INSERT INTO budget_daily (date, month, outlet, area, target)
+                        VALUES (:date, :month, :outlet, :area, :target)
+                        """,
+                        targets,
+                    )
 
-                conn.execute("BEGIN TRANSACTION;")
-                conn.execute("DELETE FROM budget_daily;")
-                conn.executemany(
-                    """
-                    INSERT INTO budget_daily (date, month, outlet, area, target)
-                    VALUES (:date, :month, :outlet, :area, :target)
-                    """,
-                    targets,
-                )
-
-                conn.execute(
-                    """
-                    INSERT OR REPLACE INTO sync_meta (file_path, file_type, file_mtime, file_size, last_synced)
-                    VALUES (?, 'budget', ?, ?, ?)
-                    """,
-                    (b_key, b_mtime, b_size, datetime.now().isoformat()),
-                )
-                conn.commit()
-                stats["budget_synced"] = True
+                    conn.execute(
+                        """
+                        INSERT OR REPLACE INTO sync_meta (file_path, file_type, file_mtime, file_size, last_synced)
+                        VALUES (?, 'budget', ?, ?, ?)
+                        """,
+                        (b_key, b_mtime, b_size, datetime.now().isoformat()),
+                    )
+                    conn.commit()
+                    stats["budget_synced"] = True
 
         # 3. Sync Curated Visitor Data (Dufan 2025 & 2026, dst)
         stats["visitors_count"] = sync_visitor_data(conn, force=force)

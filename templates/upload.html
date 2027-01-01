@@ -294,10 +294,12 @@
             <span>Folder Tujuan / Jenis Data</span>
           </label>
           <select id="category" name="category">
-            <option value="2026" selected>📁 data/sales detail 2026/ (Penjualan 2026)</option>
+            <option value="2027" selected>📁 data/sales detail 2027/ (Penjualan 2027)</option>
+            <option value="2026">📁 data/sales detail 2026/ (Penjualan 2026)</option>
             <option value="2025">📁 data/sales detail 2025/ (Penjualan 2025)</option>
             <option value="visitor">👥 data/visitor/ (Data Pengunjung Template / Unit Excel)</option>
-            <option value="target">🎯 data/target 2026/ (Master Budget &amp; Target)</option>
+            <option value="target_2027">🎯 data/target 2027/ (Master Budget &amp; Target 2027)</option>
+            <option value="target_2026">🎯 data/target 2026/ (Master Budget &amp; Target 2026)</option>
             <option value="auto">✨ Otomatis Deteksi dari Nama File</option>
           </select>
         </div>
@@ -491,6 +493,7 @@
         <span>Panduan Penggunaan:</span>
       </strong>
       <ul>
+        <li>File sales <strong>2027</strong> &rarr; otomatis tersimpan ke <code>data/sales detail 2027/</code> (dashboard otomatis beralih ke mode 2027 vs 2026 + histori 2025!)</li>
         <li>File sales <strong>2026</strong> &rarr; otomatis tersimpan ke <code>data/sales detail 2026/</code></li>
         <li>File sales <strong>2025</strong> &rarr; otomatis tersimpan ke <code>data/sales detail 2025/</code></li>
         <li>Data pengunjung <strong>4 Aspek</strong> tersimpan langsung ke database SQLite terindeks &amp; sinkron ke file master budget.</li>
