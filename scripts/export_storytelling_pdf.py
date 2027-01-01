@@ -14,7 +14,7 @@ def build_pdf():
         edge_bin = r"C:\Program Files\Microsoft\Edge\Application\msedge.exe"
     
     html_file = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "docs", "PANDUAN_STORYTELLING_EXECUTIVE_DASHBOARD.html"))
-    pdf_out = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "PANDUAN_STORYTELLING_EXECUTIVE_ANCOL_POS.pdf"))
+    pdf_out = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "docs", "PANDUAN_STORYTELLING_EXECUTIVE_ANCOL_POS.pdf"))
     temp_profile = os.path.join(tempfile.gettempdir(), "edge_executive_pdf_gen")
 
     if not os.path.exists(html_file):
