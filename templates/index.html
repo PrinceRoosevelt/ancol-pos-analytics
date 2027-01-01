@@ -4247,8 +4247,8 @@
     .matrix-table-wrap {
       width: 100%;
       overflow-x: auto;
-      max-height: 520px;
-      overflow-y: auto;
+      overflow-y: visible;
+      max-height: none;
       border: 1px solid var(--panel-border);
       border-radius: 10px;
       position: relative;
@@ -4261,23 +4261,48 @@
       font-size: 12.5px;
       font-variant-numeric: tabular-nums;
     }
+    .matrix-table .val-compact {
+      display: none;
+    }
     .matrix-table thead th {
       position: sticky;
       top: 0;
       z-index: 8;
-      padding: 10px 12px;
-      font-size: 11px;
+      padding: 10px 11px;
+      font-size: 10.5px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.03em;
       border-bottom: 2px solid var(--panel-border);
       user-select: none;
       white-space: nowrap;
     }
     .matrix-table thead th.th-period {
+      left: 0;
+      z-index: 12;
       background: #f1f5f9;
       color: #1e293b;
       border-right: 1px solid var(--panel-border);
+      box-shadow: 2px 0 6px -2px rgba(15, 23, 42, 0.08);
+    }
+    .matrix-table tbody td.td-period,
+    .matrix-table tfoot td.td-sticky-foot {
+      position: sticky;
+      left: 0;
+      z-index: 6;
+      background: var(--panel);
+      box-shadow: 2px 0 6px -2px rgba(15, 23, 42, 0.08);
+    }
+    .matrix-table tfoot td.td-sticky-foot {
+      background: #f8fafc;
+    }
+    :root.dark .matrix-table tfoot td.td-sticky-foot {
+      background: #131E30;
+    }
+    .matrix-table thead th.th-group-hist {
+      background: #e2e8f0;
+      color: #334155;
+      border-right: 1px solid rgba(100, 116, 139, 0.22);
     }
     .matrix-table thead th.th-group-2026 {
       background: #dcfce7;
@@ -4298,6 +4323,11 @@
       background: #1D2B40;
       color: #E3E9F2;
     }
+    :root.dark .matrix-table thead th.th-group-hist {
+      background: #243247;
+      color: #cbd5e1;
+      border-right-color: rgba(148, 163, 184, 0.25);
+    }
     :root.dark .matrix-table thead th.th-group-2026 {
       background: #064e3b;
       color: #a7f3d0;
@@ -4315,16 +4345,55 @@
     }
 
     .matrix-table tbody td {
-      padding: 8.5px 12px;
+      padding: 8.5px 11px;
       border-bottom: 1px solid var(--panel-border);
       border-right: 1px solid rgba(148, 163, 184, 0.16);
       white-space: nowrap;
       transition: background-color 0.12s ease;
     }
+    .matrix-table tbody td.td-hist {
+      background: rgba(100, 116, 139, 0.055);
+      color: var(--text-muted);
+    }
+    :root.dark .matrix-table tbody td.td-hist {
+      background: rgba(148, 163, 184, 0.06);
+      color: #94a3b8;
+    }
     .matrix-table tbody td:last-child,
     .matrix-table thead th:last-child,
     .matrix-table tfoot td:last-child {
       border-right: none;
+    }
+
+    @media (max-width: 1280px) {
+      .matrix-table {
+        font-size: 11px;
+      }
+      .matrix-table thead th,
+      .matrix-table tbody td,
+      .matrix-table tfoot td {
+        padding: 6.5px 6px;
+      }
+      .matrix-table tbody td.td-period,
+      .matrix-table thead th.th-period,
+      .matrix-table tfoot td.td-sticky-foot {
+        max-width: 175px;
+      }
+      .matrix-table tfoot td.td-sticky-foot {
+        white-space: normal;
+        line-height: 1.2;
+        font-size: 10px;
+      }
+      .matrix-table .matrix-holiday-badge {
+        padding: 1px 5px;
+        font-size: 9.5px;
+      }
+      .matrix-table .val-full {
+        display: none;
+      }
+      .matrix-table .val-compact {
+        display: inline;
+      }
     }
 
     /* Subtle Column Group Tints (Matching Excel Screenshot 2) */
@@ -8750,7 +8819,7 @@
         </div>
       </div>
 
-      <!-- 7-Column Periodical Comparison Table -->
+      <!-- Chronological Periodical Comparison Table (7 cols: 2025-2026, or 9 cols: 2025-2026-2027) -->
       <div class="matrix-table-wrap">
         <table id="periodComparisonTable" class="matrix-table">
           <thead>
@@ -8758,29 +8827,37 @@
               <th class="th-period sortable-header is-active" id="thMatrixCol_period" onclick="setPeriodMatrixSort('period')" title="Klik untuk urutkan berdasarkan urutan waktu (Tanggal / Bulan)">
                 <span id="thMatrixPeriodLabel">Bulan</span> <span id="sortIconMatrix_period" class="sort-icon" style="color:var(--brand);">▲</span>
               </th>
-              <th class="th-group-2026 text-right sortable-header" id="thMatrixCol_v26" onclick="setPeriodMatrixSort('v26')" title="Klik untuk urutkan berdasarkan Total Pengunjung {{ data.active_year|default(2026) }}">
-                Visitor {{ data.active_year|default(2026) }} <span id="sortIconMatrix_v26" class="sort-icon" style="opacity:0.35;">⇅</span>
+              {% if data.history_year %}
+              <th class="th-group-hist text-right sortable-header" id="thMatrixCol_vH" onclick="setPeriodMatrixSort('vH')" title="Klik untuk urutkan berdasarkan Total Pengunjung {{ data.history_year }}">
+                Visitor {{ data.history_year }} <span id="sortIconMatrix_vH" class="sort-icon" style="opacity:0.35;">⇅</span>
               </th>
-              <th class="th-group-2026 text-right sortable-header" id="thMatrixCol_s26" onclick="setPeriodMatrixSort('s26')" title="Klik untuk urutkan berdasarkan Net Sales / Revenue {{ data.active_year|default(2026) }}">
-                Revenue {{ data.active_year|default(2026) }} <span id="sortIconMatrix_s26" class="sort-icon" style="opacity:0.35;">⇅</span>
+              <th class="th-group-hist text-right sortable-header" id="thMatrixCol_sH" onclick="setPeriodMatrixSort('sH')" title="Klik untuk urutkan berdasarkan Net Sales / Revenue {{ data.history_year }}">
+                Revenue {{ data.history_year }} <span id="sortIconMatrix_sH" class="sort-icon" style="opacity:0.35;">⇅</span>
               </th>
+              {% endif %}
               <th class="th-group-2025 text-right sortable-header" id="thMatrixCol_v25" onclick="setPeriodMatrixSort('v25')" title="Klik untuk urutkan berdasarkan Total Pengunjung {{ data.compare_year|default(2025) }}">
                 Visitor {{ data.compare_year|default(2025) }} <span id="sortIconMatrix_v25" class="sort-icon" style="opacity:0.35;">⇅</span>
               </th>
               <th class="th-group-2025 text-right sortable-header" id="thMatrixCol_s25" onclick="setPeriodMatrixSort('s25')" title="Klik untuk urutkan berdasarkan Net Sales / Revenue {{ data.compare_year|default(2025) }}">
                 Revenue {{ data.compare_year|default(2025) }} <span id="sortIconMatrix_s25" class="sort-icon" style="opacity:0.35;">⇅</span>
               </th>
-              <th class="th-group-growth text-center sortable-header" id="thMatrixCol_gVis" onclick="setPeriodMatrixSort('gVis')" title="Klik untuk urutkan berdasarkan Pertumbuhan Pengunjung (%)">
-                Growth Visitor <span id="sortIconMatrix_gVis" class="sort-icon" style="opacity:0.35;">⇅</span>
+              <th class="th-group-2026 text-right sortable-header" id="thMatrixCol_v26" onclick="setPeriodMatrixSort('v26')" title="Klik untuk urutkan berdasarkan Total Pengunjung {{ data.active_year|default(2026) }}">
+                Visitor {{ data.active_year|default(2026) }} <span id="sortIconMatrix_v26" class="sort-icon" style="opacity:0.35;">⇅</span>
               </th>
-              <th class="th-group-growth text-center sortable-header" id="thMatrixCol_gRev" onclick="setPeriodMatrixSort('gRev')" title="Klik untuk urutkan berdasarkan Pertumbuhan Revenue (%)">
-                Growth Revenue <span id="sortIconMatrix_gRev" class="sort-icon" style="opacity:0.35;">⇅</span>
+              <th class="th-group-2026 text-right sortable-header" id="thMatrixCol_s26" onclick="setPeriodMatrixSort('s26')" title="Klik untuk urutkan berdasarkan Net Sales / Revenue {{ data.active_year|default(2026) }}">
+                Revenue {{ data.active_year|default(2026) }} <span id="sortIconMatrix_s26" class="sort-icon" style="opacity:0.35;">⇅</span>
+              </th>
+              <th class="th-group-growth text-center sortable-header" id="thMatrixCol_gVis" onclick="setPeriodMatrixSort('gVis')" title="Klik untuk urutkan berdasarkan Pertumbuhan Pengunjung {{ data.active_year|default(2026) }} terhadap {{ data.compare_year|default(2025) }} (%)">
+                Growth Vis{% if data.history_year %} ({{ (data.active_year|default(2026)|string)[-2:] }} vs {{ (data.compare_year|default(2025)|string)[-2:] }}){% endif %} <span id="sortIconMatrix_gVis" class="sort-icon" style="opacity:0.35;">⇅</span>
+              </th>
+              <th class="th-group-growth text-center sortable-header" id="thMatrixCol_gRev" onclick="setPeriodMatrixSort('gRev')" title="Klik untuk urutkan berdasarkan Pertumbuhan Revenue {{ data.active_year|default(2026) }} terhadap {{ data.compare_year|default(2025) }} (%)">
+                Growth Rev{% if data.history_year %} ({{ (data.active_year|default(2026)|string)[-2:] }} vs {{ (data.compare_year|default(2025)|string)[-2:] }}){% endif %} <span id="sortIconMatrix_gRev" class="sort-icon" style="opacity:0.35;">⇅</span>
               </th>
             </tr>
           </thead>
           <tbody id="periodComparisonTbody">
             <tr>
-              <td colspan="7" class="text-center" style="padding:18px; color:var(--text-muted);">Memuat matriks perbandingan...</td>
+              <td colspan="{{ 9 if data.history_year else 7 }}" class="text-center" style="padding:18px; color:var(--text-muted);">Memuat matriks perbandingan...</td>
             </tr>
           </tbody>
           <tfoot id="periodComparisonTfoot"></tfoot>
@@ -9200,6 +9277,7 @@
         if (seq !== _historyFetchSeq || !json || !json.ok || !json.data) return;
         HISTORY_DATA = json.data;
         updateKpiHistoryDOM(curS26, curTx26, curQ26);
+        if (typeof renderPeriodComparisonMatrixRows === 'function') renderPeriodComparisonMatrixRows();
         if (typeof redrawAllCharts === 'function') redrawAllCharts();
       } catch (err) {
         console.warn('History fetch skipped:', err);
@@ -12776,6 +12854,7 @@
 
         const hols26 = getHolidaysForMonth(ACTIVE_YR_STR, mKey);
         const hols25 = getHolidaysForMonth(COMPARE_YR_STR, mKey);
+        const holsH = HISTORY_YEAR ? getHolidaysForMonth(HISTORY_YR_STR, mKey) : [];
 
         rows.push({
           key: mKey,
@@ -12791,8 +12870,10 @@
           isWeekend: false,
           hasHoliday26: hols26.length > 0,
           hasHoliday25: hols25.length > 0,
+          hasHolidayH: holsH.length > 0,
           hols26,
           hols25,
+          holsH,
           v26: rowV26,
           s26: rowS26,
           tx26: rowTx26,
@@ -12857,6 +12938,7 @@
 
         const hol26 = INDONESIA_HOLIDAYS[date26] || '';
         const hol25 = INDONESIA_HOLIDAYS[date25] || '';
+        const holH = HISTORY_YEAR ? (INDONESIA_HOLIDAYS[HISTORY_YR_STR + '-' + dayKey] || '') : '';
         const isWkd26 = isWeekendDate(date26);
         const isWkd25 = isWeekendDate(date25);
 
@@ -12879,8 +12961,10 @@
           isWeekend25: isWkd25,
           hasHoliday26: Boolean(hol26),
           hasHoliday25: Boolean(hol25),
+          hasHolidayH: Boolean(holH),
           hol26,
           hol25,
+          holH,
           v26: rowV26,
           s26: rowS26,
           tx26: rowTx26,
@@ -12999,13 +13083,42 @@
     }
   }
 
+  function formatMatrixRpHtml(val) {
+    const full = formatRp(val);
+    const compact = formatCompactRp(val);
+    return `<span title="${full}"><span class="val-full">${full}</span><span class="val-compact">${compact}</span></span>`;
+  }
+
+  function formatMatrixVisHtml(val) {
+    const full = formatNum(val);
+    const compact = val >= 1000000 ? (val / 1000000).toFixed(2).replace('.', ',') + 'jt'
+      : (val >= 1000 ? (val / 1000).toFixed(val >= 100000 ? 0 : 1).replace('.', ',') + 'rb' : full);
+    return `<span title="${full} orang"><span class="val-full">${full}</span><span class="val-compact">${compact}</span></span>`;
+  }
+
   function renderPeriodComparisonMatrixRows() {
     const tbody = document.getElementById('periodComparisonTbody');
     const tfoot = document.getElementById('periodComparisonTfoot');
     if (!tbody || !tfoot) return;
 
+    const hasHist = Boolean(HISTORY_YEAR);
+    const totalCols = hasHist ? 9 : 7;
+    const hVisMap = hasHist ? getHistoryVisitorMap(Boolean(periodMatrixState.isMonthly)) : null;
+    const hSalesMap = hasHist ? getHistoryDailyMap(Boolean(periodMatrixState.isMonthly)) : null;
+
     const allRows = periodMatrixState.rows || [];
-    const weekendHolidayRows = allRows.filter(r => r.isWeekend || r.hasHoliday26 || r.hasHoliday25);
+    // Inject live history 2025 values (from HISTORY_DATA) onto rows for display & sorting
+    allRows.forEach(r => {
+      if (hasHist) {
+        r.vH = (hVisMap && hVisMap[r.key] !== undefined) ? (hVisMap[r.key] || 0) : 0;
+        r.sH = (hSalesMap && hSalesMap[r.key] !== undefined) ? (hSalesMap[r.key] || 0) : 0;
+      } else {
+        r.vH = 0;
+        r.sH = 0;
+      }
+    });
+
+    const weekendHolidayRows = allRows.filter(r => r.isWeekend || r.hasHoliday26 || r.hasHoliday25 || r.hasHolidayH);
     const declineRows = allRows.filter(r => (r.gRev !== null && r.gRev < 0) || (r.gVis !== null && r.gVis < 0));
 
     const cAllEl = document.getElementById('countMatrixAll');
@@ -13043,7 +13156,7 @@
     });
 
     if (!sortedRows.length) {
-      tbody.innerHTML = `<tr><td colspan="7" class="text-center" style="padding:20px; color:var(--text-muted);">Tidak ada baris yang sesuai dengan filter baris ini.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="${totalCols}" class="text-center" style="padding:20px; color:var(--text-muted);">Tidak ada baris yang sesuai dengan filter baris ini.</td></tr>`;
       tfoot.innerHTML = '';
       return;
     }
@@ -13057,11 +13170,11 @@
         else if (r.isWeekend) rowClasses.push('matrix-row-weekend');
       }
 
-      // Period cell content
+      // Period cell content (dynamic active/compare holiday badges!)
       let periodBadges = '';
       if (r.isMonthly) {
         if (r.isFutureRef) {
-          periodBadges += `<span class="matrix-day-badge" title="Bulan proyeksi Q4 (menampilkan referensi historis 2025)">Ref '25</span>`;
+          periodBadges += `<span class="matrix-day-badge" title="Bulan proyeksi (menampilkan referensi historis ${COMPARE_YEAR})">Ref ${COMPARE_YR_SHORT}</span>`;
         }
         if (r.hasHoliday26) {
           periodBadges += `<span class="matrix-holiday-badge">🔴 ${r.hols26.length} Libur</span>`;
@@ -13069,13 +13182,13 @@
       } else {
         periodBadges += `<span class="matrix-day-badge ${r.isWeekend ? 'weekend' : ''}">${r.shortDay26}</span>`;
         if (r.isFutureRef) {
-          periodBadges += `<span class="matrix-day-badge" title="Tanggal belum berjalan di 2026 (menampilkan referensi historis 2025)">Ref '25</span>`;
+          periodBadges += `<span class="matrix-day-badge" title="Tanggal belum berjalan di ${ACTIVE_YEAR} (menampilkan referensi historis ${COMPARE_YEAR})">Ref ${COMPARE_YR_SHORT}</span>`;
         }
         if (r.hasHoliday26) {
-          periodBadges += `<span class="matrix-holiday-badge">🔴 Libur '26</span>`;
+          periodBadges += `<span class="matrix-holiday-badge">🔴 Libur ${ACTIVE_YR_SHORT}</span>`;
         }
         if (r.hasHoliday25) {
-          periodBadges += `<span class="matrix-holiday-badge yoy-2025">🎌 Libur '25</span>`;
+          periodBadges += `<span class="matrix-holiday-badge yoy-2025">🎌 Libur ${COMPARE_YR_SHORT}</span>`;
         }
       }
 
@@ -13085,25 +13198,34 @@
       const periodClass = r.isMonthly ? 'td-period matrix-hover-cell matrix-clickable-period' : 'td-period matrix-hover-cell';
       const drillIcon = r.isMonthly ? `<span style="font-size:10px; opacity:0.55; margin-left:4px;">🔍</span>` : '';
 
-      // 2026 Visitor & Revenue formatting
+      // History 2025 (9-col mode only)
+      const histCellsHtml = hasHist ? `
+          <td class="td-hist text-right matrix-hover-cell" onmouseenter="showPeriodMatrixTooltip(event, ${origIdx}, 'vH')" onmousemove="movePeriodMatrixTooltip(event)" onmouseleave="hidePeriodMatrixTooltip()">
+            ${r.vH > 0 ? formatMatrixVisHtml(r.vH) : '-'}
+          </td>
+          <td class="td-hist text-right matrix-hover-cell" onmouseenter="showPeriodMatrixTooltip(event, ${origIdx}, 'sH')" onmousemove="movePeriodMatrixTooltip(event)" onmouseleave="hidePeriodMatrixTooltip()">
+            ${r.sH > 0 ? formatMatrixRpHtml(r.sH) : '-'}
+          </td>` : '';
+
+      // Active Year Visitor & Revenue formatting
       const v26Display = r.has26Vis
-        ? (r.v26 > 0 ? formatNum(r.v26) : '-')
+        ? (r.v26 > 0 ? formatMatrixVisHtml(r.v26) : '-')
         : (r.has26Sales ? '<span style="color:var(--text-muted); font-size:11px; font-weight:500;" title="Data pengunjung tanggal ini belum diinput">Belum Input</span>' : '<span style="color:var(--text-muted); font-weight:500;">-</span>');
       const s26Display = r.has26Sales
-        ? (r.s26 > 0 ? formatRp(r.s26) : '-')
+        ? (r.s26 > 0 ? formatMatrixRpHtml(r.s26) : '-')
         : '<span style="color:var(--text-muted); font-weight:500;">Belum Berjalan</span>';
 
-      // 2025 Visitor & Revenue formatting (with subtle Ref tag if 2026 is not yet active for that metric)
+      // Compare Year Visitor & Revenue formatting
       const v25RefBadge = (st.periodHas26Data && !r.has26Vis && r.v25 > 0)
-        ? ` <span style="font-size:9.5px; color:var(--text-muted); font-weight:600;" title="Angka Referensi 2025 (tidak dihitung dalam Total Apples-to-Apples karena 2026 belum diinput)">(Ref)</span>`
+        ? ` <span style="font-size:9.5px; color:var(--text-muted); font-weight:600;" title="Angka Referensi ${COMPARE_YEAR} (tidak dihitung dalam Total Apples-to-Apples karena ${ACTIVE_YEAR} belum diinput)">(Ref)</span>`
         : '';
       const s25RefBadge = (st.periodHas26Data && !r.has26Sales && r.s25 > 0)
-        ? ` <span style="font-size:9.5px; color:var(--text-muted); font-weight:600;" title="Angka Referensi 2025 (tidak dihitung dalam Total Apples-to-Apples karena 2026 belum berjalan)">(Ref)</span>`
+        ? ` <span style="font-size:9.5px; color:var(--text-muted); font-weight:600;" title="Angka Referensi ${COMPARE_YEAR} (tidak dihitung dalam Total Apples-to-Apples karena ${ACTIVE_YEAR} belum berjalan)">(Ref)</span>`
         : '';
-      const v25Display = r.v25 > 0 ? `${formatNum(r.v25)}${v25RefBadge}` : '-';
-      const s25Display = r.s25 > 0 ? `${formatRp(r.s25)}${s25RefBadge}` : '-';
+      const v25Display = r.v25 > 0 ? `${formatMatrixVisHtml(r.v25)}${v25RefBadge}` : '-';
+      const s25Display = r.s25 > 0 ? `${formatMatrixRpHtml(r.s25)}${s25RefBadge}` : '-';
 
-      // Growth Visitor
+      // Growth Visitor & Revenue (Active vs Compare)
       let gVisClass = 'td-growth-neutral text-center matrix-hover-cell';
       let gVisText = '-';
       if (r.gVis !== null) {
@@ -13113,7 +13235,6 @@
         gVisText = `${arrow} ${sign}${r.gVis.toFixed(1)}%`;
       }
 
-      // Growth Revenue
       let gRevClass = 'td-growth-neutral text-center matrix-hover-cell';
       let gRevText = '-';
       if (r.gRev !== null) {
@@ -13123,22 +13244,24 @@
         gRevText = `${arrow} ${sign}${r.gRev.toFixed(1)}%`;
       }
 
+      // Chronological forward order: Bulan | [2025] | Compare | Active | Growth Vis | Growth Rev
       html += `
         <tr class="${rowClasses.join(' ')}">
           <td class="${periodClass}" ${periodClickAttr} onmouseenter="showPeriodMatrixTooltip(event, ${origIdx}, 'period')" onmousemove="movePeriodMatrixTooltip(event)" onmouseleave="hidePeriodMatrixTooltip()">
             <span class="matrix-period-text">${r.label}</span>${drillIcon}${periodBadges}
+          </td>
+          ${histCellsHtml}
+          <td class="td-2025 text-right matrix-hover-cell" onmouseenter="showPeriodMatrixTooltip(event, ${origIdx}, 'v25')" onmousemove="movePeriodMatrixTooltip(event)" onmouseleave="hidePeriodMatrixTooltip()">
+            ${v25Display}
+          </td>
+          <td class="td-2025 text-right matrix-hover-cell" onmouseenter="showPeriodMatrixTooltip(event, ${origIdx}, 's25')" onmousemove="movePeriodMatrixTooltip(event)" onmouseleave="hidePeriodMatrixTooltip()">
+            ${s25Display}
           </td>
           <td class="td-2026 text-right matrix-hover-cell" onmouseenter="showPeriodMatrixTooltip(event, ${origIdx}, 'v26')" onmousemove="movePeriodMatrixTooltip(event)" onmouseleave="hidePeriodMatrixTooltip()">
             ${v26Display}
           </td>
           <td class="td-2026 text-right matrix-hover-cell" onmouseenter="showPeriodMatrixTooltip(event, ${origIdx}, 's26')" onmousemove="movePeriodMatrixTooltip(event)" onmouseleave="hidePeriodMatrixTooltip()">
             ${s26Display}
-          </td>
-          <td class="td-2025 text-right matrix-hover-cell" onmouseenter="showPeriodMatrixTooltip(event, ${origIdx}, 'v25')" onmousemove="movePeriodMatrixTooltip(event)" onmouseleave="hidePeriodMatrixTooltip()">
-            ${v25Display}
-          </td>
-          <td class="td-2025 text-right matrix-hover-cell" onmouseenter="showPeriodMatrixTooltip(event, ${origIdx}, 's25')" onmousemove="movePeriodMatrixTooltip(event)" onmouseleave="hidePeriodMatrixTooltip()">
-            ${s25Display}
           </td>
           <td class="${gVisClass}" onmouseenter="showPeriodMatrixTooltip(event, ${origIdx}, 'growth')" onmousemove="movePeriodMatrixTooltip(event)" onmouseleave="hidePeriodMatrixTooltip()">
             ${gVisText}
@@ -13152,14 +13275,19 @@
 
     tbody.innerHTML = html;
 
-    // Render Sticky Footer Total (with 0-Diff Apples-to-Apples row + Full Horizon 2025 reference row when applicable)
+    // Render Footer Total (Chronological forward order + Full Horizon row when applicable)
     let footV26 = 0, footS26 = 0, footV25 = 0, footS25 = 0, footGVis = null, footGRev = null;
+    let footVH = 0, footSH = 0, fullHorizonVH = 0, fullHorizonSH = 0;
     let fullHorizonV25 = 0, fullHorizonS25 = 0;
     let footLabel = '';
 
     sortedRows.forEach(r => {
       fullHorizonV25 += (r.v25Full || r.v25 || 0);
       fullHorizonS25 += (r.s25Full || r.s25 || 0);
+      if (hasHist) {
+        fullHorizonVH += (r.vH || 0);
+        fullHorizonSH += (r.sH || 0);
+      }
     });
 
     if (periodMatrixState.rowFilter === 'all') {
@@ -13169,7 +13297,9 @@
       footS25 = st.s25 || 0;
       footGVis = st.gVis !== undefined ? st.gVis : null;
       footGRev = st.gRev !== undefined ? st.gRev : null;
-      footLabel = st.periodHas26Data ? 'TOTAL PERIODE BERJALAN (APPLES-TO-APPLES)' : 'TOTAL HISTORI 2025';
+      footVH = hasHist ? fullHorizonVH : 0;
+      footSH = hasHist ? (HISTORY_DATA && HISTORY_DATA.kpi && periodMatrixState.isMonthly ? (HISTORY_DATA.kpi.net_sales || fullHorizonSH) : fullHorizonSH) : 0;
+      footLabel = st.periodHas26Data ? 'TOTAL PERIODE BERJALAN (APPLES-TO-APPLES)' : `TOTAL HISTORI ${COMPARE_YEAR}`;
     } else {
       sortedRows.forEach(r => {
         if (r.has26Vis || !st.periodHas26Data) {
@@ -13179,6 +13309,10 @@
         if (r.has26Sales || !st.periodHas26Data) {
           footS26 += r.s26 || 0;
           footS25 += r.s25 || 0;
+        }
+        if (hasHist) {
+          footVH += r.vH || 0;
+          footSH += r.sH || 0;
         }
       });
       footGVis = (footV25 > 0 && footV26 > 0) ? ((footV26 - footV25) / footV25 * 100) : null;
@@ -13193,26 +13327,35 @@
     const fVisStr = footGVis !== null ? `${footGVis >= 0 ? '▲ +' : '▼ '}${footGVis.toFixed(1)}%` : '-';
     const fRevStr = footGRev !== null ? `${footGRev >= 0 ? '▲ +' : '▼ '}${footGRev.toFixed(1)}%` : '-';
 
+    const footHistHtml = hasHist ? `
+        <td class="text-right" style="color:var(--text-muted);">${footVH > 0 ? formatMatrixVisHtml(footVH) : '-'}</td>
+        <td class="text-right" style="color:var(--text-muted);">${footSH > 0 ? formatMatrixRpHtml(footSH) : '-'}</td>` : '';
+    const fullHorizonHistHtml = hasHist ? `
+        <td class="text-right" style="font-weight:700; color:var(--text-muted);">${fullHorizonVH > 0 ? formatMatrixVisHtml(fullHorizonVH) : '-'}</td>
+        <td class="text-right" style="font-weight:700; color:var(--text-muted);">${fullHorizonSH > 0 ? formatMatrixRpHtml(fullHorizonSH) : '-'}</td>` : '';
+
     const hasExtraRef25 = st.periodHas26Data && periodMatrixState.rowFilter === 'all' && (fullHorizonV25 > footV25 || Math.round(fullHorizonS25) > Math.round(footS25));
     const fullHorizonRowHtml = hasExtraRef25 ? `
       <tr style="font-size:11px; opacity:0.88; background:var(--bg-subtle, #f1f5f9);">
-        <td style="font-weight:700; color:var(--text-muted);">TOTAL PENUH HORIZON 2025 (TERMASUK BARIS REF '25)</td>
+        <td class="td-sticky-foot" style="font-weight:700; color:var(--text-muted);">TOTAL PENUH HORIZON ${COMPARE_YEAR} (FULL ${COMPARE_YR_SHORT})</td>
+        ${fullHorizonHistHtml}
+        <td class="text-right" style="font-weight:700; color:var(--brand);">${fullHorizonV25 > 0 ? formatMatrixVisHtml(fullHorizonV25) : '-'}</td>
+        <td class="text-right" style="font-weight:700; color:var(--brand);">${fullHorizonS25 > 0 ? formatMatrixRpHtml(fullHorizonS25) : '-'}</td>
         <td class="text-right" style="color:var(--text-muted);">-</td>
         <td class="text-right" style="color:var(--text-muted);">-</td>
-        <td class="text-right" style="font-weight:700; color:var(--brand);">${fullHorizonV25 > 0 ? formatNum(fullHorizonV25) : '-'}</td>
-        <td class="text-right" style="font-weight:700; color:var(--brand);">${fullHorizonS25 > 0 ? formatRp(fullHorizonS25) : '-'}</td>
-        <td class="text-center" style="color:var(--text-muted);">Full '25</td>
-        <td class="text-center" style="color:var(--text-muted);">Full '25</td>
+        <td class="text-center" style="color:var(--text-muted);">Full ${COMPARE_YR_SHORT}</td>
+        <td class="text-center" style="color:var(--text-muted);">Full ${COMPARE_YR_SHORT}</td>
       </tr>
     ` : '';
 
     tfoot.innerHTML = `
       <tr>
-        <td>${footLabel}</td>
-        <td class="text-right matrix-hover-cell" onmouseenter="showPeriodMatrixTotalTooltip(event, 'v26')" onmousemove="movePeriodMatrixTooltip(event)" onmouseleave="hidePeriodMatrixTooltip()">${footV26 > 0 ? formatNum(footV26) : '-'}</td>
-        <td class="text-right matrix-hover-cell" onmouseenter="showPeriodMatrixTotalTooltip(event, 's26')" onmousemove="movePeriodMatrixTooltip(event)" onmouseleave="hidePeriodMatrixTooltip()">${footS26 > 0 ? formatRp(footS26) : '-'}</td>
-        <td class="text-right">${footV25 > 0 ? formatNum(footV25) : '-'}</td>
-        <td class="text-right">${footS25 > 0 ? formatRp(footS25) : '-'}</td>
+        <td class="td-sticky-foot">${footLabel}</td>
+        ${footHistHtml}
+        <td class="text-right">${footV25 > 0 ? formatMatrixVisHtml(footV25) : '-'}</td>
+        <td class="text-right">${footS25 > 0 ? formatMatrixRpHtml(footS25) : '-'}</td>
+        <td class="text-right matrix-hover-cell" onmouseenter="showPeriodMatrixTotalTooltip(event, 'v26')" onmousemove="movePeriodMatrixTooltip(event)" onmouseleave="hidePeriodMatrixTooltip()">${footV26 > 0 ? formatMatrixVisHtml(footV26) : '-'}</td>
+        <td class="text-right matrix-hover-cell" onmouseenter="showPeriodMatrixTotalTooltip(event, 's26')" onmousemove="movePeriodMatrixTooltip(event)" onmouseleave="hidePeriodMatrixTooltip()">${footS26 > 0 ? formatMatrixRpHtml(footS26) : '-'}</td>
         <td class="text-center" style="color:${fVisColor};">${fVisStr}</td>
         <td class="text-center" style="color:${fRevColor};">${fRevStr}</td>
       </tr>
@@ -13232,40 +13375,55 @@
       if (r.isMonthly) {
         const hol26Html = r.hols26 && r.hols26.length
           ? `<div style="margin-top:6px; padding-top:6px; border-top:1px dashed rgba(255,255,255,0.18);"><div style="font-weight:700; color:#fda4af; margin-bottom:3px;">🔴 Hari Besar ${r.label}:</div>` + r.hols26.map(h => `<div style="font-size:11px; color:#f8fafc;">• ${h}</div>`).join('') + `</div>`
-          : `<div style="margin-top:6px; font-size:11px; color:#94a3b8;">Tidak ada tanggal merah nasional di bulan ini (2026).</div>`;
+          : `<div style="margin-top:6px; font-size:11px; color:#94a3b8;">Tidak ada tanggal merah nasional di bulan ini (${ACTIVE_YEAR}).</div>`;
         const hol25Html = r.hols25 && r.hols25.length
-          ? `<div style="margin-top:6px; padding-top:6px; border-top:1px dashed rgba(255,255,255,0.18);"><div style="font-weight:700; color:#ddd6fe; margin-bottom:3px;">🎌 Hari Besar 2025 (Pembanding YoY):</div>` + r.hols25.map(h => `<div style="font-size:11px; color:#cbd5e1;">• ${h}</div>`).join('') + `</div>`
+          ? `<div style="margin-top:6px; padding-top:6px; border-top:1px dashed rgba(255,255,255,0.18);"><div style="font-weight:700; color:#ddd6fe; margin-bottom:3px;">🎌 Hari Besar ${COMPARE_YEAR} (Pembanding YoY):</div>` + r.hols25.map(h => `<div style="font-size:11px; color:#cbd5e1;">• ${h}</div>`).join('') + `</div>`
+          : '';
+        const holHHtml = (HISTORY_YEAR && r.holsH && r.holsH.length)
+          ? `<div style="margin-top:6px; padding-top:6px; border-top:1px dashed rgba(255,255,255,0.14);"><div style="font-weight:700; color:#94a3b8; margin-bottom:3px;">📅 Hari Besar ${HISTORY_YEAR} (Histori):</div>` + r.holsH.map(h => `<div style="font-size:11px; color:#94a3b8;">• ${h}</div>`).join('') + `</div>`
           : '';
         inner = `
           <div class="tooltip-title">📅 ${r.label}</div>
           <div style="font-size:11.5px; color:#38bdf8; font-weight:600; margin-bottom:4px;">💡 Klik baris ini untuk membedah tanggal harian bulan ${r.label}</div>
           ${hol26Html}
           ${hol25Html}
+          ${holHHtml}
         `;
       } else {
         const wkdText26 = r.isWeekend ? '<span style="color:#fbbf24; font-weight:700;">Akhir Pekan (Weekend)</span>' : 'Hari Kerja (Weekday)';
         const wkdText25 = r.isWeekend25 ? '<span style="color:#fbbf24; font-weight:700;">Akhir Pekan (Weekend)</span>' : 'Hari Kerja (Weekday)';
         let holSection = '';
-        if (r.hasHoliday26 || r.hasHoliday25) {
+        if (r.hasHoliday26 || r.hasHoliday25 || r.hasHolidayH) {
           holSection += `<div style="margin-top:7px; padding-top:6px; border-top:1px dashed rgba(255,255,255,0.2);">`;
           if (r.hasHoliday26) {
-            holSection += `<div style="color:#fda4af; font-weight:700; font-size:11.5px;">🔴 Hari Besar 2026:</div><div style="color:#ffffff; font-size:11.5px; margin-bottom:4px;">${r.hol26}</div>`;
+            holSection += `<div style="color:#fda4af; font-weight:700; font-size:11.5px;">🔴 Hari Besar ${ACTIVE_YEAR}:</div><div style="color:#ffffff; font-size:11.5px; margin-bottom:4px;">${r.hol26}</div>`;
           }
           if (r.hasHoliday25) {
-            holSection += `<div style="color:#ddd6fe; font-weight:700; font-size:11.5px;">🎌 Hari Besar 2025 (Tanggal Sama):</div><div style="color:#e2e8f0; font-size:11.5px;">${r.hol25}</div>`;
+            holSection += `<div style="color:#ddd6fe; font-weight:700; font-size:11.5px;">🎌 Hari Besar ${COMPARE_YEAR} (Tanggal Sama):</div><div style="color:#e2e8f0; font-size:11.5px; margin-bottom:4px;">${r.hol25}</div>`;
+          }
+          if (HISTORY_YEAR && r.hasHolidayH) {
+            holSection += `<div style="color:#94a3b8; font-weight:700; font-size:11px;">📅 Hari Besar ${HISTORY_YEAR}: ${r.holH}</div>`;
           }
           holSection += `</div>`;
         }
         inner = `
           <div class="tooltip-title">📅 ${r.label} (${r.dayName26})</div>
-          <div class="tooltip-row"><span class="tooltip-label">Status 2026 (${r.dayName26}):</span> <span class="tooltip-val">${wkdText26}</span></div>
-          <div class="tooltip-row"><span class="tooltip-label">Status 2025 (${r.dayName25}):</span> <span class="tooltip-val">${wkdText25}</span></div>
+          <div class="tooltip-row"><span class="tooltip-label">Status ${ACTIVE_YEAR} (${r.dayName26}):</span> <span class="tooltip-val">${wkdText26}</span></div>
+          <div class="tooltip-row"><span class="tooltip-label">Status ${COMPARE_YEAR} (${r.dayName25}):</span> <span class="tooltip-val">${wkdText25}</span></div>
           ${holSection}
         `;
       }
+    } else if (cellType === 'vH' || cellType === 'sH') {
+      const sphH = r.vH > 0 ? (r.sH / r.vH) : 0;
+      inner = `
+        <div class="tooltip-title">📜 Histori ${HISTORY_YEAR} — ${r.label}</div>
+        <div class="tooltip-row"><span class="tooltip-label">Pengunjung ${HISTORY_YEAR}:</span> <span class="tooltip-val">${r.vH > 0 ? formatNum(r.vH) + ' orang' : '-'}</span></div>
+        <div class="tooltip-row"><span class="tooltip-label">Revenue ${HISTORY_YEAR}:</span> <span class="tooltip-val">${r.sH > 0 ? formatRp(r.sH) : '-'}</span></div>
+        <div class="tooltip-row"><span class="tooltip-label">SPH ${HISTORY_YEAR}:</span> <span class="tooltip-val">${sphH > 0 ? formatRp(sphH) + ' /org' : '-'}</span></div>
+      `;
     } else if (cellType === 'v26' || cellType === 'v25') {
       const is26 = cellType === 'v26';
-      const yr = is26 ? '2026' : '2025';
+      const yr = is26 ? ACTIVE_YR_STR : COMPARE_YR_STR;
       const totalV = is26 ? r.v26 : r.v25;
       const ib = is26 ? r.ib26 : r.ib25;
       const rl = is26 ? r.rl26 : r.rl25;
@@ -13355,13 +13513,14 @@
 
       inner = `
         <div class="tooltip-title">💰 Diagnostik Revenue &amp; SPH — ${r.label}</div>
-        <div class="tooltip-row"><span class="tooltip-label">Revenue 2026:</span> <span class="tooltip-val" style="color:#34d399;">${r.s26 > 0 ? formatRp(r.s26) : '-'}</span></div>
-        <div class="tooltip-row"><span class="tooltip-label">Revenue 2025:</span> <span class="tooltip-val" style="color:#93c5fd;">${r.s25 > 0 ? formatRp(r.s25) : '-'}</span></div>
+        <div class="tooltip-row"><span class="tooltip-label">Revenue ${ACTIVE_YEAR}:</span> <span class="tooltip-val" style="color:#34d399;">${r.s26 > 0 ? formatRp(r.s26) : '-'}</span></div>
+        <div class="tooltip-row"><span class="tooltip-label">Revenue ${COMPARE_YEAR}:</span> <span class="tooltip-val" style="color:#93c5fd;">${r.s25 > 0 ? formatRp(r.s25) : '-'}</span></div>
+        ${HISTORY_YEAR && r.sH > 0 ? `<div class="tooltip-row"><span class="tooltip-label">Revenue ${HISTORY_YEAR} (Histori):</span> <span class="tooltip-val" style="color:#94a3b8;">${formatRp(r.sH)}</span></div>` : ''}
         ${r.has26Sales && r.s25 > 0 ? `<div class="tooltip-row"><span class="tooltip-label">Selisih Rupiah:</span> <span class="tooltip-val" style="color:${diffRev >= 0 ? '#34d399' : '#f87171'};">${diffRev >= 0 ? '+' : '-'}${formatRp(Math.abs(diffRev))}</span></div>` : ''}
         <div style="margin-top:6px; padding-top:6px; border-top:1px dashed rgba(255,255,255,0.16);">
           <div class="tooltip-row"><span class="tooltip-label">SPH ${ACTIVE_YEAR} vs ${COMPARE_YEAR}:</span> <span class="tooltip-val">${sph26 > 0 ? formatRp(sph26) : '-'} vs ${sph25 > 0 ? formatRp(sph25) : '-'} ${gSph !== null ? `(${gSph >= 0 ? '+' : ''}${gSph.toFixed(1)}%)` : ''}</span></div>
-          <div class="tooltip-row"><span class="tooltip-label">Struk Transaksi:</span> <span class="tooltip-val">${formatNum(r.tx26)} struk ('26) vs ${formatNum(r.tx25)} ('25)</span></div>
-          <div class="tooltip-row"><span class="tooltip-label">Capture Rate &amp; ATV '26:</span> <span class="tooltip-val">${cap26.toFixed(2)}% • ${atv26 > 0 ? formatRp(atv26) : '-'}</span></div>
+          <div class="tooltip-row"><span class="tooltip-label">Struk Transaksi:</span> <span class="tooltip-val">${formatNum(r.tx26)} struk (${ACTIVE_YR_SHORT}) vs ${formatNum(r.tx25)} (${COMPARE_YR_SHORT})</span></div>
+          <div class="tooltip-row"><span class="tooltip-label">Capture Rate &amp; ATV ${ACTIVE_YR_SHORT}:</span> <span class="tooltip-val">${cap26.toFixed(2)}% • ${atv26 > 0 ? formatRp(atv26) : '-'}</span></div>
         </div>
         ${diagText ? `<div style="margin-top:6px; padding-top:6px; border-top:1px dashed rgba(255,255,255,0.16); font-size:11px; color:#e2e8f0;">${diagText}</div>` : ''}
         ${fullRevNote}
@@ -13436,7 +13595,7 @@
       periodMatrixState.sortCol = col;
       periodMatrixState.sortAsc = (col === 'period');
     }
-    const cols = ['period', 'v26', 's26', 'v25', 's25', 'gVis', 'gRev'];
+    const cols = ['period', 'vH', 'sH', 'v25', 's25', 'v26', 's26', 'gVis', 'gRev'];
     cols.forEach(c => {
       const th = document.getElementById('thMatrixCol_' + c);
       const icon = document.getElementById('sortIconMatrix_' + c);
@@ -13534,18 +13693,26 @@
   function copyPeriodMatrixToClipboard(btn) {
     const rows = periodMatrixState.rows || [];
     if (!rows.length) return;
+    const hasHist = Boolean(HISTORY_YEAR);
     const headerLabel = periodMatrixState.isMonthly ? 'Bulan' : 'Tanggal';
+    const colHeaders = hasHist
+      ? `${headerLabel}\tVisitor ${HISTORY_YEAR}\tRevenue ${HISTORY_YEAR}\tVisitor ${COMPARE_YEAR}\tRevenue ${COMPARE_YEAR}\tVisitor ${ACTIVE_YEAR}\tRevenue ${ACTIVE_YEAR}\tGrowth Vis (${ACTIVE_YR_SHORT} vs ${COMPARE_YR_SHORT})\tGrowth Rev (${ACTIVE_YR_SHORT} vs ${COMPARE_YR_SHORT})`
+      : `${headerLabel}\tVisitor ${COMPARE_YEAR}\tRevenue ${COMPARE_YEAR}\tVisitor ${ACTIVE_YEAR}\tRevenue ${ACTIVE_YEAR}\tGrowth Visitor\tGrowth Revenue`;
     const lines = [
-      `📊 *MATRIKS KOMPARASI VISITOR & REVENUE (${ACTIVE_YEAR} vs ${COMPARE_YEAR})*`,
+      `📊 *MATRIKS KOMPARASI VISITOR & REVENUE (${hasHist ? HISTORY_YEAR + '–' + ACTIVE_YEAR : COMPARE_YEAR + '–' + ACTIVE_YEAR})*`,
       `Filter: ${typeof getActiveFilterLabel === 'function' ? getActiveFilterLabel() : 'Semua Data'}`,
       ``,
-      `${headerLabel}\tVisitor 2026\tRevenue 2026\tVisitor 2025\tRevenue 2025\tGrowth Visitor\tGrowth Revenue`
+      colHeaders
     ];
     rows.forEach(r => {
       const gV = r.gVis !== null ? `${r.gVis >= 0 ? '+' : ''}${r.gVis.toFixed(1)}%` : '-';
       const gR = r.gRev !== null ? `${r.gRev >= 0 ? '+' : ''}${r.gRev.toFixed(1)}%` : '-';
       const dayTag = (!r.isMonthly && r.shortDay26) ? ` (${r.shortDay26})` : '';
-      lines.push(`${r.label}${dayTag}\t${formatNum(r.v26)}\t${Math.round(r.s26)}\t${formatNum(r.v25)}\t${Math.round(r.s25)}\t${gV}\t${gR}`);
+      if (hasHist) {
+        lines.push(`${r.label}${dayTag}\t${formatNum(r.vH || 0)}\t${Math.round(r.sH || 0)}\t${formatNum(r.v25)}\t${Math.round(r.s25)}\t${formatNum(r.v26)}\t${Math.round(r.s26)}\t${gV}\t${gR}`);
+      } else {
+        lines.push(`${r.label}${dayTag}\t${formatNum(r.v25)}\t${Math.round(r.s25)}\t${formatNum(r.v26)}\t${Math.round(r.s26)}\t${gV}\t${gR}`);
+      }
     });
     const text = lines.join('\n');
     if (navigator.clipboard && navigator.clipboard.writeText) {
