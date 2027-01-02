@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sales Performance Dashboard 2026 vs 2025</title>
+  <title>Sales Performance Dashboard {{ data.active_year|default(2026) }} vs {{ data.compare_year|default(2025) }}</title>
   <!-- Favicon & Tab Icons (Official Ancol Ocean Tile) -->
   <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon_tile_32.png">
   <link rel="icon" type="image/png" sizes="64x64" href="/static/favicon_tile_64.png">
@@ -4396,6 +4396,42 @@
       }
     }
 
+    @media (max-width: 1520px) {
+      .matrix-table.is-9col {
+        font-size: 11px;
+      }
+      .matrix-table.is-9col thead th,
+      .matrix-table.is-9col tbody td,
+      .matrix-table.is-9col tfoot td {
+        padding: 6.5px 6px;
+      }
+      .matrix-table.is-9col thead th {
+        font-size: 9.8px;
+        letter-spacing: 0.01em;
+      }
+      .matrix-table.is-9col tbody td.td-period,
+      .matrix-table.is-9col thead th.th-period,
+      .matrix-table.is-9col tfoot td.td-sticky-foot {
+        max-width: 195px;
+      }
+      .matrix-table.is-9col tfoot td.td-sticky-foot {
+        white-space: normal;
+        line-height: 1.2;
+        font-size: 10px;
+      }
+      .matrix-table.is-9col .matrix-holiday-badge,
+      .matrix-table.is-9col .matrix-day-badge {
+        padding: 1px 5px;
+        font-size: 9px;
+      }
+      .matrix-table.is-9col .val-full {
+        display: none;
+      }
+      .matrix-table.is-9col .val-compact {
+        display: inline;
+      }
+    }
+
     /* Subtle Column Group Tints (Matching Excel Screenshot 2) */
     .matrix-table tbody td.td-2026 {
       background: rgba(22, 163, 74, 0.06);
@@ -6616,7 +6652,7 @@
     <img src="/static/logo_A_saja.png" alt="Ancol Logo" loading="eager">
     <span class="sidebar-flyout">
       <span class="sidebar-flyout-title">Ancol Store BI <span class="sidebar-flyout-pill">POS</span></span>
-      <span class="sidebar-flyout-sub">Enterprise Analytics 2026 vs 2025</span>
+      <span class="sidebar-flyout-sub">Enterprise Analytics {{ data.active_year|default(2026) }} vs {{ data.compare_year|default(2025) }}</span>
     </span>
   </a>
 
@@ -7791,17 +7827,17 @@
       <div class="unit-card-stats-row">
         <div class="unit-stat-col">
           <span class="unit-stat-label">Pengunjung:</span>
-          <strong id="dufanVisVal">{{ '{:,.0f}'.format(dufan_b.get('visitors_2026', 0)).replace(',', '.') }} Org</strong>
-          <span class="unit-stat-sub" id="dufanVisYoY">{% if dufan_b.get('growth_visitors') is not none %}{{ '{:+.1f}% YoY'.format(dufan_b.growth_visitors) }}{% else %}-{% endif %}</span>
+          <strong id="dufanVisVal">{% if dufan_b.get('visitors_2026', 0) > 0 %}{{ '{:,.0f}'.format(dufan_b.get('visitors_2026', 0)).replace(',', '.') }} Org{% else %}Belum Input{% endif %}</strong>
+          <span class="unit-stat-sub" id="dufanVisYoY">{% if dufan_b.get('visitors_2026', 0) > 0 and dufan_b.get('growth_visitors') is not none %}{{ '{:+.1f}% YoY'.format(dufan_b.growth_visitors) }}{% else %}-{% endif %}</span>
         </div>
         <div class="unit-stat-col">
           <span class="unit-stat-label">SPH (Belanja):</span>
-          <strong id="dufanSphVal">Rp {{ '{:,.0f}'.format(dufan_b.get('sph_2026', 0)).replace(',', '.') }}</strong>
-          <span class="unit-stat-sub" id="dufanSphYoY">{% if dufan_b.get('growth_sph') is not none %}{{ '{:+.1f}%'.format(dufan_b.growth_sph) }}{% else %}-{% endif %}</span>
+          <strong id="dufanSphVal">{% if dufan_b.get('visitors_2026', 0) > 0 %}Rp {{ '{:,.0f}'.format(dufan_b.get('sph_2026', 0)).replace(',', '.') }}{% else %}-{% endif %}</strong>
+          <span class="unit-stat-sub" id="dufanSphYoY">{% if dufan_b.get('visitors_2026', 0) > 0 and dufan_b.get('growth_sph') is not none %}{{ '{:+.1f}%'.format(dufan_b.growth_sph) }}{% else %}-{% endif %}</span>
         </div>
       </div>
       <div class="unit-card-footer-pill">
-        <span>Capture Rate: <strong id="dufanCapVal">{{ '{:.2f}%'.format(dufan_b.get('capture_rate_2026', 0)) }}</strong></span>
+        <span>Capture Rate: <strong id="dufanCapVal">{% if dufan_b.get('visitors_2026', 0) > 0 %}{{ '{:.2f}%'.format(dufan_b.get('capture_rate_2026', 0)) }}{% else %}-{% endif %}</strong></span>
         <span id="dufanTxVal">({{ '{:,.0f}'.format(dufan_b.get('transactions_2026', 0)).replace(',', '.') }} struk)</span>
       </div>
     </div>
@@ -7823,17 +7859,17 @@
       <div class="unit-card-stats-row">
         <div class="unit-stat-col">
           <span class="unit-stat-label">Pengunjung:</span>
-          <strong id="seaworldVisVal">{{ '{:,.0f}'.format(seaworld_b.get('visitors_2026', 0)).replace(',', '.') }} Org</strong>
-          <span class="unit-stat-sub" id="seaworldVisYoY">{% if seaworld_b.get('growth_visitors') is not none %}{{ '{:+.1f}% YoY'.format(seaworld_b.growth_visitors) }}{% else %}-{% endif %}</span>
+          <strong id="seaworldVisVal">{% if seaworld_b.get('visitors_2026', 0) > 0 %}{{ '{:,.0f}'.format(seaworld_b.get('visitors_2026', 0)).replace(',', '.') }} Org{% else %}Belum Input{% endif %}</strong>
+          <span class="unit-stat-sub" id="seaworldVisYoY">{% if seaworld_b.get('visitors_2026', 0) > 0 and seaworld_b.get('growth_visitors') is not none %}{{ '{:+.1f}% YoY'.format(seaworld_b.growth_visitors) }}{% else %}-{% endif %}</span>
         </div>
         <div class="unit-stat-col">
           <span class="unit-stat-label">SPH (Belanja):</span>
-          <strong id="seaworldSphVal">Rp {{ '{:,.0f}'.format(seaworld_b.get('sph_2026', 0)).replace(',', '.') }}</strong>
-          <span class="unit-stat-sub" id="seaworldSphYoY">{% if seaworld_b.get('growth_sph') is not none %}{{ '{:+.1f}%'.format(seaworld_b.growth_sph) }}{% else %}-{% endif %}</span>
+          <strong id="seaworldSphVal">{% if seaworld_b.get('visitors_2026', 0) > 0 %}Rp {{ '{:,.0f}'.format(seaworld_b.get('sph_2026', 0)).replace(',', '.') }}{% else %}-{% endif %}</strong>
+          <span class="unit-stat-sub" id="seaworldSphYoY">{% if seaworld_b.get('visitors_2026', 0) > 0 and seaworld_b.get('growth_sph') is not none %}{{ '{:+.1f}%'.format(seaworld_b.growth_sph) }}{% else %}-{% endif %}</span>
         </div>
       </div>
       <div class="unit-card-footer-pill">
-        <span>Capture Rate: <strong id="seaworldCapVal">{{ '{:.2f}%'.format(seaworld_b.get('capture_rate_2026', 0)) }}</strong></span>
+        <span>Capture Rate: <strong id="seaworldCapVal">{% if seaworld_b.get('visitors_2026', 0) > 0 %}{{ '{:.2f}%'.format(seaworld_b.get('capture_rate_2026', 0)) }}{% else %}-{% endif %}</strong></span>
         <span id="seaworldTxVal">({{ '{:,.0f}'.format(seaworld_b.get('transactions_2026', 0)).replace(',', '.') }} struk)</span>
       </div>
     </div>
@@ -7855,17 +7891,17 @@
       <div class="unit-card-stats-row">
         <div class="unit-stat-col">
           <span class="unit-stat-label">Pengunjung:</span>
-          <strong id="samudraVisVal">{{ '{:,.0f}'.format(samudra_b.get('visitors_2026', 0)).replace(',', '.') }} Org</strong>
-          <span class="unit-stat-sub" id="samudraVisYoY">{% if samudra_b.get('growth_visitors') is not none %}{{ '{:+.1f}% YoY'.format(samudra_b.growth_visitors) }}{% else %}-{% endif %}</span>
+          <strong id="samudraVisVal">{% if samudra_b.get('visitors_2026', 0) > 0 %}{{ '{:,.0f}'.format(samudra_b.get('visitors_2026', 0)).replace(',', '.') }} Org{% else %}Belum Input{% endif %}</strong>
+          <span class="unit-stat-sub" id="samudraVisYoY">{% if samudra_b.get('visitors_2026', 0) > 0 and samudra_b.get('growth_visitors') is not none %}{{ '{:+.1f}% YoY'.format(samudra_b.growth_visitors) }}{% else %}-{% endif %}</span>
         </div>
         <div class="unit-stat-col">
           <span class="unit-stat-label">SPH (Belanja):</span>
-          <strong id="samudraSphVal">Rp {{ '{:,.0f}'.format(samudra_b.get('sph_2026', 0)).replace(',', '.') }}</strong>
-          <span class="unit-stat-sub" id="samudraSphYoY">{% if samudra_b.get('growth_sph') is not none %}{{ '{:+.1f}%'.format(samudra_b.growth_sph) }}{% else %}-{% endif %}</span>
+          <strong id="samudraSphVal">{% if samudra_b.get('visitors_2026', 0) > 0 %}Rp {{ '{:,.0f}'.format(samudra_b.get('sph_2026', 0)).replace(',', '.') }}{% else %}-{% endif %}</strong>
+          <span class="unit-stat-sub" id="samudraSphYoY">{% if samudra_b.get('visitors_2026', 0) > 0 and samudra_b.get('growth_sph') is not none %}{{ '{:+.1f}%'.format(samudra_b.growth_sph) }}{% else %}-{% endif %}</span>
         </div>
       </div>
       <div class="unit-card-footer-pill">
-        <span>Capture Rate: <strong id="samudraCapVal">{{ '{:.2f}%'.format(samudra_b.get('capture_rate_2026', 0)) }}</strong></span>
+        <span>Capture Rate: <strong id="samudraCapVal">{% if samudra_b.get('visitors_2026', 0) > 0 %}{{ '{:.2f}%'.format(samudra_b.get('capture_rate_2026', 0)) }}{% else %}-{% endif %}</strong></span>
         <span id="samudraTxVal">({{ '{:,.0f}'.format(samudra_b.get('transactions_2026', 0)).replace(',', '.') }} struk)</span>
       </div>
     </div>
@@ -7887,17 +7923,17 @@
       <div class="unit-card-stats-row">
         <div class="unit-stat-col">
           <span class="unit-stat-label">Pengunjung:</span>
-          <strong id="atlantisVisVal">{{ '{:,.0f}'.format(atlantis_b.get('visitors_2026', 0)).replace(',', '.') }} Org</strong>
-          <span class="unit-stat-sub" id="atlantisVisYoY">{% if atlantis_b.get('growth_visitors') is not none %}{{ '{:+.1f}% YoY'.format(atlantis_b.growth_visitors) }}{% else %}-{% endif %}</span>
+          <strong id="atlantisVisVal">{% if atlantis_b.get('visitors_2026', 0) > 0 %}{{ '{:,.0f}'.format(atlantis_b.get('visitors_2026', 0)).replace(',', '.') }} Org{% else %}Belum Input{% endif %}</strong>
+          <span class="unit-stat-sub" id="atlantisVisYoY">{% if atlantis_b.get('visitors_2026', 0) > 0 and atlantis_b.get('growth_visitors') is not none %}{{ '{:+.1f}% YoY'.format(atlantis_b.growth_visitors) }}{% else %}-{% endif %}</span>
         </div>
         <div class="unit-stat-col">
           <span class="unit-stat-label">SPH (Belanja):</span>
-          <strong id="atlantisSphVal">Rp {{ '{:,.0f}'.format(atlantis_b.get('sph_2026', 0)).replace(',', '.') }}</strong>
-          <span class="unit-stat-sub" id="atlantisSphYoY">{% if atlantis_b.get('growth_sph') is not none %}{{ '{:+.1f}%'.format(atlantis_b.growth_sph) }}{% else %}-{% endif %}</span>
+          <strong id="atlantisSphVal">{% if atlantis_b.get('visitors_2026', 0) > 0 %}Rp {{ '{:,.0f}'.format(atlantis_b.get('sph_2026', 0)).replace(',', '.') }}{% else %}-{% endif %}</strong>
+          <span class="unit-stat-sub" id="atlantisSphYoY">{% if atlantis_b.get('visitors_2026', 0) > 0 and atlantis_b.get('growth_sph') is not none %}{{ '{:+.1f}%'.format(atlantis_b.growth_sph) }}{% else %}-{% endif %}</span>
         </div>
       </div>
       <div class="unit-card-footer-pill">
-        <span>Capture Rate: <strong id="atlantisCapVal">{{ '{:.2f}%'.format(atlantis_b.get('capture_rate_2026', 0)) }}</strong></span>
+        <span>Capture Rate: <strong id="atlantisCapVal">{% if atlantis_b.get('visitors_2026', 0) > 0 %}{{ '{:.2f}%'.format(atlantis_b.get('capture_rate_2026', 0)) }}{% else %}-{% endif %}</strong></span>
         <span id="atlantisTxVal">({{ '{:,.0f}'.format(atlantis_b.get('transactions_2026', 0)).replace(',', '.') }} struk)</span>
       </div>
     </div>
@@ -7937,7 +7973,7 @@
           <svg class="svg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg>
           <span>Top 5 Cabang Terbesar</span>
         </h3>
-        <span class="badge-growth positive" style="font-size:10px; padding:2px 7px;">2026</span>
+        <span class="badge-growth positive" style="font-size:10px; padding:2px 7px;">{{ data.active_year|default(2026) }}</span>
       </div>
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; border-bottom:1px solid var(--panel-border); padding-bottom:6px;">
         <span style="font-size:11.5px; font-weight:700; color:var(--brand);">Peringkat Omset</span>
@@ -8089,7 +8125,7 @@
         </div>
       </div>
       <div class="chart-wrap">
-        <canvas id="salesChart" role="img" aria-label="Grafik Tren Penjualan Harian dan Komparasi YoY 2026 vs 2025"></canvas>
+        <canvas id="salesChart" role="img" aria-label="Grafik Tren Penjualan dan Komparasi YoY {{ data.active_year|default(2026) }} vs {{ data.compare_year|default(2025) }}"></canvas>
         <div id="chartTooltip" class="chart-tooltip"></div>
       </div>
     </div>
@@ -8591,7 +8627,7 @@
             <th class="text-right sortable-header" id="thSupplierSortQty" onclick="setSupplierSort('qty')" title="Klik untuk urutkan berdasarkan Qty Terjual">
               Qty Terjual <span id="sortIconSupplierQty" class="sort-icon" style="opacity:0.35;">⇅</span>
             </th>
-            <th class="text-right sortable-header is-active" id="thSupplierSortSales" onclick="setSupplierSort('sales')" title="Klik untuk urutkan berdasarkan Omset Rupiah (Net Sales 2026)">
+            <th class="text-right sortable-header is-active" id="thSupplierSortSales" onclick="setSupplierSort('sales')" title="Klik untuk urutkan berdasarkan Omset Rupiah (Net Sales {{ data.active_year|default(2026) }})">
               Net Sales {{ data.active_year|default(2026) }} <span id="sortIconSupplierSales" class="sort-icon" style="color:var(--brand);">▼</span>
             </th>
             <th class="text-right">Kontribusi</th>
@@ -8648,7 +8684,7 @@
             <th class="text-right sortable-header" id="thCategorySortQty" onclick="setCategorySort('qty')" title="Klik untuk urutkan berdasarkan Qty Terjual">
               Qty Terjual <span id="sortIconCategoryQty" class="sort-icon" style="opacity:0.35;">⇅</span>
             </th>
-            <th class="text-right sortable-header is-active" id="thCategorySortSales" onclick="setCategorySort('sales')" title="Klik untuk urutkan berdasarkan Omset Rupiah (Net Sales 2026)">
+            <th class="text-right sortable-header is-active" id="thCategorySortSales" onclick="setCategorySort('sales')" title="Klik untuk urutkan berdasarkan Omset Rupiah (Net Sales {{ data.active_year|default(2026) }})">
               Net Sales {{ data.active_year|default(2026) }} <span id="sortIconCategorySales" class="sort-icon" style="color:var(--brand);">▼</span>
             </th>
             <th class="text-right">Kontribusi</th>
@@ -8821,7 +8857,7 @@
 
       <!-- Chronological Periodical Comparison Table (7 cols: 2025-2026, or 9 cols: 2025-2026-2027) -->
       <div class="matrix-table-wrap">
-        <table id="periodComparisonTable" class="matrix-table">
+        <table id="periodComparisonTable" class="matrix-table{% if data.history_year %} is-9col{% endif %}">
           <thead>
             <tr>
               <th class="th-period sortable-header is-active" id="thMatrixCol_period" onclick="setPeriodMatrixSort('period')" title="Klik untuk urutkan berdasarkan urutan waktu (Tanggal / Bulan)">
@@ -8910,7 +8946,7 @@
           <div class="biz-point">
             <span class="biz-point-tag {% if data.summary.diff.net_sales >= 0 %}growth{% else %}drop{% endif %}">{% if data.summary.diff.net_sales >= 0 %}▲ YoY{% else %}▼ YoY{% endif %}</span>
             <div class="biz-point-text">
-              Realisasi omset 2026 tercatat <strong>Rp {{ "{:,.0f}".format(data.summary['2026']['net_sales']).replace(',', '.') }}</strong> dibanding <strong>Rp {{ "{:,.0f}".format(data.summary['2025']['net_sales']).replace(',', '.') }}</strong> di 2025 ({% if data.summary.diff.net_sales >= 0 %}tumbuh +{% else %}turun -{% endif %}Rp {{ "{:,.0f}".format(data.summary.diff.net_sales|abs).replace(',', '.') }}).
+              Realisasi omset {{ data.active_year|default(2026) }} tercatat <strong>Rp {{ "{:,.0f}".format(data.summary['2026']['net_sales']).replace(',', '.') }}</strong> dibanding <strong>Rp {{ "{:,.0f}".format(data.summary['2025']['net_sales']).replace(',', '.') }}</strong> di {{ data.compare_year|default(2025) }} ({% if data.summary.diff.net_sales >= 0 %}tumbuh +{% else %}turun -{% endif %}Rp {{ "{:,.0f}".format(data.summary.diff.net_sales|abs).replace(',', '.') }}).
             </div>
           </div>
           <div class="biz-point">
@@ -9024,12 +9060,12 @@
     </strong>
     <div class="glossary-grid">
       <div class="glossary-item"><strong>Net Sales:</strong> Total omset penjualan bersih setelah potongan diskon.</div>
-      <div class="glossary-item"><strong>Growth YoY:</strong> Pertumbuhan persentase dibanding periode yang sama di tahun 2025.</div>
+      <div class="glossary-item"><strong>Growth YoY:</strong> Pertumbuhan persentase dibanding periode yang sama di tahun {{ data.compare_year|default(2025) }}.</div>
       <div class="glossary-item"><strong>ATV (Average Transaction Value):</strong> Rata-rata uang yang dibelanjakan pelanggan per 1 struk/transaksi (Net Sales / Transaksi).</div>
       <div class="glossary-item"><strong>UPT (Units Per Transaction):</strong> Rata-rata banyaknya barang yang dibeli pelanggan dalam 1 struk (Qty / Transaksi).</div>
       <div class="glossary-item"><strong>SPH (Spending Per Head):</strong> Rata-rata belanja merchandise per 1 orang pengunjung wahana (Net Sales / Pengunjung).</div>
       <div class="glossary-item"><strong>Capture Rate:</strong> Rasio persentase struk transaksi toko terhadap total pengunjung wahana (Transaksi / Pengunjung).</div>
-      <div class="glossary-item"><strong>Pencapaian Target:</strong> Persentase perbandingan realisasi omset 2026 terhadap master target revenue yang ditetapkan.</div>
+      <div class="glossary-item"><strong>Pencapaian Target:</strong> Persentase perbandingan realisasi omset {{ data.active_year|default(2026) }} terhadap master target revenue yang ditetapkan.</div>
       <div class="glossary-item"><strong>Peak Hours:</strong> Jam dengan akumulasi penjualan dan struk tertinggi untuk optimasi jadwal kerja tim operasional.</div>
     </div>
   </div>
@@ -11366,6 +11402,7 @@
     // Filter Target
     let targetTotal = 0;
     const targetDailyMap = {};
+    const fullTargetDailyMap = {};
     const targetMonthMap = {};
     for (let i = 0; i < RAW_TARGETS.length; i++) {
       const t = RAW_TARGETS[i];
@@ -11392,6 +11429,7 @@
         targetTotal += t.target;
         targetDailyMap[t.date] = (targetDailyMap[t.date] || 0) + t.target;
       }
+      fullTargetDailyMap[t.date] = (fullTargetDailyMap[t.date] || 0) + t.target;
       const tmKey = t.date.substring(5, 7);
       targetMonthMap[tmKey] = (targetMonthMap[tmKey] || 0) + t.target;
     }
@@ -11886,19 +11924,19 @@
         revYoYEl.textContent = `vs ${COMPARE_YEAR}: ${formatCompactRp(uSales25)} (${gStr})`;
       }
       if (visValEl) {
-        visValEl.textContent = `${formatNum(uVis26)} Org`;
+        visValEl.textContent = uVis26 > 0 ? `${formatNum(uVis26)} Org` : 'Belum Input';
       }
       if (visYoYEl) {
-        visYoYEl.textContent = uGrowthVis !== null ? `${uGrowthVis >= 0 ? '+' : ''}${uGrowthVis.toFixed(1)}% YoY` : '-';
+        visYoYEl.textContent = (uVis26 > 0 && uGrowthVis !== null) ? `${uGrowthVis >= 0 ? '+' : ''}${uGrowthVis.toFixed(1)}% YoY` : '-';
       }
       if (sphValEl) {
-        sphValEl.textContent = `Rp ${formatNum(Math.round(uSph26))}`;
+        sphValEl.textContent = uVis26 > 0 ? `Rp ${formatNum(Math.round(uSph26))}` : '-';
       }
       if (sphYoYEl) {
-        sphYoYEl.textContent = uGrowthSph !== null ? `${uGrowthSph >= 0 ? '+' : ''}${uGrowthSph.toFixed(1)}%` : '-';
+        sphYoYEl.textContent = (uVis26 > 0 && uGrowthSph !== null) ? `${uGrowthSph >= 0 ? '+' : ''}${uGrowthSph.toFixed(1)}%` : '-';
       }
       if (capValEl) {
-        capValEl.textContent = `${uCapRate26.toFixed(2)}%`;
+        capValEl.textContent = uVis26 > 0 ? `${uCapRate26.toFixed(2)}%` : '-';
       }
       if (txValEl) {
         txValEl.textContent = `(${formatNum(uTx26)} struk)`;
@@ -12101,9 +12139,9 @@
       }
 
       const dayKeySet = new Set(Object.keys(byDay));
-      // Full month horizon: add days from matrixDayData & targetDailyMap
+      // Full month horizon: add days from matrixDayData & fullTargetDailyMap
       Object.keys(matrixDayData).forEach(dm => dayKeySet.add(dm));
-      Object.keys(targetDailyMap).forEach(dStr => dayKeySet.add(dStr.substring(5)));
+      Object.keys(fullTargetDailyMap).forEach(dStr => dayKeySet.add(dStr.substring(5)));
       const dayKeys = Array.from(dayKeySet).sort();
       dailyChartList = dayKeys.map(dayKey => {
         const parts = dayKey.split('-');
@@ -12131,7 +12169,7 @@
         short_label: item.short_label,
         is_monthly: false,
         has26: item.has26,
-        target: targetDailyMap[item.date] || 0,
+        target: fullTargetDailyMap[item.date] || 0,
         actual: item.has26 ? item['2026'] : null
       }));
 
@@ -12638,6 +12676,8 @@
         matrixDayData,
         targetDailyMap,
         targetMonthMap,
+        active26DatesDm,
+        active26VisDatesDm,
         s26, s25, tx26Count, tx25Count, q26, q25,
         totalVisitors26, totalVisitors25,
         ib26, tb26, rl26, ra26,
@@ -12762,13 +12802,13 @@
   }
 
   function formatMatrixDateLabel(dayKey) {
-    // Converts '09-01' -> '01-Sep-26' (matching Screenshot 2)
+    // Converts '09-01' -> '01-Sep-27' (uses active year suffix)
     const mShort = ["", "Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
     const parts = dayKey.split('-');
     if (parts.length < 2) return dayKey;
     const mIdx = parseInt(parts[0], 10);
     const dStr = parts[1];
-    return `${dStr}-${mShort[mIdx] || parts[0]}-26`;
+    return `${dStr}-${mShort[mIdx] || parts[0]}-${ACTIVE_YR_STR.slice(-2)}`;
   }
 
   function getShortDayName(dateStr) {
@@ -12781,11 +12821,15 @@
     const {
       isMonthlyView, selMonth, startDate, endDate, periodHas26Data,
       matrixMonthData, matrixDayData, targetDailyMap, targetMonthMap,
+      active26DatesDm, active26VisDatesDm,
       s26, s25, tx26Count, tx25Count, q26, q25,
       totalVisitors26, totalVisitors25,
       ib26, tb26, rl26, ra26,
       visGrowth, growthSales
     } = ctx;
+
+    periodMatrixState.activeDmSet = active26DatesDm || new Set();
+    periodMatrixState.activeVisDmSet = active26VisDatesDm || new Set();
 
     const mFullNames = ["", "Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
     const mShortNames = ["", "Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
@@ -13036,7 +13080,7 @@
 
     const metricKey = periodHas26Data ? 's26' : 's25';
     const visKey = periodHas26Data ? 'v26' : 'v25';
-    const yearTag = periodHas26Data ? '2026' : '2025 (Ref)';
+    const yearTag = periodHas26Data ? ACTIVE_YR_STR : `${COMPARE_YR_STR} (Ref)`;
 
     const sortedByRev = [...activeRows].sort((a, b) => b[metricKey] - a[metricKey]);
     const peakRow = sortedByRev[0];
@@ -13062,7 +13106,7 @@
       if (ctxValEl) {
         ctxValEl.textContent = periodHas26Data
           ? `${posMonths} dari ${activeRows.length} bulan berjalan tumbuh positif YoY`
-          : `Menampilkan 12 bulan referensi historis 2025`;
+          : `Menampilkan 12 bulan referensi historis ${COMPARE_YEAR}`;
       }
     } else {
       const wkdRows = activeRows.filter(r => r.isWeekend || r.hasHoliday26);
@@ -13105,16 +13149,43 @@
     const totalCols = hasHist ? 9 : 7;
     const hVisMap = hasHist ? getHistoryVisitorMap(Boolean(periodMatrixState.isMonthly)) : null;
     const hSalesMap = hasHist ? getHistoryDailyMap(Boolean(periodMatrixState.isMonthly)) : null;
+    const hDailyByDm = (hasHist && HISTORY_DATA) ? (HISTORY_DATA.daily_by_dm || {}) : null;
+    const hVisByDm = (hasHist && HISTORY_DATA) ? (HISTORY_DATA.visitor_by_dm || {}) : null;
+    const activeDmSet = periodMatrixState.activeDmSet || new Set();
+    const activeVisDmSet = periodMatrixState.activeVisDmSet || new Set();
 
     const allRows = periodMatrixState.rows || [];
-    // Inject live history 2025 values (from HISTORY_DATA) onto rows for display & sorting
+    // Inject live history values (from HISTORY_DATA) onto rows for display & sorting
+    // On monthly rows with active data, match active dates (Apples-to-Apples) while keeping full-month fallback for future/unentered months
     allRows.forEach(r => {
       if (hasHist) {
-        r.vH = (hVisMap && hVisMap[r.key] !== undefined) ? (hVisMap[r.key] || 0) : 0;
-        r.sH = (hSalesMap && hSalesMap[r.key] !== undefined) ? (hSalesMap[r.key] || 0) : 0;
+        const vFull = (hVisMap && hVisMap[r.key] !== undefined) ? (hVisMap[r.key] || 0) : 0;
+        const sFull = (hSalesMap && hSalesMap[r.key] !== undefined) ? (hSalesMap[r.key] || 0) : 0;
+        r.vHFull = vFull;
+        r.sHFull = sFull;
+        if (r.isMonthly && r.has26Sales && hDailyByDm && activeDmSet.size > 0) {
+          let sumS = 0;
+          activeDmSet.forEach(dm => {
+            if (dm.substring(0, 2) === r.key) sumS += (hDailyByDm[dm] || 0);
+          });
+          r.sH = sumS;
+        } else {
+          r.sH = sFull;
+        }
+        if (r.isMonthly && r.has26Vis && hVisByDm && activeVisDmSet.size > 0) {
+          let sumV = 0;
+          activeVisDmSet.forEach(dm => {
+            if (dm.substring(0, 2) === r.key) sumV += (hVisByDm[dm] || 0);
+          });
+          r.vH = sumV;
+        } else {
+          r.vH = vFull;
+        }
       } else {
         r.vH = 0;
         r.sH = 0;
+        r.vHFull = 0;
+        r.sHFull = 0;
       }
     });
 
@@ -13198,13 +13269,19 @@
       const periodClass = r.isMonthly ? 'td-period matrix-hover-cell matrix-clickable-period' : 'td-period matrix-hover-cell';
       const drillIcon = r.isMonthly ? `<span style="font-size:10px; opacity:0.55; margin-left:4px;">🔍</span>` : '';
 
-      // History 2025 (9-col mode only)
+      // History year (9-col mode only) — mark full-month fallback as (Ref) on monthly rows for clarity
+      const vHRefBadge = (hasHist && r.isMonthly && st.periodHas26Data && !r.has26Vis && r.vH > 0)
+        ? ` <span style="font-size:9.5px; color:var(--text-muted); font-weight:600;" title="Angka Referensi penuh bulan ${HISTORY_YEAR} (${ACTIVE_YEAR} belum ada data pengunjung bulan ini)">(Ref)</span>`
+        : '';
+      const sHRefBadge = (hasHist && r.isMonthly && st.periodHas26Data && !r.has26Sales && r.sH > 0)
+        ? ` <span style="font-size:9.5px; color:var(--text-muted); font-weight:600;" title="Angka Referensi penuh bulan ${HISTORY_YEAR} (${ACTIVE_YEAR} belum berjalan)">(Ref)</span>`
+        : '';
       const histCellsHtml = hasHist ? `
           <td class="td-hist text-right matrix-hover-cell" onmouseenter="showPeriodMatrixTooltip(event, ${origIdx}, 'vH')" onmousemove="movePeriodMatrixTooltip(event)" onmouseleave="hidePeriodMatrixTooltip()">
-            ${r.vH > 0 ? formatMatrixVisHtml(r.vH) : '-'}
+            ${r.vH > 0 ? `${formatMatrixVisHtml(r.vH)}${vHRefBadge}` : '-'}
           </td>
           <td class="td-hist text-right matrix-hover-cell" onmouseenter="showPeriodMatrixTooltip(event, ${origIdx}, 'sH')" onmousemove="movePeriodMatrixTooltip(event)" onmouseleave="hidePeriodMatrixTooltip()">
-            ${r.sH > 0 ? formatMatrixRpHtml(r.sH) : '-'}
+            ${r.sH > 0 ? `${formatMatrixRpHtml(r.sH)}${sHRefBadge}` : '-'}
           </td>` : '';
 
       // Active Year Visitor & Revenue formatting
@@ -13285,8 +13362,8 @@
       fullHorizonV25 += (r.v25Full || r.v25 || 0);
       fullHorizonS25 += (r.s25Full || r.s25 || 0);
       if (hasHist) {
-        fullHorizonVH += (r.vH || 0);
-        fullHorizonSH += (r.sH || 0);
+        fullHorizonVH += (r.vHFull !== undefined ? r.vHFull : (r.vH || 0));
+        fullHorizonSH += (r.sHFull !== undefined ? r.sHFull : (r.sH || 0));
       }
     });
 
@@ -13297,8 +13374,24 @@
       footS25 = st.s25 || 0;
       footGVis = st.gVis !== undefined ? st.gVis : null;
       footGRev = st.gRev !== undefined ? st.gRev : null;
-      footVH = hasHist ? fullHorizonVH : 0;
-      footSH = hasHist ? (HISTORY_DATA && HISTORY_DATA.kpi && periodMatrixState.isMonthly ? (HISTORY_DATA.kpi.net_sales || fullHorizonSH) : fullHorizonSH) : 0;
+      if (hasHist) {
+        if (st.periodHas26Data) {
+          if (activeVisDmSet.size > 0 && hVisByDm) {
+            let sumVH = 0;
+            activeVisDmSet.forEach(dm => { sumVH += (hVisByDm[dm] || 0); });
+            footVH = sumVH;
+          } else {
+            footVH = (HISTORY_DATA && HISTORY_DATA.kpi && HISTORY_DATA.kpi.visitors !== undefined) ? (HISTORY_DATA.kpi.visitors || 0) : 0;
+          }
+          footSH = (HISTORY_DATA && HISTORY_DATA.kpi) ? (HISTORY_DATA.kpi.net_sales || 0) : 0;
+        } else {
+          footVH = fullHorizonVH;
+          footSH = fullHorizonSH;
+        }
+      } else {
+        footVH = 0;
+        footSH = 0;
+      }
       footLabel = st.periodHas26Data ? 'TOTAL PERIODE BERJALAN (APPLES-TO-APPLES)' : `TOTAL HISTORI ${COMPARE_YEAR}`;
     } else {
       sortedRows.forEach(r => {
@@ -13415,11 +13508,18 @@
       }
     } else if (cellType === 'vH' || cellType === 'sH') {
       const sphH = r.vH > 0 ? (r.sH / r.vH) : 0;
+      const fullHRevNote = (r.isMonthly && r.has26Sales && r.sHFull > r.sH)
+        ? `<div style="margin-top:5px; font-size:10.5px; color:#cbd5e1; border-top:1px dashed rgba(255,255,255,0.15); padding-top:4px;">📌 Full Bulan ${r.shortLabel.slice(0, -3)} ${HISTORY_YR_SHORT}: <strong>${formatRp(r.sHFull)}</strong> (Tabel menampilkan Apples-to-Apples sesuai tanggal aktif ${ACTIVE_YEAR})</div>`
+        : '';
+      const fullHVisNote = (r.isMonthly && r.has26Vis && r.vHFull > r.vH)
+        ? `<div style="margin-top:4px; font-size:10.5px; color:#cbd5e1;">📌 Full Visitor ${r.shortLabel.slice(0, -3)} ${HISTORY_YR_SHORT}: <strong>${formatNum(r.vHFull)} org</strong></div>`
+        : '';
       inner = `
         <div class="tooltip-title">📜 Histori ${HISTORY_YEAR} — ${r.label}</div>
         <div class="tooltip-row"><span class="tooltip-label">Pengunjung ${HISTORY_YEAR}:</span> <span class="tooltip-val">${r.vH > 0 ? formatNum(r.vH) + ' orang' : '-'}</span></div>
         <div class="tooltip-row"><span class="tooltip-label">Revenue ${HISTORY_YEAR}:</span> <span class="tooltip-val">${r.sH > 0 ? formatRp(r.sH) : '-'}</span></div>
         <div class="tooltip-row"><span class="tooltip-label">SPH ${HISTORY_YEAR}:</span> <span class="tooltip-val">${sphH > 0 ? formatRp(sphH) + ' /org' : '-'}</span></div>
+        ${fullHRevNote}${fullHVisNote}
       `;
     } else if (cellType === 'v26' || cellType === 'v25') {
       const is26 = cellType === 'v26';
@@ -13457,7 +13557,7 @@
         }
 
         const fullMonthNote = (r.isMonthly && !is26 && r.has26Vis && r.v25Full > r.v25)
-          ? `<div style="margin-top:5px; font-size:10.5px; color:#cbd5e1; border-top:1px dashed rgba(255,255,255,0.15); padding-top:4px;">📌 Full Bulan ${r.shortLabel.replace('-26', '-25')}: <strong>${formatNum(r.v25Full)} org</strong> (Tabel menampilkan Apples-to-Apples sesuai tanggal aktif Visitor 2026)</div>`
+          ? `<div style="margin-top:5px; font-size:10.5px; color:#cbd5e1; border-top:1px dashed rgba(255,255,255,0.15); padding-top:4px;">📌 Full Bulan ${r.shortLabel.slice(0, -3)} ${COMPARE_YR_SHORT}: <strong>${formatNum(r.v25Full)} org</strong> (Tabel menampilkan Apples-to-Apples sesuai tanggal aktif Visitor ${ACTIVE_YEAR})</div>`
           : '';
 
         inner = `
@@ -13505,7 +13605,7 @@
       }
 
       const fullRevNote = (r.isMonthly && r.has26Sales && r.s25Full > r.s25)
-        ? `<div style="margin-top:4px; font-size:10.5px; color:#cbd5e1;">📌 Full Bulan ${r.shortLabel.replace('-26', '-25')}: <strong>${formatRp(r.s25Full)}</strong></div>`
+        ? `<div style="margin-top:4px; font-size:10.5px; color:#cbd5e1;">📌 Full Bulan ${r.shortLabel.slice(0, -3)} ${COMPARE_YR_SHORT}: <strong>${formatRp(r.s25Full)}</strong></div>`
         : '';
       const productFilterNote = hasProductFilter
         ? `<div style="margin-top:4px; font-size:10px; color:#fcd34d;">ℹ️ Filter Supplier/Kategori/Model aktif: Revenue adalah khusus filter terpilih, sedangkan Visitor adalah total pengunjung wahana.</div>`
@@ -13543,7 +13643,7 @@
       const pRa = (st.ra26 / st.v26 * 100);
       const pTb = (st.tb26 / st.v26 * 100);
       tooltip.innerHTML = `
-        <div class="tooltip-title">👥 Total Komposisi 4 Aspek Visitor 2026</div>
+        <div class="tooltip-title">👥 Total Komposisi 4 Aspek Visitor ${ACTIVE_YEAR}</div>
         <div class="tooltip-row"><span class="tooltip-label" style="color:#93c5fd;">● Individu Bayar:</span> <span class="tooltip-val">${formatNum(st.ib26)} (${pIb.toFixed(1)}%)</span></div>
         <div class="tooltip-row"><span class="tooltip-label" style="color:#67e8f9;">● Romb. Langsung:</span> <span class="tooltip-val">${formatNum(st.rl26)} (${pRl.toFixed(1)}%)</span></div>
         <div class="tooltip-row"><span class="tooltip-label" style="color:#fcd34d;">● Romb. Agen:</span> <span class="tooltip-val">${formatNum(st.ra26)} (${pRa.toFixed(1)}%)</span></div>
@@ -13555,7 +13655,7 @@
       const sph26 = st.v26 > 0 ? (st.s26 / st.v26) : 0;
       const atv26 = st.tx26 > 0 ? (st.s26 / st.tx26) : 0;
       tooltip.innerHTML = `
-        <div class="tooltip-title">💰 Total Akumulasi Revenue 2026</div>
+        <div class="tooltip-title">💰 Total Akumulasi Revenue ${ACTIVE_YEAR}</div>
         <div class="tooltip-row"><span class="tooltip-label">Total Net Sales:</span> <span class="tooltip-val" style="color:#34d399;">${formatRp(st.s26)}</span></div>
         <div class="tooltip-row"><span class="tooltip-label">Total Struk:</span> <span class="tooltip-val">${formatNum(st.tx26)} struk (ATV ${formatRp(atv26)})</span></div>
         <div class="tooltip-row"><span class="tooltip-label">Rata-rata SPH:</span> <span class="tooltip-val">${sph26 > 0 ? formatRp(sph26) + ' /org' : '-'}</span></div>
@@ -13899,7 +13999,7 @@
     const subtitleEl = document.getElementById('insightPeriodSubtitle');
 
     // Filter subtitle description
-    let filterDesc = 'Semua Data (YTD 2026)';
+    let filterDesc = `Semua Data (YTD ${ACTIVE_YEAR})`;
     if (currentFilter.startDate && currentFilter.endDate) {
       filterDesc = `Rentang Tanggal: ${formatDisplayDate(currentFilter.startDate)} s/d ${formatDisplayDate(currentFilter.endDate)}`;
     } else if (currentFilter.startDate) {
@@ -13947,7 +14047,7 @@
       <div class="biz-point">
         <span class="biz-point-tag ${diffSales >= 0 ? 'growth' : 'drop'}">${diffSales >= 0 ? '▲ YoY' : '▼ YoY'}</span>
         <div class="biz-point-text">
-          Realisasi omset 2026 tercatat <strong>${formatRp(s26)}</strong> dibanding <strong>${formatRp(s25)}</strong> di 2025 (${diffSales >= 0 ? 'tumbuh +' : 'turun '}${formatRp(Math.abs(diffSales))}).
+          Realisasi omset ${ACTIVE_YEAR} tercatat <strong>${formatRp(s26)}</strong> dibanding <strong>${formatRp(s25)}</strong> di ${COMPARE_YEAR} (${diffSales >= 0 ? 'tumbuh +' : 'turun '}${formatRp(Math.abs(diffSales))}).
         </div>
       </div>
       <div class="biz-point">
@@ -14741,11 +14841,11 @@
         outletMap[oName] = { name: oName, qty26: 0, sales26: 0, qty25: 0, sales25: 0 };
       }
 
-      if (yr === 2026) {
+      if (yr === ACTIVE_YEAR) {
         globalQty26 += qty;
         outletMap[oName].qty26 += qty;
         outletMap[oName].sales26 += sales;
-      } else if (yr === 2025 && isMatched25) {
+      } else if (yr === COMPARE_YEAR && isMatched25) {
         outletMap[oName].qty25 += qty;
         outletMap[oName].sales25 += sales;
       }
@@ -14755,7 +14855,7 @@
       const bKey = fCtx.isDailyMode ? rDm : mKey;
       const bIdx = fCtx.bucketIndex[bKey];
 
-      if (yr === 2026) {
+      if (yr === ACTIVE_YEAR) {
         totalQty26 += qty;
         totalSales26 += sales;
         activeDays26.add(rDm);
@@ -14766,7 +14866,7 @@
           fCtx.buckets[bIdx].q26 += qty;
           fCtx.buckets[bIdx].s26 += sales;
         }
-      } else if (yr === 2025) {
+      } else if (yr === COMPARE_YEAR) {
         if (isMatched25) {
           totalQty25 += qty;
           totalSales25 += sales;
@@ -16765,14 +16865,14 @@
 
       if (!it.is_monthly && it.date && it.date.length >= 10) {
         const day26 = getDayNameFromDateStr(it.date);
-        titleHtml = `<div class="tooltip-title">🎯 ${day26}, ${it.label} 2026</div>`;
+        titleHtml = `<div class="tooltip-title">🎯 ${day26}, ${it.label} ${ACTIVE_YEAR}</div>`;
 
         const hol26 = INDONESIA_HOLIDAYS[it.date];
         if (hol26) {
           holidayBadge = `<div style="margin-top:4px; font-size:10.5px; color:#f87171; border-top:1px dashed rgba(255,255,255,0.15); padding-top:4px;">🔴 Libur: ${hol26}</div>`;
         }
       } else {
-        titleHtml = `<div class="tooltip-title">${it.label} ${it.is_monthly ? '2026 (Bulanan)' : '2026'}</div>`;
+        titleHtml = `<div class="tooltip-title">${it.label} ${it.is_monthly ? ACTIVE_YEAR + ' (Bulanan)' : ACTIVE_YEAR}</div>`;
       }
 
       targetTooltip.style.display = 'block';
@@ -17214,7 +17314,7 @@
           const dayName = getDayNameFromDateStr(it.date);
           titleHtml = `<div class="tooltip-title">📅 ${it.label} (${dayName})</div>`;
         } else {
-          titleHtml = `<div class="tooltip-title">${it.label} 2026</div>`;
+          titleHtml = `<div class="tooltip-title">${it.label} ${ACTIVE_YEAR}</div>`;
         }
 
         visRevTooltip.style.display = 'block';
@@ -17222,8 +17322,8 @@
         visRevTooltip.style.top = Math.max(Math.min(nearest.yVis, nearest.yRev) - 100, 10) + 'px';
         visRevTooltip.innerHTML = `
           ${titleHtml}
-          <div class="tooltip-row"><span class="tooltip-label" style="color:#60a5fa;">● Net Sales 2026:</span> <span class="tooltip-val">${formatRp(rev)}</span></div>
-          <div class="tooltip-row"><span class="tooltip-label" style="color:${visColor};">● Visitor 2026:</span> <span class="tooltip-val">${formatNum(vis)} Orang</span></div>
+          <div class="tooltip-row"><span class="tooltip-label" style="color:#60a5fa;">● Net Sales ${ACTIVE_YEAR}:</span> <span class="tooltip-val">${formatRp(rev)}</span></div>
+          <div class="tooltip-row"><span class="tooltip-label" style="color:${visColor};">● Visitor ${ACTIVE_YEAR}:</span> <span class="tooltip-val">${formatNum(vis)} Orang</span></div>
           <div class="tooltip-row" style="margin-top:4px; padding-top:4px; border-top:1px dashed rgba(255,255,255,0.15);"><span class="tooltip-label" style="color:#fbbf24;">⚡ SPH (${it.is_monthly ? 'Bulanan' : 'Harian'}):</span> <span class="tooltip-val" style="color:#fbbf24; font-weight:700;">${sph > 0 ? formatRp(sph) + '/org' : '-'}</span></div>
         `;
       } else {
@@ -18116,7 +18216,7 @@
     if (currentFilter && currentFilter.weekendOnly) {
       parts.push('Khusus Akhir Pekan (Sabtu-Minggu)');
     }
-    return parts.length > 0 ? parts.join(' • ') : 'Seluruh Data YTD 2026';
+    return parts.length > 0 ? parts.join(' • ') : `Seluruh Data YTD ${ACTIVE_YEAR}`;
   }
 
   function updateAIFilterBadge() {
@@ -18545,7 +18645,7 @@
         dynamicTitle = 'VENDOR & CONSIGNMENT STRATEGIC AUDIT';
       }
 
-      const baseContext = typeof getActiveFilterLabel === 'function' ? getActiveFilterLabel() : 'Seluruh Data YTD 2026';
+      const baseContext = typeof getActiveFilterLabel === 'function' ? getActiveFilterLabel() : `Seluruh Data YTD ${ACTIVE_YEAR}`;
       subContext = `Konteks Filter: ${baseContext}`;
       if (detectedUnit && targetPeriod) {
         subContext = `Fokus Unit: ${detectedUnit} • Periode Target: ${targetPeriod} • Baseline: YTD & Histori 2025`;
@@ -18685,8 +18785,8 @@
         {
           col: 0, row: 0,
           title: isAudit 
-            ? 'TOTAL REALISASI OMSET (2026)'
-            : (isForecast && resolvedTarget ? 'TARGET FINANSIAL PROYEKSI' : 'TOTAL NET SALES (2026)'),
+            ? `TOTAL REALISASI OMSET (${ACTIVE_YEAR})`
+            : (isForecast && resolvedTarget ? 'TARGET FINANSIAL PROYEKSI' : `TOTAL NET SALES (${ACTIVE_YEAR})`),
           val: formatInfoRupiahShort(isAudit ? (sum26.net_sales || 16930000000) : (resolvedTarget || sum26.net_sales || 0)),
           sub: isAudit 
             ? `Histori '25: ${formatInfoRupiahShort(sum25.net_sales || 16050000000)}`

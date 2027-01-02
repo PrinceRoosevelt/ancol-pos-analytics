@@ -808,7 +808,7 @@ def compute_history_payload(
     if outlet == "__NONE__" or category == "__NONE__":
         return {
             "year": history_year,
-            "kpi": {"net_sales": 0.0, "transactions": 0, "qty": 0.0, "atv": 0.0, "upt": 0.0},
+            "kpi": {"net_sales": 0.0, "transactions": 0, "qty": 0.0, "atv": 0.0, "upt": 0.0, "visitors": 0},
             "daily_monthly": {f"{m:02d}": 0.0 for m in range(1, 13)},
             "daily_by_dm": {},
             "hourly": [{"hour": f"{h:02d}", "net_sales": 0.0, "transactions": 0} for h in range(6, 21)],
@@ -898,18 +898,19 @@ def compute_history_payload(
         if not in_period:
             continue
 
+        inv_key = (r["outlet"], r["date"], r.get("invoice", ""))
+        daily_by_dm[dm] += r["net_sales"]
+        spending_d_sales[dm] += r["net_sales"]
+        if r.get("invoice"):
+            spending_d_tx[dm].add(inv_key)
+
         if day_months_override and dm not in day_months_override:
             continue
 
         kpi_sales += r["net_sales"]
         kpi_qty += r["qty"]
-        inv_key = (r["outlet"], r["date"], r.get("invoice", ""))
         if r.get("invoice"):
             kpi_tx.add(inv_key)
-        daily_by_dm[dm] += r["net_sales"]
-        spending_d_sales[dm] += r["net_sales"]
-        if r.get("invoice"):
-            spending_d_tx[dm].add(inv_key)
         hr = str(r.get("hour", "00")).zfill(2)
         hourly_sales[hr] += r["net_sales"]
         if r.get("invoice"):
@@ -922,6 +923,7 @@ def compute_history_payload(
         "qty": kpi_qty,
         "atv": (kpi_sales / kpi_tx_cnt) if kpi_tx_cnt > 0 else 0.0,
         "upt": (kpi_qty / kpi_tx_cnt) if kpi_tx_cnt > 0 else 0.0,
+        "visitors": 0,
     }
 
     hourly = [
@@ -953,6 +955,7 @@ def compute_history_payload(
 
     visitor_monthly = {f"{m:02d}": 0 for m in range(1, 13)}
     visitor_by_dm: dict[str, int] = defaultdict(int)
+    kpi_visitors = 0
     hy_prefix = f"{history_year}-"
     for v in visitors:
         v_date = v.get("date", "")
@@ -974,8 +977,9 @@ def compute_history_payload(
                 continue
         mk = v_date[5:7]
         dm = v_date[5:]
+        v_cnt = int(v.get("visitors", 0) or 0)
         if mk in visitor_monthly:
-            visitor_monthly[mk] += int(v.get("visitors", 0) or 0)
+            visitor_monthly[mk] += v_cnt
         if start_date or end_date:
             if (start_dm and dm < start_dm) or (end_dm and dm > end_dm):
                 continue
@@ -983,7 +987,10 @@ def compute_history_payload(
             continue
         if date_dm and dm != date_dm:
             continue
-        visitor_by_dm[dm] += int(v.get("visitors", 0) or 0)
+        visitor_by_dm[dm] += v_cnt
+        if not day_months_override or dm in day_months_override:
+            kpi_visitors += v_cnt
+    kpi["visitors"] = kpi_visitors
 
     spending_monthly = {}
     spending_quarter = {}
